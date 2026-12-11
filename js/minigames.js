@@ -861,46 +861,87 @@ window.AttractionMiniGames = (() => {
         ctx.restore();
       });
 
-      // 2. 第一视角头顶弧形滑翔伞翼与随风摆动的伞绳！
+      // 2. 第一视角顶部弧形滑翔伞翼 + 短而利落的渐隐伞绳（绝不挡住中央风景！）
       ctx.save();
       ctx.translate(W / 2, 0);
-      ctx.rotate(bankAngle);
-      const wingW = Math.min(W * 0.78, 420);
-      const wingY = 58 + Math.sin(elapsed * 2.4) * 4;
-      // 伞绳
-      ctx.strokeStyle = 'rgba(255, 253, 248, 0.42)';
-      ctx.lineWidth = 1.4;
-      [-0.85, -0.5, -0.2, 0.2, 0.5, 0.85].forEach((f) => {
+      ctx.rotate(bankAngle * 0.75);
+      const wingW = Math.min(W * 0.86, 460);
+      const wingY = 18 + Math.sin(elapsed * 2.2) * 3;
+      const lineLen = Math.min(115, H * 0.14);
+
+      // 短距离收束并自然渐隐的伞绳（汇聚到左右两侧上方主扣，保持画面中央 100% 干净）
+      const lineGrad = ctx.createLinearGradient(0, wingY + 12, 0, wingY + lineLen);
+      lineGrad.addColorStop(0, 'rgba(255, 253, 248, 0.55)');
+      lineGrad.addColorStop(1, 'rgba(255, 253, 248, 0)');
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 1.25;
+      [-0.86, -0.62, -0.36, -0.14].forEach((f) => {
         ctx.beginPath();
-        ctx.moveTo(wingW * 0.5 * f, wingY + 12);
-        ctx.lineTo(f * 36, H * 0.92);
+        ctx.moveTo(wingW * 0.5 * f, wingY + 14);
+        ctx.lineTo(-wingW * 0.24, wingY + lineLen);
         ctx.stroke();
       });
-      // 伞翼气室
+      [0.14, 0.36, 0.62, 0.86].forEach((f) => {
+        ctx.beginPath();
+        ctx.moveTo(wingW * 0.5 * f, wingY + 14);
+        ctx.lineTo(wingW * 0.24, wingY + lineLen);
+        ctx.stroke();
+      });
+
+      // 伞翼主体（带分段气室质感）
       ctx.fillStyle = '#E05A47';
       ctx.beginPath();
-      ctx.moveTo(-wingW / 2, wingY + 16);
-      ctx.quadraticCurveTo(0, wingY - 26, wingW / 2, wingY + 16);
-      ctx.quadraticCurveTo(0, wingY + 2, -wingW / 2, wingY + 16);
+      ctx.moveTo(-wingW / 2, wingY + 18);
+      ctx.quadraticCurveTo(0, wingY - 20, wingW / 2, wingY + 18);
+      ctx.quadraticCurveTo(0, wingY + 5, -wingW / 2, wingY + 18);
       ctx.fill();
+
       ctx.fillStyle = '#F6C85F';
       ctx.beginPath();
-      ctx.moveTo(-wingW * 0.24, wingY + 5);
-      ctx.quadraticCurveTo(0, wingY - 12, wingW * 0.24, wingY + 5);
-      ctx.quadraticCurveTo(0, wingY + 2, -wingW * 0.24, wingY + 5);
+      ctx.moveTo(-wingW * 0.26, wingY + 8);
+      ctx.quadraticCurveTo(0, wingY - 8, wingW * 0.26, wingY + 8);
+      ctx.quadraticCurveTo(0, wingY + 3, -wingW * 0.26, wingY + 8);
       ctx.fill();
+
+      // 气室细分隔线
+      ctx.strokeStyle = 'rgba(92, 36, 24, 0.28)';
+      ctx.lineWidth = 1;
+      [-0.65, -0.4, -0.18, 0.18, 0.4, 0.65].forEach((f) => {
+        const rx = wingW * 0.5 * f;
+        const arch = (1 - f * f) * 14;
+        ctx.beginPath();
+        ctx.moveTo(rx, wingY + 14 - arch);
+        ctx.lineTo(rx * 0.96, wingY + 14 - arch * 0.35);
+        ctx.stroke();
+      });
       ctx.restore();
 
-      // 3. 底部迎风轻晃的阿豚小脚丫（增强半空悬空代入感！）
-      const kick = Math.sin(elapsed * 3.5) * 6;
+      // 轻柔高空微风细流线（增强半空滑翔飘浮感）
       ctx.save();
-      ctx.translate(W / 2, H - 124);
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const wy = H * (0.24 + i * 0.09);
+        const wx = ((W + 120) - ((elapsed * (68 + i * 11) + i * 190) % (W + 120))) - 60;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + 34, wy + 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. 底部轻巧阿豚双脚（贴近控制栏上方，不挤占海景）
+      const kick = Math.sin(elapsed * 3.2) * 4.5;
+      ctx.save();
+      ctx.translate(W / 2, H - 118);
+      ctx.scale(0.84, 0.84);
       ctx.fillStyle = '#9C6B43';
-      ctx.beginPath(); ctx.ellipse(-28, kick, 14, 18, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(28, -kick, 14, 18, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-26, kick, 13, 16, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(26, -kick, 13, 16, 0.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#3D6B59';
-      ctx.beginPath(); ctx.ellipse(-28, 6 + kick, 13, 10, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(28, 6 - kick, 13, 10, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-26, 6 + kick, 12, 9, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(26, 6 - kick, 12, 9, 0.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       // 4. 顶部航空罗盘指示条（清晰指示四周绝景方位！）
