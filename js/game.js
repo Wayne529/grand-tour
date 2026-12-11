@@ -1415,6 +1415,20 @@
     }
   });
 
+  // 移动端防误触：全局禁止长按弹出文本复制/右键菜单（仅放行手机攻略地图长按保存相册）
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target && e.target.id === 'map-preview-img') return;
+    e.preventDefault();
+  });
+  document.addEventListener('selectstart', (e) => {
+    if (e.target && e.target.id === 'map-preview-img') return;
+    e.preventDefault();
+  });
+  document.addEventListener('dragstart', (e) => {
+    if (e.target && e.target.id === 'map-preview-img') return;
+    e.preventDefault();
+  });
+
   // 初始化首页
   renderDestinations();
   renderRoutePreview();

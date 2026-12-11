@@ -22,7 +22,20 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-user-drag: none;
+}
+
+button, canvas, .tray-item, .stop-photo-card, .car-card, .dock-slot {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mg-action-btn, .awd-dial, .mg-full-canvas {
+  touch-action: none;
 }
 
 html, body {
@@ -1739,8 +1752,9 @@ html, body {
   border-radius: 12px;
   box-shadow: 0 10px 28px rgba(53, 47, 41, 0.18);
   border: 2px solid #FFFDF8;
-  /* 允许手机端长按图片保存到相册 */
+  /* 仅在手机攻略地图预览图上放行长按保存到相册 */
   -webkit-touch-callout: default;
+  -webkit-user-select: auto;
   user-select: auto;
 }
 
