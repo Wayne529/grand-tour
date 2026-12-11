@@ -127,58 +127,61 @@
         <!-- 100vw × 100dvh 全景动态公路画布 -->
         <canvas id="road-canvas" class="road-canvas-full"></canvas>
 
-        <!-- 顶部悬浮 HUD：日期/站点 + 里程进度 + 状态小胶囊 -->
-        <div class="drive-top-hud">
-          <div class="hud-route">
-            <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
-            <div class="hud-right-group">
-              <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
-              <span id="hud-km" class="hud-km">0 / 980 km</span>
+        <!-- 弹性悬浮 UI 层（顶部 HUD -> 中间事件卡 -> 底部装备与 AWD，杜绝重叠） -->
+        <div class="drive-ui-overlay">
+          <!-- 顶部悬浮 HUD -->
+          <div class="drive-top-hud">
+            <div class="hud-route">
+              <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
+              <div class="hud-right-group">
+                <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
+                <span id="hud-km" class="hud-km">0 / 980 km</span>
+              </div>
             </div>
-          </div>
-          <div class="progress-track">
-            <div id="hud-progress" class="progress-fill"></div>
+            <div class="progress-track">
+              <div id="hud-progress" class="progress-fill"></div>
+            </div>
+
+            <!-- 单行紧凑状态胶囊条 -->
+            <div class="hud-stats-row">
+              <div class="mini-stat-pill">
+                <span>⛽</span>
+                <div class="mini-stat-track"><div id="bar-fuel" class="stat-fill fuel"></div></div>
+                <span id="val-fuel" class="mini-stat-num">100</span>
+              </div>
+              <div class="mini-stat-pill">
+                <span>🔋</span>
+                <div class="mini-stat-track"><div id="bar-energy" class="stat-fill energy"></div></div>
+                <span id="val-energy" class="mini-stat-num">100</span>
+              </div>
+              <div class="mini-stat-pill">
+                <span>😊</span>
+                <div class="mini-stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
+                <span id="val-mood" class="mini-stat-num">100</span>
+              </div>
+              <span id="dock-photo-count" class="mini-photo-pill">📸 0</span>
+            </div>
           </div>
 
-          <!-- 紧凑悬浮状态胶囊条（不遮挡风景） -->
-          <div class="hud-stats-row">
-            <div class="mini-stat-pill">
-              <span>⛽</span>
-              <div class="mini-stat-track"><div id="bar-fuel" class="stat-fill fuel"></div></div>
-              <span id="val-fuel" class="mini-stat-num">100</span>
+          <!-- 悬浮奇遇事件层 -->
+          <div class="floating-event-layer">
+            <div id="event-card" class="event-card glass-event-card"></div>
+          </div>
+
+          <!-- 底部悬浮栏：左侧装备快捷胶囊 + 右侧 AWD 机械旋钮 -->
+          <div class="drive-bottom-hud">
+            <div class="floating-dock-pill">
+              <div id="drive-dock" class="drive-dock"></div>
             </div>
-            <div class="mini-stat-pill">
-              <span>🔋</span>
-              <div class="mini-stat-track"><div id="bar-energy" class="stat-fill energy"></div></div>
-              <span id="val-energy" class="mini-stat-num">100</span>
-            </div>
-            <div class="mini-stat-pill">
-              <span>😊</span>
-              <div class="mini-stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
-              <span id="val-mood" class="mini-stat-num">100</span>
-            </div>
-            <span id="dock-photo-count" class="mini-photo-pill">📸 0</span>
+            <button id="btn-awd" class="awd-dial" aria-pressed="false" title="切换全时四驱模式">
+              <span class="awd-led"></span>
+              <span class="awd-text">AWD</span>
+              <span id="awd-sub" class="awd-sub">标准两驱</span>
+            </button>
           </div>
         </div>
 
         <div id="toast-float" class="toast-float"></div>
-
-        <!-- 悬浮奇遇事件层（巡航时仅显示轻量顶条，抵达景点时优雅浮现毛玻璃卡） -->
-        <div class="floating-event-layer">
-          <div id="event-card" class="event-card glass-event-card"></div>
-        </div>
-
-        <!-- 底部悬浮栏：左侧装备快捷胶囊 + 右侧 AWD 机械旋钮 -->
-        <div class="drive-bottom-hud">
-          <div class="floating-dock-pill">
-            <div id="drive-dock" class="drive-dock"></div>
-          </div>
-          <button id="btn-awd" class="awd-dial" aria-pressed="false" title="切换全时四驱模式">
-            <span class="awd-led"></span>
-            <span class="awd-text">AWD</span>
-            <span id="awd-sub" class="awd-sub">标准两驱</span>
-          </button>
-        </div>
       </div>
     </section>
 
