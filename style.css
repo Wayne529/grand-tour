@@ -148,54 +148,113 @@ html, body {
   gap: 10px;
 }
 
-/* ==================== 1. 副本选择与选车界面 ==================== */
-.hero-banner {
+/* ==================== 1. 全屏沉浸式首页：背景动效 + 毛玻璃浮层 ==================== */
+#screen-select {
   position: relative;
-  height: 146px;
-  flex-shrink: 0;
+  background: #232A27;
+}
+
+.home-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
 }
 
-.hero-img {
+.home-bg-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 45%;
+  animation: slowKenBurns 26s ease-in-out infinite alternate;
+  transform-origin: center center;
 }
 
-.hero-overlay {
+@keyframes slowKenBurns {
+  0% { transform: scale(1.02) translate(0, 0); }
+  100% { transform: scale(1.1) translate(-1.5%, -1%); }
+}
+
+.home-bg-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(35, 45, 40, 0.1) 0%, rgba(35, 45, 40, 0.76) 100%);
-  padding: 12px 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 30, 27, 0.42) 0%,
+    rgba(25, 33, 30, 0.56) 45%,
+    rgba(24, 30, 27, 0.78) 100%
+  );
+}
+
+.home-foreground {
+  position: relative;
+  z-index: 2;
+  padding-top: 14px;
+}
+
+.home-hero-head {
+  padding: 6px 16px 10px;
   color: #FFFDF8;
 }
 
 .route-pill {
-  align-self: flex-start;
-  padding: 3px 10px;
+  display: inline-block;
+  padding: 4px 12px;
   border-radius: 999px;
   background: rgba(255, 248, 231, 0.22);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 248, 231, 0.42);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .game-title {
   margin: 0;
-  font-size: 21px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
 }
 
 .game-sub {
-  margin: 2px 0 0;
-  font-size: 11px;
+  margin: 4px 0 0;
+  font-size: 12px;
   opacity: 0.92;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+.glass-panel {
+  background: rgba(255, 251, 242, 0.88) !important;
+  backdrop-filter: blur(14px);
+  border-color: rgba(255, 253, 248, 0.65) !important;
+  box-shadow: 0 12px 32px rgba(15, 22, 19, 0.22);
+}
+
+.home-glass-heading h2 {
+  color: #FFFDF8 !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.home-glass-heading .hint-text {
+  color: rgba(255, 248, 231, 0.85) !important;
+}
+
+#screen-select .car-card {
+  background: rgba(255, 252, 246, 0.88);
+  backdrop-filter: blur(12px);
+  border-color: rgba(255, 253, 248, 0.55);
+}
+
+#screen-select .car-card.selected {
+  background: rgba(242, 252, 247, 0.96);
+  border-color: #52A889;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+.home-footer-glass {
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(24, 30, 27, 0) 0%, rgba(24, 30, 27, 0.68) 38%) !important;
 }
 
 .select-scroll {
@@ -771,161 +830,249 @@ html, body {
 .tray-name { font-size: 11px; font-weight: 700; }
 .roof-pill { position: absolute; top: 3px; right: 3px; font-size: 8px; padding: 1px 4px; border-radius: 5px; background: #E2F1EA; color: var(--pine); font-weight: 700; }
 
-/* ==================== 3. 驾驶与攻略互动界面 ==================== */
-.drive-layout {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.drive-left {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.drive-right {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.road-stage {
+/* ==================== 3. 全屏沉浸式公路漫游与悬浮毛玻璃界面 ==================== */
+.drive-immersive-stage {
   position: relative;
-  height: 31vh;
-  min-height: 184px;
-  max-height: 250px;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  border-bottom: 2px solid var(--border);
+  background: #4A7A8C;
 }
 
-#road-canvas { width: 100%; height: 100%; display: block; }
-
-.road-hud {
+.road-canvas-full {
   position: absolute;
-  top: 10px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.drive-top-hud {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
   left: 14px;
-  right: 102px;
+  right: 104px;
+  z-index: 12;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  max-width: 720px;
 }
 
-.hud-route { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hud-route { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hud-right-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
 .hud-badge {
-  background: rgba(255, 253, 248, 0.9);
+  background: rgba(255, 253, 248, 0.88);
   color: var(--pine);
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .hud-km {
-  background: rgba(45, 42, 38, 0.6);
+  background: rgba(30, 34, 38, 0.62);
+  backdrop-filter: blur(8px);
   color: #FFFDF8;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
 }
-.progress-track { height: 5px; border-radius: 999px; background: rgba(255, 253, 248, 0.45); overflow: hidden; }
-.progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #F6C85F, #E05A47); transition: width 0.35s ease; }
+
+.progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.42);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F6C85F, #E05A47);
+  transition: width 0.35s ease;
+}
+
+.hud-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+}
+
+.mini-stat-track {
+  width: 48px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(53, 47, 41, 0.12);
+  overflow: hidden;
+}
+
+.mini-stat-num {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 22px;
+  text-align: right;
+}
+
+.mini-photo-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(47, 93, 80, 0.85);
+  color: #FFFDF8;
+  font-size: 11.5px;
+  font-weight: 800;
+  backdrop-filter: blur(8px);
+}
 
 .toast-float {
   position: absolute;
-  bottom: 10px;
+  top: 108px;
   left: 50%;
-  transform: translateX(-50%) translateY(10px);
-  background: rgba(47, 93, 80, 0.92);
+  z-index: 25;
+  transform: translateX(-50%) translateY(-8px);
+  background: rgba(47, 93, 80, 0.94);
   color: #FFFDF8;
-  padding: 5px 13px;
+  padding: 7px 16px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   opacity: 0;
   pointer-events: none;
   transition: all 0.22s ease;
   white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
 }
 .toast-float.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.status-strip {
-  padding: 8px 14px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.bars-col { flex: 1; display: flex; flex-direction: column; gap: 5px; }
-.stat-row { display: flex; align-items: center; gap: 7px; }
-.stat-icon { font-size: 13px; width: 17px; text-align: center; }
-.stat-track { flex: 1; height: 9px; border-radius: 999px; background: var(--cream-deep); border: 1px solid var(--border); overflow: hidden; }
 .stat-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 .stat-fill.fuel { background: linear-gradient(90deg, #E87A5D, #E05A47); }
 .stat-fill.energy { background: linear-gradient(90deg, #6BB38E, #3D7D63); }
 .stat-fill.mood { background: linear-gradient(90deg, #F6C85F, #F2994A); }
-.stat-num { width: 26px; text-align: right; font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+
+/* 悬浮事件层：居中/偏上，把下方行驶的汽车与全景风景让出来 */
+.floating-event-layer {
+  position: absolute;
+  top: 102px;
+  left: 14px;
+  right: 14px;
+  bottom: 92px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.glass-event-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: rgba(255, 252, 245, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-radius: 22px;
+  padding: 13px 14px;
+  box-shadow: 0 16px 40px rgba(24, 30, 28, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: all 0.25s ease;
+}
+
+/* 巡航状态下自动收起成极简透明胶囊，零遮挡欣赏全屏漫游！ */
+.glass-event-card.cruising {
+  width: auto;
+  max-width: 90%;
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.78);
+  box-shadow: 0 8px 24px rgba(20, 28, 25, 0.16);
+}
+
+/* 底部悬浮装备胶囊 + AWD 旋钮 */
+.drive-bottom-hud {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: max(14px, calc(10px + env(safe-area-inset-bottom)));
+  z-index: 14;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.floating-dock-pill {
+  pointer-events: auto;
+  max-width: calc(100% - 86px);
+  padding: 6px 8px;
+  border-radius: 18px;
+  background: rgba(255, 252, 245, 0.82);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.68);
+  box-shadow: 0 8px 24px rgba(20, 28, 25, 0.2);
+  overflow: hidden;
+}
 
 .awd-dial {
-  width: 66px;
-  height: 66px;
+  pointer-events: auto;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  border: 3px solid #C8BFA9;
-  background: radial-gradient(circle at 35% 30%, #FFFDF8, #EAE2D3);
+  border: 3px solid rgba(255, 253, 248, 0.85);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 253, 248, 0.95), rgba(232, 224, 208, 0.92));
+  backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(53, 47, 41, 0.12);
+  box-shadow: 0 8px 22px rgba(20, 28, 25, 0.28);
   transition: all 0.16s ease;
   flex-shrink: 0;
 }
 .awd-dial.active {
-  border-color: var(--pine);
+  border-color: #FFE066;
   background: radial-gradient(circle at 35% 30%, #4E8B77, #2A5448);
   color: #FFFDF8;
-  box-shadow: 0 0 0 4px rgba(47, 93, 80, 0.18);
+  box-shadow: 0 0 0 4px rgba(255, 224, 102, 0.28), 0 8px 22px rgba(20, 28, 25, 0.35);
 }
-.awd-led { width: 7px; height: 7px; border-radius: 50%; background: #BDB5A6; }
-.awd-dial.active .awd-led { background: #FFE066; box-shadow: 0 0 8px #FFE066; }
+.awd-led { width: 8px; height: 8px; border-radius: 50%; background: #BDB5A6; }
+.awd-dial.active .awd-led { background: #FFE066; box-shadow: 0 0 9px #FFE066; }
 .awd-text { font-size: 14px; font-weight: 900; }
-.awd-sub { font-size: 9px; opacity: 0.85; font-weight: 600; }
-
-/* 事件与小游戏卡片 */
-.event-stage {
-  flex: 1;
-  padding: 9px 14px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.event-card {
-  flex: 1;
-  background: var(--paper);
-  border: 1.5px solid var(--border);
-  border-radius: 18px;
-  padding: 11px 12px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-}
+.awd-sub { font-size: 9px; opacity: 0.88; font-weight: 700; }
 
 /* 全幅手绘插画场景卡头 */
 .scene-hero-card {
@@ -1495,57 +1642,23 @@ html, body {
     font-size: 13px;
   }
 
-  /* 驾驶页：左侧超大宽屏风景公路 + 右侧行程卡片与互动小游戏 */
-  .drive-layout {
-    flex-direction: row;
+  /* 全屏驾驶页宽屏微调：卡片偏右优雅悬浮，左侧留出整片全景风景和行驶的爱车！ */
+  .floating-event-layer {
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 28px;
+    top: 96px;
+    bottom: 102px;
   }
-  .drive-left {
-    flex: 1.35;
-    border-right: 2px solid var(--border);
-    min-width: 0;
+  .glass-event-card {
+    max-width: 460px;
+    padding: 16px 18px;
   }
-  .drive-right {
-    flex: 1;
-    min-width: 390px;
-    max-width: 520px;
-    background: var(--cream);
-  }
-  .road-stage {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-  }
-  .road-hud {
-    right: 18px;
-    top: 16px;
-    left: 18px;
-  }
-  .hud-badge, .hud-km, .hud-map-btn {
-    font-size: 13px;
-    padding: 5px 12px;
-  }
-  .status-strip {
-    padding: 14px 22px;
-  }
-  .stat-track {
-    height: 12px;
-  }
-  .stat-icon {
-    font-size: 16px;
-  }
-  .stat-num {
-    font-size: 13px;
-  }
-  .awd-dial {
-    width: 80px;
-    height: 80px;
-  }
-  .event-stage {
-    padding: 56px 18px 12px;
+  .glass-event-card.cruising {
+    margin: 12px auto 0;
   }
   .scene-hero-card {
-    height: 156px;
+    height: 152px;
   }
   .stop-chips {
     grid-template-columns: repeat(8, 1fr);
@@ -1553,38 +1666,28 @@ html, body {
   .stop-photo-img {
     height: 58px;
   }
-  .event-card {
-    padding: 18px;
-    gap: 12px;
+  .drive-top-hud {
+    left: 24px;
+    top: 18px;
   }
-  .event-title {
-    font-size: 18px;
+  .drive-bottom-hud {
+    left: 24px;
+    right: 24px;
+    bottom: 20px;
   }
-  .event-desc {
-    font-size: 13px;
-  }
-  .real-guide-tip {
-    font-size: 12px;
-    padding: 9px 12px;
-  }
-  .choice-main {
-    font-size: 14px;
-  }
-  .choice-sub {
-    font-size: 12px;
-  }
-  .dock-wrap {
-    padding: 10px 18px 14px;
+  .awd-dial {
+    width: 82px;
+    height: 82px;
   }
   .dock-slot {
-    min-width: 62px;
-    height: 58px;
+    min-width: 58px;
+    height: 54px;
   }
   .dock-slot-icon {
-    font-size: 23px;
+    font-size: 22px;
   }
   .dock-slot-name {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 
   /* 结算海报与地图弹窗在大屏居中展示 */

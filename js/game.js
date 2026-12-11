@@ -709,7 +709,7 @@
     awdBtn.classList.toggle('active', state.awd);
     awdBtn.setAttribute('aria-pressed', String(state.awd));
     document.getElementById('awd-sub').textContent = state.awd ? '四驱已开启' : '标准两驱';
-    document.getElementById('dock-photo-count').textContent = `📸 ${state.photos.length} 张明信片`;
+    document.getElementById('dock-photo-count').textContent = `📸 ${state.photos.length}`;
 
     if (roadCanvas) {
       roadCanvas.configure({ progress: state.km / plan.totalKm, awd: state.awd });
@@ -771,11 +771,14 @@
     }
 
     const card = document.getElementById('event-card');
+    card.classList.add('cruising');
     card.innerHTML = `
-      <div class="cruise-box">
-        <div class="cruise-emoji">${nextStop.emoji}</div>
-        <div style="font-size:15px;font-weight:800;color:var(--pine);">驶向 Day ${nextStop.day} · ${nextStop.location}</div>
-        <div style="font-size:12px;color:var(--ink-soft);">阿豚开着「${state.car.name}」穿越土耳其风光，请留意右侧 AWD 四驱模式…</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:22px;">${nextStop.emoji}</span>
+        <div>
+          <div style="font-size:13.5px;font-weight:800;color:var(--pine);">驶向 Day ${nextStop.day} · ${nextStop.location}</div>
+          <div style="font-size:11px;color:var(--ink-soft);">「${state.car.name}」全屏巡航中…</div>
+        </div>
       </div>
     `;
 
@@ -800,6 +803,8 @@
       roadCanvas.paused = true;
       roadCanvas.configure({ biome: stop.biome });
     }
+    const cardEl = document.getElementById('event-card');
+    if (cardEl) cardEl.classList.remove('cruising');
 
     // 热气球 / 滑翔伞专属入口卡
     if (stop.type === 'minigame_balloon') {

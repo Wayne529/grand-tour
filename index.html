@@ -14,37 +14,35 @@
       <button id="btn-mute" class="float-ctrl-btn" title="音效开关" aria-label="音效开关">🔊</button>
     </div>
 
-    <!-- ==================== 1. 攻略副本与选车界面 ==================== -->
+    <!-- ==================== 1. 全屏沉浸式首页：攻略配置与选车 ==================== -->
     <section id="screen-select" class="screen active">
-      <div class="hero-banner">
-        <img src="assets/hero.jpg" alt="漫游 · 旅行攻略副本" class="hero-img" />
-        <div class="hero-overlay">
-          <span id="hero-route-pill" class="route-pill">🇹🇷 土耳其攻略副本 · 6 日 980km</span>
-          <h1 class="game-title">漫游 · Grand Tour</h1>
-          <p id="hero-route-sub" class="game-sub">卡帕热气球 · 棉花堡 · 死海滑翔伞 · D400 沿海公路</p>
-        </div>
+      <div class="home-bg-layer">
+        <img src="assets/hero.jpg" alt="漫游 · Grand Tour" class="home-bg-img" />
+        <div class="home-bg-scrim"></div>
       </div>
 
-      <div class="select-scroll">
-        <!-- 全球攻略副本切换区（可扩展更多地点） -->
-        <div class="section-header">
-          <h2>选择旅行攻略副本</h2>
-          <span class="hint-text">真实自驾路线 · 持续上新</span>
+      <div class="select-scroll home-foreground">
+        <div class="home-hero-head">
+          <span id="hero-route-pill" class="route-pill">🇹🇷 土耳其攻略副本 · 6天5夜 · 980km</span>
+          <h1 class="game-title">漫游 · Grand Tour</h1>
+          <p id="hero-route-sub" class="game-sub">热气球 · 棉花堡 · 滑翔伞 · D400 沿海自驾</p>
         </div>
+
+        <!-- 全球攻略副本切换区 -->
         <div id="dest-strip" class="dest-strip"></div>
 
-        <!-- 当前副本真实路线预览卡片 -->
-        <div id="route-preview-card" class="route-preview-card"></div>
+        <!-- 当前副本灵活规划面板（毛玻璃浮层） -->
+        <div id="route-preview-card" class="route-preview-card glass-panel"></div>
 
         <!-- 4 款四驱旅行车选择 -->
-        <div class="section-header" style="padding-top:8px;">
-          <h2>选择你的四驱旅行车</h2>
-          <span class="hint-text">专属后备箱 + 四驱特性</span>
+        <div class="section-header home-glass-heading">
+          <h2>🚐 选择座驾</h2>
+          <span class="hint-text">四驱旅行车 · 专属后备箱与特性</span>
         </div>
         <div id="car-list" class="car-list"></div>
       </div>
 
-      <div class="sticky-footer">
+      <div class="sticky-footer home-footer-glass">
         <button id="btn-to-pack" class="btn-primary">开启土耳其攻略，整理后备箱 →</button>
       </div>
     </section>
@@ -121,69 +119,63 @@
       </div>
     </section>
 
-    <!-- ==================== 3. 土耳其攻略自驾与景点互动界面 ==================== -->
+    <!-- ==================== 3. 全屏沉浸式公路漫游与奇遇舞台 ==================== -->
     <section id="screen-drive" class="screen">
-      <div class="drive-layout">
-        <div class="drive-left">
-          <div class="road-stage">
-            <canvas id="road-canvas"></canvas>
-            <div class="road-hud">
-              <div class="hud-route">
-                <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
-                  <span id="hud-km" class="hud-km">0 / 980 km</span>
-                </div>
-              </div>
-              <div class="progress-track">
-                <div id="hud-progress" class="progress-fill"></div>
-              </div>
+      <div class="drive-immersive-stage">
+        <!-- 100vw × 100dvh 全景动态公路画布 -->
+        <canvas id="road-canvas" class="road-canvas-full"></canvas>
+
+        <!-- 顶部悬浮 HUD：日期/站点 + 里程进度 + 状态小胶囊 -->
+        <div class="drive-top-hud">
+          <div class="hud-route">
+            <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
+            <div class="hud-right-group">
+              <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
+              <span id="hud-km" class="hud-km">0 / 980 km</span>
             </div>
-            <div id="toast-float" class="toast-float"></div>
+          </div>
+          <div class="progress-track">
+            <div id="hud-progress" class="progress-fill"></div>
           </div>
 
-          <!-- 状态栏 + AWD 机械切换按钮 -->
-          <div class="status-strip">
-            <div class="bars-col">
-              <div class="stat-row">
-                <span class="stat-icon">⛽</span>
-                <div class="stat-track"><div id="bar-fuel" class="stat-fill fuel"></div></div>
-                <span id="val-fuel" class="stat-num">100</span>
-              </div>
-              <div class="stat-row">
-                <span class="stat-icon">🔋</span>
-                <div class="stat-track"><div id="bar-energy" class="stat-fill energy"></div></div>
-                <span id="val-energy" class="stat-num">100</span>
-              </div>
-              <div class="stat-row">
-                <span class="stat-icon">😊</span>
-                <div class="stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
-                <span id="val-mood" class="stat-num">100</span>
-              </div>
+          <!-- 紧凑悬浮状态胶囊条（不遮挡风景） -->
+          <div class="hud-stats-row">
+            <div class="mini-stat-pill">
+              <span>⛽</span>
+              <div class="mini-stat-track"><div id="bar-fuel" class="stat-fill fuel"></div></div>
+              <span id="val-fuel" class="mini-stat-num">100</span>
             </div>
-
-            <button id="btn-awd" class="awd-dial" aria-pressed="false">
-              <span class="awd-led"></span>
-              <span class="awd-text">AWD</span>
-              <span id="awd-sub" class="awd-sub">标准两驱</span>
-            </button>
+            <div class="mini-stat-pill">
+              <span>🔋</span>
+              <div class="mini-stat-track"><div id="bar-energy" class="stat-fill energy"></div></div>
+              <span id="val-energy" class="mini-stat-num">100</span>
+            </div>
+            <div class="mini-stat-pill">
+              <span>😊</span>
+              <div class="mini-stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
+              <span id="val-mood" class="mini-stat-num">100</span>
+            </div>
+            <span id="dock-photo-count" class="mini-photo-pill">📸 0</span>
           </div>
         </div>
 
-        <div class="drive-right">
-          <!-- 行程事件 / 景点互动小游戏卡片区 -->
-          <div class="event-stage">
-            <div id="event-card" class="event-card"></div>
-          </div>
+        <div id="toast-float" class="toast-float"></div>
 
-          <!-- 底部后备箱快捷栏 -->
-          <div class="dock-wrap">
-            <div class="dock-header">
-              <span>后备箱装备（点饮品/油桶可随时使用）</span>
-              <span id="dock-photo-count">📸 0 张明信片</span>
-            </div>
+        <!-- 悬浮奇遇事件层（巡航时仅显示轻量顶条，抵达景点时优雅浮现毛玻璃卡） -->
+        <div class="floating-event-layer">
+          <div id="event-card" class="event-card glass-event-card"></div>
+        </div>
+
+        <!-- 底部悬浮栏：左侧装备快捷胶囊 + 右侧 AWD 机械旋钮 -->
+        <div class="drive-bottom-hud">
+          <div class="floating-dock-pill">
             <div id="drive-dock" class="drive-dock"></div>
           </div>
+          <button id="btn-awd" class="awd-dial" aria-pressed="false" title="切换全时四驱模式">
+            <span class="awd-led"></span>
+            <span class="awd-text">AWD</span>
+            <span id="awd-sub" class="awd-sub">标准两驱</span>
+          </button>
         </div>
       </div>
     </section>

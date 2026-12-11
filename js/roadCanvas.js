@@ -125,8 +125,9 @@ window.RoadCanvas = class RoadCanvas {
       this.drawCloud(ctx, cx, cy, 22 + (i % 3) * 5);
     }
 
-    const horizonY = h * 0.56;
-    const roadTop = h * 0.69;
+    const horizonY = h * 0.54;
+    const roadTop = h * 0.72;
+    const roadHeight = Math.max(76, h * 0.16);
 
     // 2. 地貌特色中景层
     if (b === 'cappadocia' || b === 'cappadocia_dawn') {
@@ -246,21 +247,26 @@ window.RoadCanvas = class RoadCanvas {
     ctx.lineTo(w, roadTop - 3);
     ctx.stroke();
 
-    // 3. 公路路面
+    // 3. 公路路面与下方前景海滨草坡（全屏铺满底部）
     ctx.fillStyle = b === 'cappadocia' ? '#6D655E' : '#555A60';
-    ctx.fillRect(0, roadTop, w, h - roadTop);
+    ctx.fillRect(0, roadTop, w, roadHeight);
     ctx.fillStyle = '#F6C85F';
-    ctx.fillRect(0, roadTop + 3, w, 2);
+    ctx.fillRect(0, roadTop + 4, w, 2.5);
 
-    ctx.fillStyle = 'rgba(255, 248, 231, 0.8)';
-    const dashY = roadTop + (h - roadTop) * 0.46;
-    for (let i = 0; i < 10; i++) {
-      const dx = ((w + 80) - ((this.offset * 1.9 + i * 62) % (w + 80))) - 30;
-      ctx.fillRect(dx, dashY, 26, 3);
+    // 底部前景草地/红岩路肩，让底部悬浮 Dock 漂浮在温暖景观上
+    ctx.fillStyle = b.startsWith('cappadocia') ? '#9E6146' : b === 'pamukkale' ? '#DCE8ED' : '#4E7D60';
+    ctx.fillRect(0, roadTop + roadHeight, w, Math.max(0, h - (roadTop + roadHeight)));
+
+    ctx.fillStyle = 'rgba(255, 248, 231, 0.82)';
+    const dashY = roadTop + roadHeight * 0.48;
+    for (let i = 0; i < 14; i++) {
+      const dx = ((w + 90) - ((this.offset * 2.1 + i * 76) % (w + 90))) - 35;
+      ctx.fillRect(dx, dashY, 32, 3.5);
     }
 
-    // 4. 绘制四驱旅行车
-    this.drawWagon(ctx, w * 0.34, roadTop + (h - roadTop) * 0.36, isDusk || b === 'cappadocia_dawn');
+    // 4. 绘制四驱旅行车（宽屏放在左下方黄金位置，和右侧毛玻璃事件卡形成电影构图！）
+    const carX = w >= 820 ? w * 0.25 : w * 0.34;
+    this.drawWagon(ctx, carX, roadTop + roadHeight * 0.42, isDusk || b === 'cappadocia_dawn');
   }
 
   drawBalloon(ctx, x, y, r, c1, c2) {
@@ -352,7 +358,7 @@ window.RoadCanvas = class RoadCanvas {
 
     ctx.save();
     ctx.translate(cx, cy);
-    const carScale = Math.max(1, Math.min(1.55, this.h / 240));
+    const carScale = Math.max(1.05, Math.min(1.85, Math.min(this.w, this.h) / 360));
     ctx.scale(carScale, carScale);
 
     ctx.fillStyle = 'rgba(24, 24, 24, 0.25)';
