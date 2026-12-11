@@ -29,7 +29,7 @@ window.PosterGenerator = {
 
     ctx.fillStyle = '#7D7468';
     ctx.font = '18px "PingFang SC", sans-serif';
-    ctx.fillText(`${plan.presetName} · ${state.car.name} · ${state.km} km`, 48, 114);
+    ctx.fillText(`${plan.presetName} · ${state.car.name} · ${state.km} km / 约 ${plan.totalHoursLabel}`, 48, 114);
 
     // 邮戳印章
     ctx.save();

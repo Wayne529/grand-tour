@@ -97,6 +97,28 @@ window.DESTINATIONS.turkey = {
     ],
   },
 
+  // 真实城际点对点路程距离（km）与自驾/中转耗时（小时）
+  legMatrix: {
+    'day0_istanbul->day1_cappadocia_plan': { km: 730, hours: 8.0, label: '730km·8h(飞1.5h)' },
+    'day0_istanbul->day2_balloon': { km: 730, hours: 8.0, label: '730km·8h(飞1.5h)' },
+    'day0_istanbul->day3_tuz_pamukkale': { km: 560, hours: 6.5, label: '560km·6.5h' },
+    'day1_cappadocia_plan->day2_balloon': { km: 25, hours: 0.5, label: '25km·0.5h' },
+    'day1_cappadocia_plan->day3_tuz_pamukkale': { km: 610, hours: 7.5, label: '610km·7.5h' },
+    'day1_cappadocia_plan->day4_paragliding': { km: 760, hours: 9.0, label: '760km·9h' },
+    'day2_balloon->day3_tuz_pamukkale': { km: 610, hours: 7.5, label: '610km·7.5h' },
+    'day2_balloon->day4_paragliding': { km: 760, hours: 9.0, label: '760km·9h' },
+    'day2_balloon->day5_d400_kas': { km: 720, hours: 8.5, label: '720km·8.5h' },
+    'day3_tuz_pamukkale->day4_paragliding': { km: 200, hours: 3.0, label: '200km·3h' },
+    'day3_tuz_pamukkale->day5_d400_kas': { km: 280, hours: 4.0, label: '280km·4h' },
+    'day3_tuz_pamukkale->day6_antalya': { km: 240, hours: 3.2, label: '240km·3.2h' },
+    'day4_paragliding->day5_d400_kas': { km: 110, hours: 1.8, label: '110km·1.8h' },
+    'day4_paragliding->day5b_kekova': { km: 145, hours: 2.3, label: '145km·2.3h' },
+    'day4_paragliding->day6_antalya': { km: 200, hours: 3.0, label: '200km·3h' },
+    'day5_d400_kas->day5b_kekova': { km: 35, hours: 0.8, label: '35km·0.8h' },
+    'day5_d400_kas->day6_antalya': { km: 190, hours: 3.0, label: '190km·3h' },
+    'day5b_kekova->day6_antalya': { km: 175, hours: 2.8, label: '175km·2.8h' },
+  },
+
   // 8 个真实景点模块库（按地理顺路顺序 geoOrder 排列，供预设和自由勾选复用）
   itineraryPool: [
     // ==================== 0. 伊斯坦布尔（欧亚开篇） ====================

@@ -162,7 +162,7 @@
       .join('');
 
     const tagsHtml = [
-      `🚗 约 ${plan.totalKm}km`,
+      `🚗 约 ${plan.totalKm}km · 车程 ${plan.totalHoursLabel}`,
       `🗓️ ${dest.bestSeason}`,
       `💰 ${plan.budgetLabel}`,
       `🧭 ${plan.paceLabel}`,

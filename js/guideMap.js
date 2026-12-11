@@ -24,21 +24,32 @@ window.GuideMapGenerator = {
     ctx.lineWidth = 6;
     ctx.strokeRect(20, 20, W - 40, H - 40);
 
-    // 2. 顶部动态标题（随玩家配置的几天几夜变化）
+    // 2. 顶部动态标题 + 总里程与总车程耗时总览
     ctx.fillStyle = '#2F5D50';
     ctx.font = 'bold 33px "PingFang SC", "Hiragino Sans GB", sans-serif';
-    ctx.fillText(`${dest.flag} ${dest.country} ${plan.durationLabel}自驾攻略地图`, 46, 78);
+    ctx.fillText(`${dest.flag} ${dest.country} ${plan.durationLabel}自驾攻略地图`, 46, 76);
 
     ctx.fillStyle = '#7C7367';
     ctx.font = '18px "PingFang SC", sans-serif';
-    ctx.fillText(`${plan.presetName} · 全程约 ${plan.totalKm}km · ${plan.budgetLabel}`, 46, 110);
+    ctx.fillText(`${plan.presetName} · 预算 ${plan.budgetLabel}`, 46, 108);
+
+    // 路程总距离 & 总耗时醒目胶囊 + 座驾胶囊
+    ctx.fillStyle = '#FFF0E6';
+    this.roundRect(ctx, 46, 124, 344, 34, 17);
+    ctx.fill();
+    ctx.strokeStyle = '#F2C1A0';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#C94B38';
+    ctx.font = 'bold 16px "PingFang SC", sans-serif';
+    ctx.fillText(`🛣️ 总路程 ${plan.totalKm} km · 车程约 ${plan.totalHoursLabel}`, 62, 147);
 
     ctx.fillStyle = '#EAF4EE';
-    this.roundRect(ctx, 46, 126, 330, 34, 17);
+    this.roundRect(ctx, 402, 124, 302, 34, 17);
     ctx.fill();
     ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 16px "PingFang SC", sans-serif';
-    ctx.fillText(`🚐 座驾：${car.name}（${car.badge}）`, 62, 149);
+    ctx.font = 'bold 15.5px "PingFang SC", sans-serif';
+    ctx.fillText(this.fitText(ctx, `🚐 ${car.name}（${car.badge}）`, 278), 416, 147);
 
     // 3. 真实地理手绘地图框
     const mx = 42, my = 176, mw = W - 84, mh = 492;
@@ -130,15 +141,19 @@ window.GuideMapGenerator = {
       ctx.restore();
 
       const distPx = Math.hypot(bx - ax, by - ay);
-      if (a.nextKm && distPx > 46) {
+      if (a.nextKm && distPx > 44) {
         let lx = (ax + 2 * midX + bx) / 4;
         let ly = (ay + 2 * midY + by) / 4;
-        if (a.id === 'day4_paragliding') { lx += 12; ly -= 20; }
-        ctx.fillStyle = 'rgba(255, 253, 248, 0.94)';
-        this.roundRect(ctx, lx - 25, ly - 9, 50, 18, 9);
-        ctx.fill();
-        ctx.fillStyle = isD400 ? '#E05A47' : '#2F5D50';
+        if (a.id === 'day4_paragliding') { lx += 14; ly -= 22; }
         ctx.font = 'bold 10.5px sans-serif';
+        const pillW = Math.max(76, Math.ceil(ctx.measureText(a.nextKm).width) + 16);
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.95)';
+        this.roundRect(ctx, lx - pillW / 2, ly - 10, pillW, 20, 10);
+        ctx.fill();
+        ctx.strokeStyle = isD400 ? 'rgba(224, 90, 71, 0.35)' : 'rgba(47, 93, 80, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = isD400 ? '#E05A47' : '#2F5D50';
         ctx.textAlign = 'center';
         ctx.fillText(a.nextKm, lx, ly + 3.5);
         ctx.textAlign = 'left';
@@ -227,11 +242,28 @@ window.GuideMapGenerator = {
 
     displayLogs.forEach((line, i) => {
       const ly = startY + i * rowGap;
+      const stopMeta = plan.itinerary[i];
+      const legBadge = stopMeta ? stopMeta.legLabel : '';
       ctx.fillStyle = '#E05A47';
       ctx.beginPath(); ctx.arc(68, ly - 5, 4.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#3C352E';
       ctx.font = `${fontSize}px "PingFang SC", sans-serif`;
-      ctx.fillText(this.fitText(ctx, line, W - 150), 84, ly);
+      const maxTextW = legBadge ? W - 266 : W - 150;
+      ctx.fillText(this.fitText(ctx, line, maxTextW), 84, ly);
+
+      // 右侧显示当天段路程距离与车程耗时
+      if (legBadge) {
+        const badgeW = 114;
+        const bx = W - 62 - badgeW;
+        ctx.fillStyle = i === 0 ? '#F4EBDC' : '#EAF4EE';
+        this.roundRect(ctx, bx, ly - 16, badgeW, 22, 11);
+        ctx.fill();
+        ctx.fillStyle = i === 0 ? '#8C7A64' : '#2F5D50';
+        ctx.font = 'bold 12px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(legBadge, bx + badgeW / 2, ly - 1);
+        ctx.textAlign = 'left';
+      }
     });
 
     // 5. 实用自驾避坑小抄
