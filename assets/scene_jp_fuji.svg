@@ -54,7 +54,28 @@
     <circle cx="42" cy="48" r="14"/><circle cx="68" cy="36" r="12"/><circle cx="96" cy="30" r="11"/>
     <circle cx="585" cy="52" r="15"/><circle cx="554" cy="40" r="12"/><circle cx="522" cy="32" r="10"/>
   </g>
-  <g fill="#FFE0E9">
-    <circle cx="52" cy="44" r="7"/><circle cx="84" cy="36" r="6"/><circle cx="574" cy="46" r="8"/><circle cx="542" cy="38" r="6"/>
+  <!-- Lakeside wooden pier & cozy traveler watching Mt. Fuji reflection -->
+  <g transform="translate(508,196)">
+    <rect x="-46" y="42" width="110" height="10" rx="3" fill="#8C5A3C" stroke="#4E342E" stroke-width="1.5"/>
+    <rect x="-32" y="52" width="8" height="32" fill="#6D4C41"/>
+    <rect x="34" y="52" width="8" height="32" fill="#6D4C41"/>
+    <!-- Traveler in warm mustard coat + scarf -->
+    <g transform="translate(0, 0)">
+      <rect x="-9" y="24" width="7" height="20" rx="3" fill="#2D3A45"/>
+      <rect x="2" y="24" width="7" height="20" rx="3" fill="#2D3A45"/>
+      <path d="M-14 -4 L14 -4 L16 26 L-16 26 Z" fill="#E9B949" stroke="#7A5B14" stroke-width="1.5"/>
+      <!-- Red scarf fluttering -->
+      <path d="M-11 -4 L11 -4 L11 3 L-11 3 Z" fill="#E05A47"/>
+      <path d="M9 -1 Q22 2 26 11 Q16 10 9 5 Z" fill="#E05A47"/>
+      <!-- Head & beanie -->
+      <circle cx="0" cy="-14" r="10.5" fill="#F7D5B8"/>
+      <path d="M-11 -16 C-11 -27, 11 -27, 11 -16 Z" fill="#2F5D50"/>
+      <circle cx="0" cy="-27" r="3" fill="#FFFDF8"/>
+    </g>
+    <!-- Little capybara buddy sitting beside on pier -->
+    <g transform="translate(-26, 26)">
+      <ellipse cx="0" cy="6" rx="11" ry="8.5" fill="#B57C4C" stroke="#5C3D24" stroke-width="1.2"/>
+      <circle cx="0" cy="-4" r="2.8" fill="#F2994A"/>
+    </g>
   </g>
 </svg>

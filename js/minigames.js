@@ -1691,6 +1691,33 @@ window.AttractionMiniGames = (() => {
       ctx.fillStyle = '#F6C85F';
       ctx.fillRect(poleX + 4, trackY - 6, W * 0.56, 9);
 
+      // 前景人物：镰仓道口背书包看海的日系旅人（按下快门瞬间举手比耶 ✌️！）
+      const personX = Math.min(W - 58, W * 0.80);
+      const personY = trackY + 62;
+      const hairWave = Math.sin(elapsed * 5) * 4;
+      ctx.save();
+      ctx.translate(personX, personY);
+      ctx.fillStyle = 'rgba(20,25,30,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 62, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2C3E50';
+      ctx.beginPath(); ctx.roundRect(-12, 24, 9, 36, 4); ctx.roundRect(3, 24, 9, 36, 4); ctx.fill();
+      ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#34495E'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(-18, -18, 36, 44, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3D6B59';
+      ctx.beginPath(); ctx.roundRect(-12, -12, 24, 30, 7); ctx.fill();
+      ctx.fillStyle = '#F7D5B8';
+      ctx.beginPath(); ctx.arc(0, -32, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#262326';
+      ctx.beginPath(); ctx.arc(0, -34, 14.5, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(11, -34); ctx.quadraticCurveTo(24, -36 + hairWave, 30, -26 + hairWave); ctx.quadraticCurveTo(18, -26, 11, -28); ctx.fill();
+      if (snappedThisRound) {
+        ctx.strokeStyle = '#FFFDF8'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-16, -10); ctx.lineTo(-30, -32); ctx.stroke();
+        ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('✌️', -32, -38);
+      }
+      ctx.restore();
+
       // 中央黄金构图取景框
       const fw = Math.min(250, W * 0.62), fh = 134;
       ctx.save();
@@ -1902,6 +1929,37 @@ window.AttractionMiniGames = (() => {
       drawFuji(false);
       drawFuji(true);
 
+      // 前景湖畔木栈道 + 围着红围巾赏富士山的旅人与阿豚（晨雾散开后举手欢呼！）
+      const pX = Math.min(W - 64, W * 0.78);
+      const pY = H * 0.74;
+      const scarfWave = Math.sin(elapsed * 4.5) * 4;
+      ctx.save();
+      ctx.translate(pX, pY);
+      ctx.fillStyle = '#8C5A3C'; ctx.strokeStyle = '#4E342E'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(-62, 34, 136, 12, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6D4C41';
+      ctx.fillRect(-44, 46, 9, 44); ctx.fillRect(42, 46, 9, 44);
+      ctx.fillStyle = '#2D3A45';
+      ctx.beginPath(); ctx.roundRect(-10, 12, 8, 24, 3); ctx.roundRect(2, 12, 8, 24, 3); ctx.fill();
+      ctx.fillStyle = '#E9B949'; ctx.strokeStyle = '#7A5B14'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(-16, -20, 32, 34, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#E9B949'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+      if (ready) {
+        ctx.beginPath(); ctx.moveTo(-15, -14); ctx.lineTo(-28, -36); ctx.moveTo(15, -14); ctx.lineTo(28, -36); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(-15, -10); ctx.lineTo(-24, 2); ctx.moveTo(15, -10); ctx.lineTo(24, 2); ctx.stroke();
+      }
+      ctx.fillStyle = '#E05A47';
+      ctx.beginPath(); ctx.roundRect(-13, -22, 26, 7, 3); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10, -18); ctx.quadraticCurveTo(26, -15 + scarfWave, 31, -6 + scarfWave); ctx.quadraticCurveTo(18, -7, 10, -13); ctx.fill();
+      ctx.fillStyle = '#F7D5B8'; ctx.beginPath(); ctx.arc(0, -32, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2F5D50'; ctx.beginPath(); ctx.arc(0, -35, 12.5, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#FFFDF8'; ctx.beginPath(); ctx.arc(0, -48, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#B57C4C'; ctx.strokeStyle = '#5C3D24'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(-34, 24, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F2994A'; ctx.beginPath(); ctx.arc(-34, 12, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
       // 飘浮晨雾云团
       mists.forEach((m, idx) => {
         if (m.alpha <= 0.02) return;
@@ -2102,6 +2160,19 @@ window.AttractionMiniGames = (() => {
         ctx.fillText(s.state === 'cheeky' ? '😈 抢地图!' : s.state === 'happy' ? '💕 开心!' : '🙇 鞠躬求喂', 0, -45);
         ctx.restore();
       });
+
+      // 底部前景：旅人第一视角双手拿着鹿仙贝与折好的日本攻略地图！
+      ctx.save();
+      const handBob = Math.sin(elapsed * 4) * 3;
+      ctx.translate(W / 2, H - 126 + handBob);
+      ctx.fillStyle = '#F7D5B8'; ctx.strokeStyle = '#7A4F24'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(-58, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🍘', -58, 10);
+      ctx.fillStyle = '#F7D5B8';
+      ctx.beginPath(); ctx.arc(58, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillText('🗺️', 58, 10);
+      ctx.restore();
 
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i];

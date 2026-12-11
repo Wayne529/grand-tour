@@ -47,6 +47,27 @@
     </g>
   </g>
 
+  <!-- Ebisu Bridge railing & happy travelers posing like Glico runner -->
+  <g transform="translate(0,178)">
+    <rect x="0" y="0" width="640" height="6" fill="#3A4260"/>
+    <!-- Couple taking night photo on bridge -->
+    <g transform="translate(468,-38)">
+      <!-- Person 1 raising both hands in Glico pose -->
+      <rect x="-8" y="16" width="16" height="24" rx="5" fill="#F2994A"/>
+      <circle cx="0" cy="6" r="8.5" fill="#F7D5B8"/>
+      <path d="M-9 5 C-9 -4, 9 -4, 9 5 Z" fill="#232323"/>
+      <path d="M-8 18 L-20 2 M8 18 L20 2" stroke="#F2994A" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(514,-36)">
+      <!-- Person 2 holding camera snapping photo -->
+      <rect x="-8" y="16" width="16" height="22" rx="5" fill="#4ECDC4"/>
+      <circle cx="0" cy="6" r="8.5" fill="#F7D5B8"/>
+      <path d="M-9 6 C-9 -4, 9 -4, 9 6 Z" fill="#3A2820"/>
+      <path d="M-8 20 L-18 14" stroke="#4ECDC4" stroke-width="4.5" stroke-linecap="round"/>
+      <rect x="-24" y="10" width="8" height="6" rx="1.5" fill="#232323"/>
+    </g>
+  </g>
+
   <!-- Dotonbori Canal with shimmering neon reflections -->
   <rect x="0" y="186" width="640" height="94" fill="url(#oriv)"/>
   <g opacity="0.52">
