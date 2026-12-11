@@ -7,38 +7,15 @@
   const REGISTRY = window.DESTINATION_REGISTRY;
   const PLANNER = window.TripPlanner;
   const MINIGAMES = window.AttractionMiniGames;
+  const SFX = window.AudioEngine;
 
-  const SFX = {
-    muted: false,
-    ctx: null,
-    init() {
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) this.ctx = new AudioCtx();
-      }
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-    },
-    tone(freq, dur = 0.08, type = 'sine', vol = 0.07) {
-      if (this.muted) return;
-      this.init();
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + dur);
-    },
-    click() { this.tone(520, 0.05, 'triangle', 0.06); },
-    pack() { this.tone(360, 0.06, 'sine', 0.07); setTimeout(() => this.tone(540, 0.07, 'sine', 0.06), 45); },
-    awd(on) { this.tone(on ? 280 : 210, 0.08, 'square', 0.045); setTimeout(() => this.tone(on ? 440 : 170, 0.1, 'triangle', 0.055), 60); },
-    shutter() { this.tone(920, 0.03, 'square', 0.045); setTimeout(() => this.tone(620, 0.05, 'triangle', 0.055), 50); },
-    win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.14, 'triangle', 0.07), i * 95)); },
-  };
+  // 显示简洁的切歌提示（复用屏幕顶部 toast）
+  SFX.setToastHandler((trackTitle) => {
+    const el = document.getElementById('toast-float');
+    if (el && screens.drive.classList.contains('active')) {
+      showToast(trackTitle);
+    }
+  });
 
   const defaultDest = REGISTRY.getById('turkey');
   const state = {
@@ -90,6 +67,7 @@
     Object.values(screens).forEach((el) => el.classList.remove('active'));
     screens[name].classList.add('active');
     if (name === 'drive') {
+      SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'turkey');
       if (!roadCanvas) {
         roadCanvas = new window.RoadCanvas(document.getElementById('road-canvas'));
       }
@@ -97,8 +75,13 @@
         roadCanvas.resize();
         roadCanvas.start();
       }, 30);
-    } else if (roadCanvas) {
-      roadCanvas.stop();
+    } else {
+      if (roadCanvas) roadCanvas.stop();
+      if (name === 'select' || name === 'pack') {
+        SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'home', false);
+      } else if (name === 'result') {
+        SFX.setTrack('result', false);
+      }
     }
   }
 
@@ -133,6 +116,7 @@
         state.destinationId = dest.id;
         state.destination = REGISTRY.getById(dest.id);
         state.plan = PLANNER.buildPlan(state.destination, { presetId: state.destination.presets[1]?.id });
+        SFX.setTrack(dest.id === 'japan' ? 'japan' : 'turkey', false);
         renderDestinations();
         renderRoutePreview();
       });
@@ -924,6 +908,7 @@
 
     card.querySelector('#btn-play-balloon').addEventListener('click', () => {
       SFX.awd(true);
+      SFX.setTrack('action', false);
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runBalloonGame(overlay, {
         hasJacket,
@@ -931,6 +916,7 @@
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
+          SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'turkey', false);
           let bonusScore = res.score;
           if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
           state.score += bonusScore;
@@ -1022,6 +1008,7 @@
 
     const launchFlight = (slotName, extraMood) => {
       SFX.awd(true);
+      SFX.setTrack('action', false);
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runParaglideGame(overlay, {
         hasJacket,
@@ -1029,6 +1016,7 @@
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
+          SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'turkey', false);
           let bonusScore = res.score;
           if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
           state.score += bonusScore;
@@ -1086,12 +1074,14 @@
     if (ch.minigame === 'd400_drive') {
       if (!state.awd) { state.awd = true; state.awdUses++; }
       SFX.awd(true);
+      SFX.setTrack('action', false);
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runD400DriveGame(overlay, {
         car: state.car,
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
+          SFX.setTrack('turkey', false);
           let bonusScore = res.score;
           if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
           state.score += bonusScore;
@@ -1116,12 +1106,14 @@
 
     if (ch.minigame === 'jp_kamakura_tram') {
       SFX.shutter();
+      SFX.setTrack('action', false);
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runKamakuraTramGame(overlay, {
         hasCamera: hasItem('camera'),
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
+          SFX.setTrack('japan', false);
           let bonusScore = res.score;
           if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
           state.score += bonusScore;
@@ -1340,8 +1332,8 @@
   });
 
   document.getElementById('btn-mute').addEventListener('click', (e) => {
-    SFX.muted = !SFX.muted;
-    e.currentTarget.textContent = SFX.muted ? '🔇' : '🔊';
+    const isMuted = SFX.toggleMute();
+    e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
   });
 
   document.getElementById('btn-to-pack').addEventListener('click', () => {
