@@ -567,7 +567,8 @@
             ghost.style.left = `${ev.clientX}px`;
             ghost.style.top = `${ev.clientY}px`;
             clearTrunkPreview();
-            const target = document.elementFromPoint(ev.clientX, ev.clientY);
+            const hitY = ev.pointerType === 'touch' ? ev.clientY - 26 : ev.clientY;
+            const target = document.elementFromPoint(ev.clientX, hitY);
             const cell = target && target.closest('.grid-cell');
             if (cell && cell.dataset.zone === 'trunk') {
               previewTrunk(Number(cell.dataset.r), Number(cell.dataset.c));
@@ -585,7 +586,8 @@
           if (ghost) ghost.remove();
 
           if (dragging) {
-            const target = document.elementFromPoint(ev.clientX, ev.clientY);
+            const hitY = ev.pointerType === 'touch' ? ev.clientY - 26 : ev.clientY;
+            const target = document.elementFromPoint(ev.clientX, hitY);
             const cell = target && target.closest('.grid-cell');
             if (cell && cell.dataset.zone === 'trunk') {
               const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
@@ -1232,6 +1234,10 @@
 
   // ==================== 按钮绑定 ====================
   const btnFullscreen = document.getElementById('btn-fullscreen');
+  const supportsFs = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  if (!supportsFs) {
+    btnFullscreen.style.display = 'none';
+  }
   function updateFullscreenIcon() {
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     btnFullscreen.textContent = isFs ? '⤡' : '⛶';

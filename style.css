@@ -35,6 +35,8 @@ html, body {
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 .app-shell {
@@ -724,13 +726,13 @@ html, body {
   pointer-events: none;
   padding: 6px 10px;
   border-radius: 12px;
-  background: rgba(255, 253, 248, 0.95);
+  background: rgba(255, 253, 248, 0.96);
   border: 2px solid var(--pine);
   box-shadow: 0 10px 24px rgba(45, 38, 30, 0.25);
   display: flex;
   align-items: center;
   gap: 6px;
-  transform: translate(-50%, -65%) scale(1.06);
+  transform: translate(-50%, -135%) scale(1.06);
   font-size: 13px;
   font-weight: 800;
   color: var(--pine);
@@ -1019,13 +1021,14 @@ html, body {
 .floating-event-layer {
   position: absolute;
   top: 102px;
-  left: 14px;
-  right: 14px;
-  bottom: 92px;
+  left: 12px;
+  right: 12px;
+  bottom: 94px;
   z-index: 10;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  padding-top: 6px;
   pointer-events: none;
 }
 
@@ -1035,15 +1038,16 @@ html, body {
   max-width: 440px;
   max-height: 100%;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: rgba(255, 252, 245, 0.88);
   backdrop-filter: blur(16px);
   border: 1.5px solid rgba(255, 255, 255, 0.72);
-  border-radius: 22px;
-  padding: 13px 14px;
-  box-shadow: 0 16px 40px rgba(24, 30, 28, 0.24);
+  border-radius: 20px;
+  padding: 11px 12px;
+  box-shadow: 0 14px 36px rgba(24, 30, 28, 0.24);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   transition: all 0.25s ease;
 }
 
@@ -1292,10 +1296,11 @@ html, body {
 }
 
 .mg-full-controls .mg-action-btn {
-  padding: 15px 20px;
-  font-size: 16px;
+  padding: 15px 16px;
+  min-height: 54px;
+  font-size: 15.5px;
   border-radius: 999px;
-  border: 2px solid rgba(255, 253, 248, 0.45);
+  border: 2px solid rgba(255, 253, 248, 0.48);
 }
 
 .mg-full-controls .mg-dual-btns {

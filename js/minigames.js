@@ -210,8 +210,8 @@ window.AttractionMiniGames = (() => {
       if (y < 84) { y = 84; vy = 0; }
       if (y > H - 122) { y = H - 122; vy = 0; }
 
-      const bx = Math.min(W * 0.24, 210);
-      const scrollSpd = Math.max(135, W * 0.18);
+      const bx = W < 520 ? Math.max(58, W * 0.19) : Math.min(W * 0.24, 210);
+      const scrollSpd = W < 520 ? Math.max(106, W * 0.28) : Math.max(135, W * 0.18);
 
       // 黄金日出带
       const bandCenter = isLandingPhase ? H * 0.72 : H * 0.42 + Math.sin(elapsed * 1.1) * (H * 0.08);
@@ -774,8 +774,10 @@ window.AttractionMiniGames = (() => {
     ];
 
     const moveFocus = (e) => {
-      fx = e.clientX;
-      fy = e.clientY;
+      // 手机触屏时取景框自动上移 56px，防止手指遮挡拍摄目标！
+      const yOffset = e.pointerType === 'touch' ? 56 : 0;
+      fx = Math.max(66, Math.min(cs.w - 66, e.clientX));
+      fy = Math.max(96, Math.min(cs.h - 150, e.clientY - yOffset));
     };
 
     const doSnap = (e) => {
@@ -1016,9 +1018,29 @@ window.AttractionMiniGames = (() => {
     leftBtn.addEventListener('pointerdown', moveLeft);
     rightBtn.addEventListener('pointerdown', moveRight);
     turboBtn.addEventListener('pointerdown', triggerTurbo);
+    // 手机单指左右滑动快速变道 + 轻点左/右半屏变道
+    let swipeStartX = null;
+    let swiped = false;
     canvas.addEventListener('pointerdown', (e) => {
-      if (e.clientX < cs.w / 2) moveLeft();
-      else moveRight();
+      swipeStartX = e.clientX;
+      swiped = false;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (swipeStartX === null || swiped) return;
+      const dx = e.clientX - swipeStartX;
+      if (Math.abs(dx) >= 28) {
+        swiped = true;
+        if (dx < 0) moveLeft();
+        else moveRight();
+      }
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (swipeStartX !== null && !swiped) {
+        if (e.clientX < cs.w / 2) moveLeft();
+        else moveRight();
+      }
+      swipeStartX = null;
+      swiped = false;
     });
     window.addEventListener('resize', resize);
 
