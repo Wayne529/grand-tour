@@ -14,6 +14,100 @@ window.GAME_DATA = (() => {
     { id: 'terracotta', name: '胶片红', hex: '#B85042', accent: '#4D1F19', trunkBg: 'linear-gradient(180deg, #A34538 0%, #61261E 100%)' },
   ];
 
+  // 6 位可选旅行主角：动物旅伴（卡皮巴拉 / 大熊猫 / 元气柴犬）+ 人类旅伴（程序员 / 时尚运动男 / 胶片旅拍女）
+  const CHARACTER_CATEGORIES = [
+    { id: 'all', label: '全部主角' },
+    { id: 'animal', label: '🐾 动物类' },
+    { id: 'human', label: '🧑 人类' },
+  ];
+
+  const CHARACTERS = [
+    {
+      id: 'capybara',
+      name: '卡皮巴拉',
+      nickname: '松弛豚大侠',
+      category: 'animal',
+      categoryLabel: '动物',
+      tag: '情绪稳定',
+      icon: '🍊',
+      bg: '#F7E7CE',
+      accent: '#8C5A32',
+      handColor: '#B57C4C',
+      sleeveColor: '#3D6B59',
+      perkText: '天生松弛 · 心情损耗 -15%',
+    },
+    {
+      id: 'panda',
+      name: '大熊猫',
+      nickname: '滚滚竹林侠',
+      category: 'animal',
+      categoryLabel: '动物',
+      tag: '国宝萌主',
+      icon: '🐼',
+      bg: '#E4F3EA',
+      accent: '#23282D',
+      handColor: '#2B3036',
+      sleeveColor: '#FFFDF8',
+      perkText: '干饭回血 · 补给额外 +5🔋',
+    },
+    {
+      id: 'shiba',
+      name: '元气柴犬',
+      nickname: '探路阿柴',
+      category: 'animal',
+      categoryLabel: '动物',
+      tag: '探路先锋',
+      icon: '🐕',
+      bg: '#FDEED7',
+      accent: '#C97A2B',
+      handColor: '#DF9342',
+      sleeveColor: '#D94B3D',
+      perkText: '好奇满分 · 奇遇打卡 +8%分',
+    },
+    {
+      id: 'coder',
+      name: '程序员',
+      nickname: '全栈极客',
+      category: 'human',
+      categoryLabel: '人类',
+      tag: '硬核规划',
+      icon: '💻',
+      bg: '#E3EDF7',
+      accent: '#2C4A6E',
+      handColor: '#F5CFB3',
+      sleeveColor: '#2F4D6D',
+      perkText: '路线最优 · 长途省油 +8%',
+    },
+    {
+      id: 'athlete',
+      name: '时尚运动男',
+      nickname: '机能型男',
+      category: 'human',
+      categoryLabel: '人类',
+      tag: '户外潮搭',
+      icon: '🕶️',
+      bg: '#E2F1EE',
+      accent: '#1F5C55',
+      handColor: '#EBB991',
+      sleeveColor: '#234F4A',
+      perkText: '体能拉满 · 户外项目 +8😊',
+    },
+    {
+      id: 'film_girl',
+      name: '胶片旅拍女',
+      nickname: '胶片漫游家',
+      category: 'human',
+      categoryLabel: '人类',
+      tag: '出片达人',
+      icon: '📷',
+      bg: '#FCECEB',
+      accent: '#B04D45',
+      handColor: '#FAD9C1',
+      sleeveColor: '#E69A8D',
+      perkText: '黄金构图 · 拍照评分 +10%',
+    },
+  ];
+
   const CARS = [
     {
       id: 'nordic',
@@ -332,7 +426,340 @@ window.GAME_DATA = (() => {
     },
   ];
 
-  function getCarSVG(carId, hasRoofBox = true, customPaint = null) {
+  // 6 款主角高清矢量头像 SVG（用于首页主角选择卡、HUD 徽章）
+  function getCharacterSVG(charId) {
+    const c = CHARACTERS.find((item) => item.id === charId) || CHARACTERS[0];
+    let inner = '';
+    if (c.id === 'capybara') {
+      inner = `
+        <path d="M20 76 C22 61, 32 56, 44 56 C56 56, 66 61, 68 76 Z" fill="#3D6B59"/>
+        <path d="M33 58 L44 65 L55 58 L51 66 L37 66 Z" fill="#E05A47"/>
+        <circle cx="28" cy="30" r="6.5" fill="#9A653A" stroke="#5C3A1E" stroke-width="1.5"/>
+        <circle cx="60" cy="30" r="6.5" fill="#9A653A" stroke="#5C3A1E" stroke-width="1.5"/>
+        <ellipse cx="44" cy="43" rx="22" ry="18" fill="#B57C4C" stroke="#5C3A1E" stroke-width="1.8"/>
+        <ellipse cx="44" cy="48" rx="12" ry="8" fill="#9B663B"/>
+        <line x1="31" y1="40" x2="37" y2="40" stroke="#2B1C10" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="51" y1="40" x2="57" y2="40" stroke="#2B1C10" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="41" cy="47" rx="1.6" ry="2.2" fill="#2B1C10"/>
+        <ellipse cx="47" cy="47" rx="1.6" ry="2.2" fill="#2B1C10"/>
+        <path d="M40 52 Q44 55 48 52" fill="none" stroke="#2B1C10" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="44" cy="21" r="6.8" fill="#F2994A" stroke="#B45D18" stroke-width="1.3"/>
+        <path d="M44 14 Q49 11 51 15 Q47 17 44 15 Z" fill="#4E9A51"/>
+      `;
+    } else if (c.id === 'panda') {
+      inner = `
+        <path d="M20 76 C22 61, 32 56, 44 56 C56 56, 66 61, 68 76 Z" fill="#262A2E"/>
+        <path d="M31 58 Q44 65 57 58 L54 66 Q44 71 34 66 Z" fill="#E05A47"/>
+        <circle cx="26" cy="27" r="8" fill="#232629"/>
+        <circle cx="62" cy="27" r="8" fill="#232629"/>
+        <path d="M62 20 Q72 14 70 25 Q64 25 62 20 Z" fill="#52A869" stroke="#2E6B3E" stroke-width="1"/>
+        <ellipse cx="44" cy="43" rx="22" ry="18.5" fill="#FFFDF8" stroke="#232629" stroke-width="1.8"/>
+        <ellipse cx="34" cy="42" rx="6.5" ry="5.2" transform="rotate(-18 34 42)" fill="#232629"/>
+        <ellipse cx="54" cy="42" rx="6.5" ry="5.2" transform="rotate(18 54 42)" fill="#232629"/>
+        <circle cx="35" cy="41" r="1.8" fill="#FFFDF8"/>
+        <circle cx="53" cy="41" r="1.8" fill="#FFFDF8"/>
+        <ellipse cx="44" cy="48" rx="3.4" ry="2.3" fill="#232629"/>
+        <path d="M40 52 Q44 55 48 52" fill="none" stroke="#232629" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="29" cy="49" r="3" fill="#F4A5AE" opacity="0.7"/>
+        <circle cx="59" cy="49" r="3" fill="#F4A5AE" opacity="0.7"/>
+      `;
+    } else if (c.id === 'shiba') {
+      inner = `
+        <path d="M20 76 C22 61, 32 56, 44 56 C56 56, 66 61, 68 76 Z" fill="#DF9342"/>
+        <path d="M29 57 L44 69 L59 57 Z" fill="#D94B3D"/>
+        <circle cx="44" cy="63" r="2.2" fill="#FFFDF8"/>
+        <polygon points="24,35 22,16 36,27" fill="#DF9342" stroke="#8C4E19" stroke-width="1.5" stroke-linejoin="round"/>
+        <polygon points="64,35 66,16 52,27" fill="#DF9342" stroke="#8C4E19" stroke-width="1.5" stroke-linejoin="round"/>
+        <polygon points="26,32 25,21 33,28" fill="#FCE5C8"/>
+        <polygon points="62,32 63,21 55,28" fill="#FCE5C8"/>
+        <ellipse cx="44" cy="43" rx="22" ry="18" fill="#DF9342" stroke="#8C4E19" stroke-width="1.6"/>
+        <path d="M23 45 Q33 38 44 43 Q55 38 65 45 C64 56 55 61 44 61 C33 61 24 56 23 45 Z" fill="#FFF5E4"/>
+        <circle cx="36" cy="34" r="2.3" fill="#FFF5E4"/>
+        <circle cx="52" cy="34" r="2.3" fill="#FFF5E4"/>
+        <circle cx="35" cy="41" r="2.4" fill="#232323"/>
+        <circle cx="53" cy="41" r="2.4" fill="#232323"/>
+        <ellipse cx="44" cy="47" rx="3.4" ry="2.4" fill="#232323"/>
+        <path d="M39 51 Q44 55 49 51" fill="none" stroke="#232323" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M42 53 Q44 59 46 53 Z" fill="#F2798F"/>
+      `;
+    } else if (c.id === 'coder') {
+      inner = `
+        <path d="M18 76 C20 59, 31 55, 44 55 C57 55, 68 59, 70 76 Z" fill="#2F4D6D"/>
+        <path d="M25 58 L25 76 M36 56 L36 76 M52 56 L52 76 M63 58 L63 76" stroke="#4D7A67" stroke-width="2.2" opacity="0.7"/>
+        <path d="M20 65 L68 65 M20 72 L68 72" stroke="#1E3247" stroke-width="2" opacity="0.65"/>
+        <path d="M36 56 L44 67 L52 56 Z" fill="#1F2429"/>
+        <rect x="27" y="55" width="7" height="10" rx="3.5" fill="#BFC7CE" stroke="#3A424A" stroke-width="1.3"/>
+        <rect x="54" y="55" width="7" height="10" rx="3.5" fill="#BFC7CE" stroke="#3A424A" stroke-width="1.3"/>
+        <circle cx="44" cy="39" r="17" fill="#F5CFB3" stroke="#9E7354" stroke-width="1.4"/>
+        <path d="M26 37 C26 20, 40 16, 48 18 C58 19, 63 26, 62 37 C58 29, 52 27, 45 28 C37 26, 30 29, 26 37 Z" fill="#252A30"/>
+        <path d="M40 18 L43 13 L47 18" fill="#252A30"/>
+        <rect x="30" y="36" width="11.5" height="8.5" rx="2.5" fill="rgba(255,255,255,0.45)" stroke="#1E242B" stroke-width="2"/>
+        <rect x="46.5" y="36" width="11.5" height="8.5" rx="2.5" fill="rgba(255,255,255,0.45)" stroke="#1E242B" stroke-width="2"/>
+        <line x1="41.5" y1="40" x2="46.5" y2="40" stroke="#1E242B" stroke-width="2"/>
+        <circle cx="36" cy="40.5" r="1.7" fill="#1E242B"/>
+        <circle cx="52" cy="40.5" r="1.7" fill="#1E242B"/>
+        <path d="M39 49 Q44 52 49 49" fill="none" stroke="#6E4A35" stroke-width="1.6" stroke-linecap="round"/>
+      `;
+    } else if (c.id === 'athlete') {
+      inner = `
+        <path d="M16 76 C19 58, 30 54, 44 54 C58 54, 69 58, 72 76 Z" fill="#234F4A"/>
+        <path d="M24 57 L34 55 L34 76 L21 76 Z" fill="#E05A47"/>
+        <path d="M64 57 L54 55 L54 76 L67 76 Z" fill="#E05A47"/>
+        <line x1="44" y1="54" x2="44" y2="76" stroke="#C8F169" stroke-width="2.4"/>
+        <path d="M35 53 L44 59 L53 53 L51 60 L37 60 Z" fill="#1A3A36"/>
+        <circle cx="44" cy="38" r="16.5" fill="#EBB991" stroke="#9B6A44" stroke-width="1.4"/>
+        <path d="M27 34 C27 20, 38 14, 51 16 C61 18, 63 26, 61 35 C58 27, 51 24, 42 24 C34 24, 30 28, 27 34 Z" fill="#1E2226"/>
+        <path d="M31 24 L37 16 L45 21 L53 15 L57 24" fill="#1E2226"/>
+        <rect x="28.5" y="34.5" width="13.5" height="7.5" rx="3" fill="#1A2630" stroke="#F6C85F" stroke-width="1.4"/>
+        <rect x="46" y="34.5" width="13.5" height="7.5" rx="3" fill="#1A2630" stroke="#F6C85F" stroke-width="1.4"/>
+        <line x1="42" y1="37.5" x2="46" y2="37.5" stroke="#F6C85F" stroke-width="1.6"/>
+        <line x1="31" y1="36.8" x2="36" y2="36.8" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="48.5" y1="36.8" x2="53.5" y2="36.8" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M39 48 Q45 51.5 50 47.5" fill="none" stroke="#6E4427" stroke-width="1.8" stroke-linecap="round"/>
+      `;
+    } else {
+      inner = `
+        <path d="M22 44 C20 55, 22 65, 28 69 L60 69 C66 65, 68 55, 66 44 Z" fill="#5C3828"/>
+        <path d="M19 76 C21 60, 32 56, 44 56 C56 56, 67 60, 69 76 Z" fill="#FFF3E0"/>
+        <path d="M32 57 Q44 65 56 57 L53 66 Q44 71 35 66 Z" fill="#E05A47"/>
+        <rect x="37" y="64" width="14" height="9.5" rx="2.5" fill="#2E3439" stroke="#D5DCE0" stroke-width="1.2"/>
+        <circle cx="44" cy="68.8" r="2.8" fill="#70A9C7" stroke="#FFFDF8" stroke-width="1"/>
+        <circle cx="44" cy="40" r="16.5" fill="#FAD9C1" stroke="#B68466" stroke-width="1.3"/>
+        <path d="M27 38 C28 24, 38 20, 44 20 C51 20, 60 25, 61 38 C56 30, 50 28, 44 29 C38 28, 32 30, 27 38 Z" fill="#5C3828"/>
+        <path d="M25 26 C28 15, 58 14, 64 25 C58 29, 32 29, 25 26 Z" fill="#D9B382" stroke="#9B7245" stroke-width="1.4"/>
+        <line x1="44" y1="15" x2="44" y2="12" stroke="#9B7245" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="37" cy="41" r="2" fill="#2C2220"/>
+        <circle cx="51" cy="41" r="2" fill="#2C2220"/>
+        <circle cx="32.5" cy="45.5" r="2.6" fill="#F49A9A" opacity="0.65"/>
+        <circle cx="55.5" cy="45.5" r="2.6" fill="#F49A9A" opacity="0.65"/>
+        <path d="M40 48 Q44 51.5 48 48" fill="none" stroke="#9C5348" stroke-width="1.6" stroke-linecap="round"/>
+      `;
+    }
+    return `<svg viewBox="0 0 88 80" class="char-avatar-svg" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="84" height="76" rx="20" fill="${c.bg}"/>${inner}</svg>`;
+  }
+
+  // 通用 Canvas 主角绘制器：支持 head（车窗/热气球/海报头像）与 full（日本景点打卡全身像）
+  function drawCharacterCanvas(ctx, charId, x, y, scale = 1, opts = {}) {
+    const id = charId || 'capybara';
+    const mode = opts.mode || 'head';
+    const cheer = Boolean(opts.cheer);
+    const wave = opts.wave || 0;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    if (mode === 'full') {
+      // 全身站立版（原点在腰部，头在 -32，脚在 +34）
+      const outfitMap = {
+        capybara: { coat: '#3D6B59', pants: '#4A423A', scarf: '#E05A47' },
+        panda: { coat: '#262A2E', pants: '#262A2E', scarf: '#E05A47' },
+        shiba: { coat: '#DF9342', pants: '#8C4E19', scarf: '#D94B3D' },
+        coder: { coat: '#2F4D6D', pants: '#262E38', scarf: '#4D7A67' },
+        athlete: { coat: '#234F4A', pants: '#1F2429', scarf: '#E05A47' },
+        film_girl: { coat: '#FFF3E0', pants: '#5C4B3B', scarf: '#E05A47' },
+      };
+      const o = outfitMap[id] || outfitMap.capybara;
+
+      // 腿部
+      ctx.fillStyle = o.pants;
+      ctx.beginPath();
+      ctx.roundRect(-10, 12, 8, 22, 3);
+      ctx.roundRect(2, 12, 8, 22, 3);
+      ctx.fill();
+
+      // 上衣/外套
+      ctx.fillStyle = o.coat;
+      ctx.strokeStyle = 'rgba(30,30,30,0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-16, -20, 32, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // 特色服饰细节
+      if (id === 'coder') {
+        ctx.strokeStyle = '#6FA38D';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-7, -18); ctx.lineTo(-7, 12);
+        ctx.moveTo(7, -18); ctx.lineTo(7, 12);
+        ctx.moveTo(-14, -4); ctx.lineTo(14, -4);
+        ctx.stroke();
+      } else if (id === 'athlete') {
+        ctx.strokeStyle = '#C8F169';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -19); ctx.lineTo(0, 13);
+        ctx.stroke();
+      } else if (id === 'film_girl') {
+        ctx.fillStyle = '#2E3439';
+        ctx.beginPath();
+        ctx.roundRect(-7, -7, 14, 9, 2);
+        ctx.fill();
+        ctx.fillStyle = '#70A9C7';
+        ctx.beginPath();
+        ctx.arc(0, -2.5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 手臂（欢呼/比耶举起）
+      ctx.strokeStyle = o.coat;
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      if (cheer) {
+        ctx.beginPath();
+        ctx.moveTo(-15, -14); ctx.lineTo(-27, -36);
+        ctx.moveTo(15, -14); ctx.lineTo(27, -36);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-15, -10); ctx.lineTo(-23, 3);
+        ctx.moveTo(15, -10); ctx.lineTo(23, 3);
+        ctx.stroke();
+      }
+
+      // 飘扬围巾/领巾
+      ctx.fillStyle = o.scarf;
+      ctx.beginPath();
+      ctx.roundRect(-13, -22, 26, 7, 3);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(10, -18);
+      ctx.quadraticCurveTo(24, -15 + wave, 29, -6 + wave);
+      ctx.quadraticCurveTo(17, -7, 10, -13);
+      ctx.fill();
+
+      // 在顶部画头
+      ctx.translate(0, -33);
+      ctx.scale(0.92, 0.92);
+    }
+
+    // 头部绘制（基准半径 ~14px）
+    if (id === 'capybara') {
+      ctx.fillStyle = '#9A653A';
+      ctx.beginPath(); ctx.arc(-10, -9, 4, 0, Math.PI * 2); ctx.arc(10, -9, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#B57C4C';
+      ctx.beginPath(); ctx.ellipse(0, 0, 14, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#2B1C10'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-7, -2); ctx.lineTo(-2, -2); ctx.moveTo(3, -2); ctx.lineTo(8, -2); ctx.stroke();
+      ctx.fillStyle = '#F2994A';
+      ctx.beginPath(); ctx.arc(0, -12.5, 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4E9A51';
+      ctx.beginPath(); ctx.arc(3.2, -16, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'panda') {
+      ctx.fillStyle = '#232629';
+      ctx.beginPath(); ctx.arc(-10.5, -10, 5.2, 0, Math.PI * 2); ctx.arc(10.5, -10, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#232629'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 11.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#232629';
+      ctx.beginPath(); ctx.ellipse(-5.5, -1, 4, 3.2, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(5.5, -1, 4, 3.2, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFDF8';
+      ctx.beginPath(); ctx.arc(-4.8, -1.6, 1.1, 0, Math.PI * 2); ctx.arc(4.8, -1.6, 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#232629';
+      ctx.beginPath(); ctx.ellipse(0, 3.5, 2.3, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'shiba') {
+      ctx.fillStyle = '#DF9342';
+      ctx.beginPath(); ctx.moveTo(-12, -5); ctx.lineTo(-13, -16); ctx.lineTo(-4, -10); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12, -5); ctx.lineTo(13, -16); ctx.lineTo(4, -10); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFF5E4';
+      ctx.beginPath(); ctx.ellipse(0, 4.5, 11, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#232323';
+      ctx.beginPath(); ctx.arc(-5, -1.5, 1.6, 0, Math.PI * 2); ctx.arc(5, -1.5, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 2.5, 2.2, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'coder') {
+      ctx.fillStyle = '#F5CFB3';
+      ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#252A30';
+      ctx.beginPath(); ctx.arc(0, -3.5, 13, Math.PI * 0.92, Math.PI * 2.08); ctx.fill();
+      ctx.strokeStyle = '#1E242B'; ctx.lineWidth = 1.7;
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(-9.5, -3, 8, 5.5); ctx.strokeRect(-9.5, -3, 8, 5.5);
+      ctx.fillRect(1.5, -3, 8, 5.5); ctx.strokeRect(1.5, -3, 8, 5.5);
+      ctx.beginPath(); ctx.moveTo(-1.5, -0.5); ctx.lineTo(1.5, -0.5); ctx.stroke();
+    } else if (id === 'athlete') {
+      ctx.fillStyle = '#EBB991';
+      ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E2226';
+      ctx.beginPath(); ctx.arc(0, -4, 13, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+      ctx.fillStyle = '#1A2630'; ctx.strokeStyle = '#F6C85F'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(-10, -4, 9, 5.2, 2); ctx.roundRect(1, -4, 9, 5.2, 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-1, -1.5); ctx.lineTo(1, -1.5); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#5C3828';
+      ctx.beginPath(); ctx.arc(0, 1, 13.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FAD9C1';
+      ctx.beginPath(); ctx.arc(0, 0.5, 11.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#D9B382';
+      ctx.beginPath(); ctx.ellipse(0, -10.5, 13.5, 5.5, -0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2C2220';
+      ctx.beginPath(); ctx.arc(-4.5, 0, 1.5, 0, Math.PI * 2); ctx.arc(4.5, 0, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function getCarDriverSVG(charId) {
+    const id = charId || 'capybara';
+    if (id === 'panda') {
+      return `
+        <g transform="translate(114, 36)">
+          <circle cx="4" cy="2" r="2.8" fill="#232629"/>
+          <circle cx="14" cy="2" r="2.8" fill="#232629"/>
+          <ellipse cx="9" cy="8" rx="6.8" ry="5.8" fill="#FFFDF8" stroke="#232629" stroke-width="0.9"/>
+          <circle cx="11.5" cy="7" r="2" fill="#232629"/>
+          <circle cx="15" cy="7" r="1.7" fill="#232629"/>
+        </g>`;
+    }
+    if (id === 'shiba') {
+      return `
+        <g transform="translate(114, 36)">
+          <polygon points="4,4 3,-1 8,2" fill="#DF9342"/>
+          <polygon points="14,4 15,-1 10,2" fill="#DF9342"/>
+          <ellipse cx="9" cy="8" rx="6.8" ry="5.6" fill="#DF9342"/>
+          <ellipse cx="11" cy="10" rx="4.8" ry="3.2" fill="#FFF5E4"/>
+          <circle cx="13" cy="7" r="1.1" fill="#232323"/>
+        </g>`;
+    }
+    if (id === 'coder') {
+      return `
+        <g transform="translate(114, 36)">
+          <circle cx="9" cy="7.5" r="6" fill="#F5CFB3"/>
+          <path d="M3 7 C3 1, 15 1, 15 6 C12 4, 6 4, 3 7 Z" fill="#252A30"/>
+          <rect x="8.5" y="5.5" width="4.5" height="3.2" rx="1" fill="#FFFDF8" stroke="#1E242B" stroke-width="1"/>
+          <rect x="13.5" y="5.5" width="3.5" height="3.2" rx="1" fill="#FFFDF8" stroke="#1E242B" stroke-width="1"/>
+        </g>`;
+    }
+    if (id === 'athlete') {
+      return `
+        <g transform="translate(114, 36)">
+          <circle cx="9" cy="7.5" r="6" fill="#EBB991"/>
+          <path d="M3 6.5 C4 0.5, 14 0.5, 15 5.5 C12 3.5, 6 3.5, 3 6.5 Z" fill="#1E2226"/>
+          <rect x="9" y="5.2" width="7.2" height="3.2" rx="1.2" fill="#1A2630" stroke="#F6C85F" stroke-width="0.8"/>
+        </g>`;
+    }
+    if (id === 'film_girl') {
+      return `
+        <g transform="translate(114, 36)">
+          <circle cx="8.5" cy="8" r="6.2" fill="#5C3828"/>
+          <circle cx="9.5" cy="7.8" r="5.5" fill="#FAD9C1"/>
+          <ellipse cx="9" cy="2.2" rx="6.8" ry="2.6" fill="#D9B382"/>
+          <circle cx="12.5" cy="7.5" r="1" fill="#2C2220"/>
+        </g>`;
+    }
+    return `
+      <g transform="translate(114, 36)">
+        <ellipse cx="9" cy="8" rx="7" ry="6" fill="#B57C4C"/>
+        <circle cx="11" cy="6" r="2.2" fill="#232323"/>
+        <circle cx="15" cy="6" r="2.2" fill="#232323"/>
+        <line x1="12" y1="6" x2="14" y2="6" stroke="#232323" stroke-width="1"/>
+        <circle cx="9" cy="1" r="2.3" fill="#F2994A"/>
+      </g>`;
+  }
+
+  function getCarSVG(carId, hasRoofBox = true, customPaint = null, charId = 'capybara') {
     const car = CARS.find((c) => c.id === carId) || CARS[0];
     const body = customPaint ? customPaint.hex : car.color;
     const trim = customPaint ? customPaint.accent : car.accent;
@@ -383,13 +810,7 @@ window.GAME_DATA = (() => {
           }" fill="#DCEEF2" stroke="${trim}" stroke-width="1.6"/>
           <line x1="68" y1="34" x2="66" y2="46" stroke="${trim}" stroke-width="2.2"/>
           <line x1="104" y1="34" x2="103" y2="46" stroke="${trim}" stroke-width="2.2"/>
-          <g transform="translate(114, 36)">
-            <ellipse cx="9" cy="8" rx="7" ry="6" fill="#B57C4C"/>
-            <circle cx="11" cy="6" r="2.2" fill="#232323"/>
-            <circle cx="15" cy="6" r="2.2" fill="#232323"/>
-            <line x1="12" y1="6" x2="14" y2="6" stroke="#232323" stroke-width="1"/>
-            <circle cx="9" cy="1" r="2.3" fill="#F2994A"/>
-          </g>
+          ${getCarDriverSVG(charId)}
           <g transform="translate(76, 38)">
             <circle cx="6" cy="5" r="4.5" fill="#F2994A"/>
             <polygon points="2,2 4,-1 6,2" fill="#F2994A"/>
@@ -415,5 +836,15 @@ window.GAME_DATA = (() => {
     `;
   }
 
-  return { CARS, CAR_PAINTS, ITEM_GROUPS, ITEMS, getCarSVG };
+  return {
+    CARS,
+    CAR_PAINTS,
+    CHARACTER_CATEGORIES,
+    CHARACTERS,
+    ITEM_GROUPS,
+    ITEMS,
+    getCarSVG,
+    getCharacterSVG,
+    drawCharacterCanvas,
+  };
 })();

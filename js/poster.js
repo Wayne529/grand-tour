@@ -12,6 +12,7 @@ window.PosterGenerator = {
 
     const dest = state.destination;
     const plan = state.plan;
+    const ch = state.character || (window.GAME_DATA && window.GAME_DATA.CHARACTERS[0]) || { id: 'capybara', name: '卡皮巴拉', icon: '🍊' };
     const isLuxury = state.car.id === 'shootingbrake';
 
     // 1. 奶油色手账底纸
@@ -29,7 +30,7 @@ window.PosterGenerator = {
 
     ctx.fillStyle = '#7D7468';
     ctx.font = '18px "PingFang SC", sans-serif';
-    ctx.fillText(`${plan.presetName} · ${state.car.name} · ${state.km} km / 约 ${plan.totalHoursLabel}`, 48, 114);
+    ctx.fillText(`${ch.icon} 主角：${ch.name} · ${state.car.name} · ${state.km} km / 约 ${plan.totalHoursLabel}`, 48, 114);
 
     // 邮戳印章
     ctx.save();
@@ -78,18 +79,30 @@ window.PosterGenerator = {
     });
     ctx.textAlign = 'left';
 
-    // 3. 旅人称号与评分卡片
+    // 3. 旅人称号与评分卡片（左侧嵌入所选主角头像徽章）
     ctx.fillStyle = '#F4EBDC';
     this.roundRect(ctx, 48, 200, W - 96, 108, 18);
     ctx.fill();
 
+    // 圆形主角头像底盘
+    ctx.fillStyle = ch.bg || '#FFF9EE';
+    ctx.beginPath();
+    ctx.arc(106, 254, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#D9CBB3';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+      window.GAME_DATA.drawCharacterCanvas(ctx, ch.id, 106, 258, 1.55, { mode: 'head' });
+    }
+
     ctx.fillStyle = '#8C8175';
-    ctx.font = '17px "PingFang SC", sans-serif';
-    ctx.fillText('本趟攻略旅人称号', 74, 234);
+    ctx.font = '16px "PingFang SC", sans-serif';
+    ctx.fillText(`${ch.name} · 本趟攻略旅人称号`, 156, 234);
 
     ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 31px "PingFang SC", sans-serif';
-    ctx.fillText(state.title, 74, 280);
+    ctx.font = 'bold 28px "PingFang SC", sans-serif';
+    ctx.fillText(this.fitText(ctx, state.title, 340), 156, 279);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#E05A47';

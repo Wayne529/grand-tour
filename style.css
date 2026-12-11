@@ -596,6 +596,142 @@ html, body {
   color: var(--ink);
 }
 
+/* 旅行主角形象选择器（分类标签 + 3列卡片网格，无需横向滚动） */
+.character-picker {
+  margin: 0 16px 10px;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 253, 248, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.char-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.char-cat-tabs {
+  display: flex;
+  gap: 5px;
+}
+
+.char-cat-tab {
+  border: 1.5px solid #DDD2BE;
+  background: rgba(255, 253, 248, 0.9);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.char-cat-tab.active {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #FFFDF8;
+}
+
+.char-perk-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--pine);
+  background: rgba(47, 93, 80, 0.1);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.char-card {
+  position: relative;
+  border: 2px solid #E5D9C4;
+  background: rgba(255, 253, 248, 0.94);
+  border-radius: 14px;
+  padding: 7px 6px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.char-card:active {
+  transform: scale(0.96);
+}
+
+.char-card.selected {
+  border-color: var(--pine);
+  background: #F1FAF5;
+  box-shadow: 0 5px 14px rgba(47, 93, 80, 0.22);
+}
+
+.char-cat-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.88);
+  color: var(--ink-soft);
+  border: 1px solid rgba(45, 42, 38, 0.08);
+}
+
+.char-check-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: #FFFDF8;
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.char-avatar-svg {
+  width: 62px;
+  height: 56px;
+  display: block;
+}
+
+.char-card-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.char-card-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pine);
+  background: rgba(47, 93, 80, 0.1);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
 .paint-picker {
   margin: 0 16px 8px;
   padding: 8px 12px;
@@ -2228,6 +2364,13 @@ html, body {
   }
   .stop-photo-img {
     height: 58px;
+  }
+  .char-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .char-avatar-svg {
+    width: 72px;
+    height: 66px;
   }
   .awd-dial {
     width: 82px;

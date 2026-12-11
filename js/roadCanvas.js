@@ -14,6 +14,7 @@ window.RoadCanvas = class RoadCanvas {
     this.biome = 'cappadocia'; // cappadocia | cappadocia_dawn | pamukkale | fethiye | d400 | antalya_dusk
     this.awd = false;
     this.car = null;
+    this.characterId = 'capybara';
     this.hasRoofLoad = false;
 
     this.offset = 0;
@@ -45,8 +46,9 @@ window.RoadCanvas = class RoadCanvas {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  configure({ car, hasRoofLoad, progress, biome, awd, speed }) {
+  configure({ car, characterId, hasRoofLoad, progress, biome, awd, speed }) {
     if (car !== undefined) this.car = car;
+    if (characterId !== undefined) this.characterId = characterId;
     if (hasRoofLoad !== undefined) this.hasRoofLoad = hasRoofLoad;
     if (progress !== undefined) this.progress = progress;
     if (biome !== undefined) this.biome = biome;
@@ -548,16 +550,14 @@ window.RoadCanvas = class RoadCanvas {
     ctx.lineTo(5, -5);
     ctx.stroke();
 
-    ctx.fillStyle = '#B57C4C';
-    ctx.beginPath();
-    ctx.ellipse(16, -8, 6.5, 5.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#222';
-    ctx.fillRect(16, -10.5, 4.5, 2.5);
-    ctx.fillStyle = '#F2994A';
-    ctx.beginPath();
-    ctx.arc(15, -13.5, 2.2, 0, Math.PI * 2);
-    ctx.fill();
+    if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+      window.GAME_DATA.drawCharacterCanvas(ctx, this.characterId || 'capybara', 16, -8.5, 0.44, { mode: 'head' });
+    } else {
+      ctx.fillStyle = '#B57C4C';
+      ctx.beginPath();
+      ctx.ellipse(16, -8, 6.5, 5.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.fillStyle = '#F2994A';
     ctx.beginPath();

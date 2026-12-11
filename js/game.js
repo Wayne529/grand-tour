@@ -3,7 +3,16 @@
 // ============================================================
 
 (() => {
-  const { CARS, CAR_PAINTS, ITEM_GROUPS, ITEMS, getCarSVG } = window.GAME_DATA;
+  const {
+    CARS,
+    CAR_PAINTS,
+    CHARACTER_CATEGORIES,
+    CHARACTERS,
+    ITEM_GROUPS,
+    ITEMS,
+    getCarSVG,
+    getCharacterSVG,
+  } = window.GAME_DATA;
   const REGISTRY = window.DESTINATION_REGISTRY;
   const PLANNER = window.TripPlanner;
   const MINIGAMES = window.AttractionMiniGames;
@@ -24,6 +33,9 @@
     plan: PLANNER.buildPlan(defaultDest, { presetId: 'classic_6d' }),
     selectedCarId: CARS[0].id,
     selectedPaintId: CAR_PAINTS[0].id,
+    selectedCharCategory: 'all',
+    characterId: CHARACTERS[0].id,
+    character: CHARACTERS[0],
     car: { ...CARS[0], paintName: CAR_PAINTS[0].name },
 
     trunkGrid: [],
@@ -291,6 +303,66 @@
     };
   }
 
+  function renderCharacterPicker() {
+    const wrap = document.getElementById('character-picker');
+    if (!wrap) return;
+    const activeChar = state.character || CHARACTERS[0];
+    const hintEl = document.getElementById('char-active-hint');
+    if (hintEl) hintEl.textContent = `${activeChar.icon} ${activeChar.name} · ${activeChar.tag}`;
+
+    const list =
+      state.selectedCharCategory === 'all'
+        ? CHARACTERS
+        : CHARACTERS.filter((c) => c.category === state.selectedCharCategory);
+
+    wrap.innerHTML = `
+      <div class="char-tabs-row">
+        <div class="char-cat-tabs">
+          ${CHARACTER_CATEGORIES.map(
+            (cat) =>
+              `<button class="char-cat-tab ${state.selectedCharCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}">${cat.label}</button>`
+          ).join('')}
+        </div>
+        <span class="char-perk-pill">${activeChar.perkText}</span>
+      </div>
+      <div class="char-grid">
+        ${list
+          .map((ch) => {
+            const isSel = ch.id === state.characterId;
+            return `
+              <button class="char-card ${isSel ? 'selected' : ''}" data-char="${ch.id}" title="${ch.name} · ${ch.perkText}">
+                <span class="char-cat-badge">${ch.categoryLabel}</span>
+                ${isSel ? '<span class="char-check-badge">✓</span>' : ''}
+                ${getCharacterSVG(ch.id)}
+                <div class="char-card-name">${ch.name}</div>
+                <span class="char-card-tag">${ch.tag}</span>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    wrap.querySelectorAll('.char-cat-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SFX.click();
+        state.selectedCharCategory = btn.dataset.cat;
+        renderCharacterPicker();
+      });
+    });
+
+    wrap.querySelectorAll('.char-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SFX.pack();
+        const found = CHARACTERS.find((c) => c.id === btn.dataset.char) || CHARACTERS[0];
+        state.characterId = found.id;
+        state.character = found;
+        renderCharacterPicker();
+        renderCarList();
+      });
+    });
+  }
+
   function renderPaintPicker() {
     const wrap = document.getElementById('paint-picker');
     if (!wrap) return;
@@ -326,7 +398,7 @@
       const extraPill = car.roofCols > 0 ? `🧳 车顶+${car.roofCols}格` : '✨ VIP恒温×2';
       card.innerHTML = `
         <div class="car-card-top">
-          <div class="car-svg-box">${getCarSVG(car.id, car.roofCols > 0, isSelected ? activePaint : null)}</div>
+          <div class="car-svg-box">${getCarSVG(car.id, car.roofCols > 0, isSelected ? activePaint : null, state.characterId)}</div>
           <div class="car-meta">
             <div class="car-name-row">
               <span class="car-name">${car.name}</span>
@@ -360,7 +432,7 @@
     state.activeItemId = ITEMS[0].id;
     state.activeShape = cloneShape(ITEMS[0].shape);
 
-    document.getElementById('pack-car-name').textContent = `${car.name}(${car.paintName || '经典漆'}) · ${state.plan.durationLabel}`;
+    document.getElementById('pack-car-name').textContent = `${state.character.icon}${state.character.name} · ${car.name}(${car.paintName || '经典漆'})`;
     const trunkShell = document.querySelector('.wagon-trunk-shell');
     if (trunkShell && car.trunkBg) trunkShell.style.background = car.trunkBg;
     document.getElementById('pack-guide-hint').innerHTML = `${state.destination.flag} <strong>${state.plan.durationLabel}装箱攻略：</strong>${state.plan.packingHint}`;
@@ -799,6 +871,7 @@
     if (roadCanvas) {
       roadCanvas.configure({
         car,
+        characterId: state.characterId,
         hasRoofLoad: state.roofGrid.some(Boolean),
         progress: 0,
         biome: plan.itinerary[0].biome,
@@ -1053,14 +1126,18 @@
       activeMiniGameCleanup = MINIGAMES.runBalloonGame(overlay, {
         hasJacket,
         hasCamera,
+        character: state.character,
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
           SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'turkey', false);
           let bonusScore = res.score;
           if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          if (state.characterId === 'film_girl') bonusScore = Math.round(bonusScore * 1.1);
+          if (state.characterId === 'shiba') bonusScore = Math.round(bonusScore * 1.08);
+          const extraCharMood = state.characterId === 'athlete' ? 8 : 0;
           state.score += bonusScore;
-          state.mood += res.mood;
+          state.mood += res.mood + extraCharMood;
           state.energy += res.energy;
           state.photos.push(res.photo);
           state.scheduleLogs.push(`Day ${stop.day} 卡帕多奇亚热气球日出飞行（${res.grade}级）`);
@@ -1069,7 +1146,7 @@
             result: res.summary,
             fuel: 0,
             energy: res.energy,
-            mood: res.mood,
+            mood: res.mood + extraCharMood,
             score: bonusScore,
             photo: res.photo,
           });
@@ -1153,14 +1230,18 @@
       activeMiniGameCleanup = MINIGAMES.runParaglideGame(overlay, {
         hasJacket,
         hasCamera,
+        character: state.character,
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
           SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'turkey', false);
           let bonusScore = res.score;
           if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          if (state.characterId === 'film_girl') bonusScore = Math.round(bonusScore * 1.1);
+          if (state.characterId === 'shiba') bonusScore = Math.round(bonusScore * 1.08);
+          const extraCharMood = state.characterId === 'athlete' ? 8 : 0;
           state.score += bonusScore;
-          state.mood += res.mood + extraMood;
+          state.mood += res.mood + extraMood + extraCharMood;
           state.energy += res.energy;
           state.photos.push(res.photo);
           state.scheduleLogs.push(`Day ${stop.day} 费特希耶 ${slotName} 1969m 滑翔伞（${res.grade}级）`);
@@ -1169,7 +1250,7 @@
             result: res.summary,
             fuel: 0,
             energy: res.energy,
-            mood: res.mood + extraMood,
+            mood: res.mood + extraMood + extraCharMood,
             score: bonusScore,
             photo: res.photo,
           });
@@ -1218,6 +1299,7 @@
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runD400DriveGame(overlay, {
         car: state.car,
+        character: state.character,
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
@@ -1250,6 +1332,7 @@
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runKamakuraTramGame(overlay, {
         hasCamera: hasItem('camera'),
+        character: state.character,
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
@@ -1273,6 +1356,7 @@
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runFujiReflectionGame(overlay, {
         hasCamera: hasItem('camera'),
+        character: state.character,
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
@@ -1294,6 +1378,7 @@
       SFX.pack();
       const overlay = document.getElementById('minigame-overlay');
       activeMiniGameCleanup = MINIGAMES.runNaraDeerGame(overlay, {
+        character: state.character,
         sfx: SFX,
         onFinish: (res) => {
           activeMiniGameCleanup = null;
@@ -1332,6 +1417,13 @@
     if (state.car.id === 'nordic' && energy > 0) energy = Math.round(energy * 1.2);
     if (state.car.id === 'wilderness' && stop.isRoughRoad && fuel < 0) fuel = Math.round(fuel * 0.4);
     if (state.car.id === 'shootingbrake' && ch.photo) score = Math.round(score * 1.3);
+    // 主角特性加成
+    if (state.characterId === 'capybara' && mood < 0) mood = Math.round(mood * 0.85);
+    if (state.characterId === 'panda' && energy > 0) energy += 5;
+    if (state.characterId === 'shiba' && score > 0) score = Math.round(score * 1.08);
+    if (state.characterId === 'coder' && fuel < 0) fuel = Math.round(fuel * 0.92);
+    if (state.characterId === 'athlete' && (stop.isRoughRoad || ch.requireAwdOrAuto)) mood += 8;
+    if (state.characterId === 'film_girl' && ch.photo && score > 0) score = Math.round(score * 1.1);
 
     state.fuel += fuel;
     state.energy += energy;
@@ -1364,7 +1456,7 @@
           <div class="outcome-text">${result}</div>
           <div class="delta-pills" style="margin-top:9px;">${pills.join('')}</div>
         </div>
-        <button id="btn-next-leg" class="btn-primary">${isLast ? '生成我的土耳其攻略手账 ✨' : `驶向 Day ${stop.day + 1} 下一站 →`}</button>
+        <button id="btn-next-leg" class="btn-primary">${isLast ? `生成我的${state.destination.country}攻略手账 ✨` : `驶向 Day ${stop.day + 1} 下一站 →`}</button>
       </div>
     `;
 
@@ -1399,8 +1491,8 @@
       ? `🎉 顺利通关${state.destination.country} ${state.plan.durationLabel}攻略！`
       : '⛺ 半路停靠，提前开启野营！';
     document.getElementById('result-sub').textContent = victory
-      ? `总里程 ${state.km} km · 收录 ${state.photos.length} 张明信片 · 评分 ${state.score}`
-      : `${state.fuel <= 0 ? '油箱见底' : '阿豚有点犯困'}，记得下次多带油桶或土耳其红茶哦`;
+      ? `主角 ${state.character.name} · 总里程 ${state.km} km · 收录 ${state.photos.length} 张明信片 · 评分 ${state.score}`
+      : `${state.fuel <= 0 ? '油箱见底' : `${state.character.name}有点犯困`}，记得下次多带油桶或当地热饮哦`;
 
     switchScreen('result');
     window.PosterGenerator.render(document.getElementById('poster-canvas'), state);
@@ -1576,6 +1668,7 @@
   applyCarAndPaint(CARS[0].id, CAR_PAINTS[0].id);
   renderDestinations();
   renderRoutePreview();
+  renderCharacterPicker();
   renderPaintPicker();
   renderCarList();
 })();

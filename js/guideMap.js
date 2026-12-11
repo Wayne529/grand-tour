@@ -16,6 +16,7 @@ window.GuideMapGenerator = {
     const plan = state.plan;
     const map = dest.mapData;
     const car = state.car;
+    const ch = state.character || (window.GAME_DATA && window.GAME_DATA.CHARACTERS[0]) || { id: 'capybara', name: '卡皮巴拉', icon: '🍊', bg: '#F7E7CE' };
 
     // 1. 复古奶油手账底色
     ctx.fillStyle = '#FFF9EC';
@@ -31,7 +32,19 @@ window.GuideMapGenerator = {
 
     ctx.fillStyle = '#7C7367';
     ctx.font = '18px "PingFang SC", sans-serif';
-    ctx.fillText(`${plan.presetName} · 预算 ${plan.budgetLabel}`, 46, 108);
+    ctx.fillText(`${ch.icon} 主角：${ch.name} · ${plan.presetName} · 预算 ${plan.budgetLabel}`, 46, 108);
+
+    // 右上角所选主角头像邮戳
+    ctx.fillStyle = ch.bg || '#F7E7CE';
+    ctx.beginPath();
+    ctx.arc(672, 74, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#C9B38C';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+      window.GAME_DATA.drawCharacterCanvas(ctx, ch.id, 672, 78, 1.35, { mode: 'head' });
+    }
 
     // 路程总距离 & 总耗时醒目胶囊 + 座驾胶囊
     ctx.fillStyle = '#FFF0E6';
