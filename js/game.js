@@ -910,7 +910,8 @@
 
     card.querySelector('#btn-play-balloon').addEventListener('click', () => {
       SFX.awd(true);
-      activeMiniGameCleanup = MINIGAMES.runBalloonGame(card, {
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runBalloonGame(overlay, {
         hasJacket,
         hasCamera,
         sfx: SFX,
@@ -1007,7 +1008,8 @@
 
     const launchFlight = (slotName, extraMood) => {
       SFX.awd(true);
-      activeMiniGameCleanup = MINIGAMES.runParaglideGame(card, {
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runParaglideGame(overlay, {
         hasJacket,
         hasCamera,
         sfx: SFX,
