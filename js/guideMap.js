@@ -1,13 +1,13 @@
 // ============================================================
-// 可保存到手机的高清手绘旅行攻略地图生成器（750×1334 手机竖屏图）
-// 支持动态适配任意「几天几夜」与自定义勾选景点
+// 杂志级高清手绘旅行路书地图生成器（1080×1920 9:16 手机视网膜画幅）
+// 视觉风格：Monocle / 国家地理复古制图 · 海岸等深线 · 八向罗盘 · 烫金路书
 // ============================================================
 
 window.GuideMapGenerator = {
   renderDataUrl(state) {
     const canvas = document.createElement('canvas');
-    const W = 750;
-    const H = 1334;
+    const W = 1080;
+    const H = 1920;
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
@@ -16,150 +16,308 @@ window.GuideMapGenerator = {
     const plan = state.plan;
     const map = dest.mapData;
     const car = state.car;
-    const ch = state.character || (window.GAME_DATA && window.GAME_DATA.CHARACTERS[0]) || { id: 'capybara', name: '卡皮巴拉', icon: '🍊', bg: '#F7E7CE' };
+    const ch =
+      state.character ||
+      (window.GAME_DATA && window.GAME_DATA.CHARACTERS[0]) || {
+        id: 'capybara',
+        name: '卡皮巴拉',
+        icon: '🍊',
+        bg: '#F7E7CE',
+      };
 
-    // 1. 复古奶油手账底色
-    ctx.fillStyle = '#FFF9EC';
+    // 1. 馆藏级棉纸底色 + 细腻纸纹 + 双线框定位角标
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, '#FBF8F1');
+    bgGrad.addColorStop(0.55, '#F6F0E3');
+    bgGrad.addColorStop(1, '#F1E9D8');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#D9CBB3';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(20, 20, W - 40, H - 40);
+    this.drawPaperGrain(ctx, W, H);
 
-    // 2. 顶部动态标题 + 总里程与总车程耗时总览
-    ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 33px "PingFang SC", "Hiragino Sans GB", sans-serif';
-    ctx.fillText(`${dest.flag} ${dest.country} ${plan.durationLabel}自驾攻略地图`, 46, 76);
+    ctx.strokeStyle = '#203C34';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(26, 26, W - 52, H - 52);
+    ctx.strokeStyle = 'rgba(196, 154, 69, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    this.drawCornerMarks(ctx, 26, 26, W - 52, H - 52, '#203C34');
 
-    ctx.fillStyle = '#7C7367';
-    ctx.font = '18px "PingFang SC", sans-serif';
-    ctx.fillText(`${ch.icon} 主角：${ch.name} · ${plan.presetName} · 预算 ${plan.budgetLabel}`, 46, 108);
+    // 2. 顶部制图刊头（Editorial Atlas Masthead）
+    ctx.fillStyle = '#8C7E6A';
+    ctx.font = '600 16px "Georgia", "Times New Roman", serif';
+    ctx.fillText(`GRAND TOUR CARTOGRAPHY  ·  ROADBOOK ATLAS`, 62, 74);
 
-    // 右上角所选主角头像邮戳
+    ctx.fillStyle = '#1B352D';
+    ctx.font = 'bold 46px "PingFang SC", "Hiragino Sans GB", sans-serif';
+    ctx.fillText(`${dest.flag} ${dest.country} · ${plan.durationLabel}自驾路书`, 60, 128);
+
+    ctx.fillStyle = '#6E6559';
+    ctx.font = '21px "PingFang SC", sans-serif';
+    ctx.fillText(
+      this.fitText(ctx, `${plan.presetName}  ·  参考预算 ${plan.budgetLabel}  ·  ${dest.bestSeason}`, 760),
+      62,
+      166
+    );
+
+    // 右上角旅人徽章印章
+    const avX = W - 118;
+    const avY = 114;
+    ctx.save();
+    ctx.shadowColor = 'rgba(24, 34, 30, 0.12)';
+    ctx.shadowBlur = 14;
     ctx.fillStyle = ch.bg || '#F7E7CE';
     ctx.beginPath();
-    ctx.arc(672, 74, 30, 0, Math.PI * 2);
+    ctx.arc(avX, avY, 44, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#C9B38C';
-    ctx.lineWidth = 2.2;
+    ctx.restore();
+    ctx.strokeStyle = '#C49A45';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(avX, avY, 44, 0, Math.PI * 2);
     ctx.stroke();
     if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
-      window.GAME_DATA.drawCharacterCanvas(ctx, ch.id, 672, 78, 1.35, { mode: 'head' });
+      window.GAME_DATA.drawCharacterCanvas(ctx, ch.id, avX, avY + 5, 1.95, { mode: 'head' });
     }
-
-    // 路程总距离 & 总耗时醒目胶囊 + 座驾胶囊
-    ctx.fillStyle = '#FFF0E6';
-    this.roundRect(ctx, 46, 124, 344, 34, 17);
+    // 徽章下方小名牌
+    ctx.fillStyle = '#1B352D';
+    this.roundRect(ctx, avX - 46, avY + 34, 92, 24, 12);
     ctx.fill();
-    ctx.strokeStyle = '#F2C1A0';
-    ctx.lineWidth = 1.2;
+    ctx.fillStyle = '#E6C585';
+    ctx.font = 'bold 13.5px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.fitText(ctx, ch.name, 78), avX, avY + 51);
+    ctx.textAlign = 'left';
+
+    // 路程总距离 & 座驾车漆信息条
+    const pillY = 192;
+    ctx.fillStyle = '#FFFDF9';
+    this.roundRect(ctx, 60, pillY, 476, 48, 24);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(201, 75, 56, 0.42)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = '#C94B38';
-    ctx.font = 'bold 16px "PingFang SC", sans-serif';
-    ctx.fillText(`🛣️ 总路程 ${plan.totalKm} km · 车程约 ${plan.totalHoursLabel}`, 62, 147);
+    ctx.font = 'bold 21px "PingFang SC", sans-serif';
+    ctx.fillText(`🛣️ 总里程 ${plan.totalKm} km  ·  车程约 ${plan.totalHoursLabel}`, 84, pillY + 31);
 
-    ctx.fillStyle = '#EAF4EE';
-    this.roundRect(ctx, 402, 124, 302, 34, 17);
+    ctx.fillStyle = '#1E3830';
+    this.roundRect(ctx, 552, pillY, 468, 48, 24);
     ctx.fill();
-    ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 15.5px "PingFang SC", sans-serif';
-    ctx.fillText(this.fitText(ctx, `🚐 ${car.name}（${car.badge}）`, 278), 416, 147);
+    ctx.fillStyle = car.color || '#3D6B59';
+    ctx.beginPath();
+    ctx.arc(582, pillY + 24, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFDF8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#FFFDF8';
+    ctx.font = 'bold 20px "PingFang SC", sans-serif';
+    ctx.fillText(
+      this.fitText(ctx, `${car.name}（${car.paintName || '经典漆'} · ${car.badge}）`, 400),
+      604,
+      pillY + 31
+    );
 
-    // 3. 真实地理手绘地图框
-    const mx = 42, my = 176, mw = W - 84, mh = 492;
+    // 3. 馆藏级手绘地理地图主框（960 × 700）
+    const mx = 60;
+    const my = 264;
+    const mw = W - 120;
+    const mh = 700;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(26, 44, 48, 0.14)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#B8D4DF';
+    this.roundRect(ctx, mx, my, mw, mh, 24);
+    ctx.fill();
+    ctx.restore();
+
     ctx.save();
     this.roundRect(ctx, mx, my, mw, mh, 24);
     ctx.clip();
 
+    // 莫兰迪海蓝渐变（克制高级的地中海 / 浮世绘海水色）
     const seaGrad = ctx.createLinearGradient(mx, my, mx, my + mh);
-    seaGrad.addColorStop(0, '#BCE0EC');
-    seaGrad.addColorStop(0.55, '#9BD3E0');
-    seaGrad.addColorStop(1, '#4EBEC2');
+    seaGrad.addColorStop(0, '#D4E4EA');
+    seaGrad.addColorStop(0.5, '#A7C9D6');
+    seaGrad.addColorStop(1, '#79AEC0');
     ctx.fillStyle = seaGrad;
     ctx.fillRect(mx, my, mw, mh);
 
-    // 经纬线
-    ctx.strokeStyle = 'rgba(255, 253, 248, 0.34)';
+    // 经纬网格线 + 边缘地理坐标刻度
+    ctx.strokeStyle = 'rgba(255, 253, 248, 0.35)';
     ctx.lineWidth = 1;
+    const isJapan = dest.id === 'japan';
+    const lonLabels = isJapan ? ['134°E', '136°E', '138°E', '140°E', '142°E'] : ['26°E', '29°E', '32°E', '35°E', '38°E'];
+    const latLabels = isJapan ? ['37°N', '36°N', '35°N', '34°N'] : ['41°N', '39°N', '37°N', '35°N'];
+
     for (let i = 1; i < 6; i++) {
-      ctx.beginPath(); ctx.moveTo(mx + (mw / 6) * i, my); ctx.lineTo(mx + (mw / 6) * i, my + mh); ctx.stroke();
+      const gx = mx + (mw / 6) * i;
+      ctx.beginPath();
+      ctx.moveTo(gx, my);
+      ctx.lineTo(gx, my + mh);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(28, 66, 82, 0.55)';
+      ctx.font = '600 12px "Georgia", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(lonLabels[i - 1] || '', gx, my + 20);
     }
     for (let j = 1; j < 5; j++) {
-      ctx.beginPath(); ctx.moveTo(mx, my + (mh / 5) * j); ctx.lineTo(mx + mw, my + (mh / 5) * j); ctx.stroke();
+      const gy = my + (mh / 5) * j;
+      ctx.beginPath();
+      ctx.moveTo(mx, gy);
+      ctx.lineTo(mx + mw, gy);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(28, 66, 82, 0.55)';
+      ctx.font = '600 12px "Georgia", serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(latLabels[j - 1] || '', mx + 12, gy - 6);
     }
+    ctx.textAlign = 'left';
 
-    // 半岛轮廓
+    // 海岸浅海等深线晕圈（两层柔和波纹，极有国家地理地图感）
+    const traceLand = () => {
+      ctx.beginPath();
+      map.landPolygon.forEach(([nx, ny], idx) => {
+        const px = mx + nx * mw;
+        const py = my + ny * mh;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+    };
+
     ctx.save();
-    ctx.shadowColor = 'rgba(35, 65, 78, 0.16)';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 6;
-    ctx.fillStyle = '#F6E8CC';
-    ctx.strokeStyle = '#C9B38C';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    map.landPolygon.forEach(([nx, ny], idx) => {
-      const px = mx + nx * mw;
-      const py = my + ny * mh;
-      if (idx === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(232, 244, 247, 0.35)';
+    ctx.lineWidth = 28;
+    traceLand();
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 253, 248, 0.42)';
+    ctx.lineWidth = 13;
+    traceLand();
+    ctx.stroke();
+    ctx.restore();
+
+    // 羊皮纸立体陆地轮廓
+    ctx.save();
+    ctx.shadowColor = 'rgba(25, 52, 66, 0.22)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    const landGrad = ctx.createLinearGradient(mx, my, mx + mw, my + mh);
+    landGrad.addColorStop(0, '#F7EFE0');
+    landGrad.addColorStop(1, '#EDE0C6');
+    ctx.fillStyle = landGrad;
+    ctx.strokeStyle = '#B89E74';
+    ctx.lineWidth = 3.2;
+    traceLand();
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
-    // 高原地貌与图兹湖
-    ctx.fillStyle = 'rgba(218, 165, 120, 0.25)';
-    [[0.66, 0.44, 38], [0.58, 0.56, 30], [0.42, 0.46, 36]].forEach(([cx, cy, r]) => {
-      ctx.beginPath(); ctx.arc(mx + cx * mw, my + cy * mh, r, 0, Math.PI * 2); ctx.fill();
-    });
-    if (map.saltLake) {
-      ctx.fillStyle = '#FADBD8';
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2;
+    // 地形浮雕柔光
+    ctx.fillStyle = 'rgba(198, 152, 108, 0.16)';
+    [
+      [0.66, 0.44, 58],
+      [0.58, 0.56, 46],
+      [0.42, 0.46, 52],
+    ].forEach(([cx, cy, r]) => {
       ctx.beginPath();
-      ctx.ellipse(mx + map.saltLake.x * mw, my + map.saltLake.y * mh, map.saltLake.rx * mw, map.saltLake.ry * mh, -0.25, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+      ctx.arc(mx + cx * mw, my + cy * mh, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 土耳其图兹盐湖
+    if (map.saltLake) {
+      ctx.fillStyle = '#F7D3D0';
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(
+        mx + map.saltLake.x * mw,
+        my + map.saltLake.y * mh,
+        map.saltLake.rx * mw,
+        map.saltLake.ry * mh,
+        -0.25,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+      ctx.stroke();
     }
 
-    // 日本专属：手绘富士山雪顶标志
+    // 日本手绘富士山雪冠标志
     if (map.fujiPeak) {
       const fx = mx + map.fujiPeak.x * mw;
       const fy = my + map.fujiPeak.y * mh;
       ctx.save();
-      ctx.fillStyle = '#536D91';
-      ctx.beginPath(); ctx.moveTo(fx - 26, fy + 16); ctx.lineTo(fx - 5, fy - 14); ctx.lineTo(fx + 5, fy - 14); ctx.lineTo(fx + 26, fy + 16); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.moveTo(fx - 5, fy - 14); ctx.lineTo(fx + 5, fy - 14); ctx.lineTo(fx + 12, fy - 2); ctx.lineTo(fx, fy - 6); ctx.lineTo(fx - 12, fy - 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4B668A';
+      ctx.beginPath();
+      ctx.moveTo(fx - 36, fy + 22);
+      ctx.lineTo(fx - 7, fy - 20);
+      ctx.lineTo(fx + 7, fy - 20);
+      ctx.lineTo(fx + 36, fy + 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFFDF8';
+      ctx.beginPath();
+      ctx.moveTo(fx - 7, fy - 20);
+      ctx.lineTo(fx + 7, fy - 20);
+      ctx.lineTo(fx + 17, fy - 3);
+      ctx.lineTo(fx, fy - 9);
+      ctx.lineTo(fx - 17, fy - 3);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
 
-    // 海域名
-    ctx.fillStyle = 'rgba(31, 86, 108, 0.56)';
-    ctx.font = 'italic bold 15px "PingFang SC", sans-serif';
+    // 优雅海域斜体标注
+    ctx.fillStyle = 'rgba(26, 72, 92, 0.52)';
+    ctx.font = 'italic bold 20px "Georgia", "PingFang SC", sans-serif';
     ctx.textAlign = 'center';
     map.seaLabels.forEach((sl) => ctx.fillText(sl.text, mx + sl.x * mw, my + sl.y * mh));
     ctx.textAlign = 'left';
 
-    this.drawCompass(ctx, mx + mw - 44, my + 46);
+    // 八向复古制图罗盘
+    this.drawCompassRose(ctx, mx + mw - 66, my + 74);
 
-    // 动态合并同城超近坐标 Pin（如格雷梅+热气球，或 D400卡什+凯科瓦）避免重叠
+    // 合并同城临近坐标 Pin 防重叠
     const pins = this.dedupeClosePins(plan.activePins || []);
 
-    // 连线与里程气泡
+    // 分层发光自驾路线曲线 + 磨砂里程耗时气泡
     for (let i = 0; i < pins.length - 1; i++) {
       const a = pins[i];
       const b = pins[i + 1];
-      const ax = mx + a.x * mw, ay = my + a.y * mh;
-      const bx = mx + b.x * mw, by = my + b.y * mh;
+      const ax = mx + a.x * mw;
+      const ay = my + a.y * mh;
+      const bx = mx + b.x * mw;
+      const by = my + b.y * mh;
       const midX = (ax + bx) / 2;
-      const midY = (ay + by) / 2 + (a.id === 'day4_paragliding' ? 14 : -14);
+      const midY = (ay + by) / 2 + (a.id === 'day4_paragliding' ? 20 : -20);
 
-      const isScenic =
-        ['day4_paragliding', 'day5_d400_kas', 'day5b_kekova', 'jp_kamakura', 'jp_kyoto', 'jp_nara'].includes(a.id);
+      const isScenic = [
+        'day4_paragliding',
+        'day5_d400_kas',
+        'day5b_kekova',
+        'jp_kamakura',
+        'jp_kyoto',
+        'jp_nara',
+      ].includes(a.id);
+
+      // 白色底层路线光晕，增强层次感
       ctx.save();
-      ctx.strokeStyle = isScenic ? '#E05A47' : '#2F5D50';
-      ctx.lineWidth = isScenic ? 5 : 3.8;
-      if (!isScenic) ctx.setLineDash([10, 7]);
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.85)';
+      ctx.lineWidth = isScenic ? 10 : 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.quadraticCurveTo(midX, midY, bx, by);
+      ctx.stroke();
+
+      ctx.strokeStyle = isScenic ? '#C94B38' : '#1F443A';
+      ctx.lineWidth = isScenic ? 6 : 4.5;
+      if (!isScenic) ctx.setLineDash([13, 9]);
       ctx.beginPath();
       ctx.moveTo(ax, ay);
       ctx.quadraticCurveTo(midX, midY, bx, by);
@@ -167,161 +325,270 @@ window.GuideMapGenerator = {
       ctx.restore();
 
       const distPx = Math.hypot(bx - ax, by - ay);
-      if (a.nextKm && distPx > 44) {
+      if (a.nextKm && distPx > 60) {
         let lx = (ax + 2 * midX + bx) / 4;
         let ly = (ay + 2 * midY + by) / 4;
-        if (a.id === 'day4_paragliding') { lx += 14; ly -= 22; }
-        ctx.font = 'bold 10.5px sans-serif';
-        const pillW = Math.max(76, Math.ceil(ctx.measureText(a.nextKm).width) + 16);
-        ctx.fillStyle = 'rgba(255, 253, 248, 0.95)';
-        this.roundRect(ctx, lx - pillW / 2, ly - 10, pillW, 20, 10);
+        if (a.id === 'day4_paragliding') {
+          lx += 20;
+          ly -= 30;
+        }
+        ctx.font = 'bold 14.5px "PingFang SC", sans-serif';
+        const pillW = Math.max(106, Math.ceil(ctx.measureText(a.nextKm).width) + 22);
+        ctx.save();
+        ctx.shadowColor = 'rgba(24, 34, 30, 0.14)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
+        this.roundRect(ctx, lx - pillW / 2, ly - 14, pillW, 28, 14);
         ctx.fill();
-        ctx.strokeStyle = isScenic ? 'rgba(224, 90, 71, 0.35)' : 'rgba(47, 93, 80, 0.28)';
-        ctx.lineWidth = 1;
+        ctx.restore();
+        ctx.strokeStyle = isScenic ? 'rgba(201, 75, 56, 0.45)' : 'rgba(31, 68, 58, 0.35)';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
-        ctx.fillStyle = isScenic ? '#E05A47' : '#2F5D50';
+        ctx.fillStyle = isScenic ? '#C94B38' : '#1F443A';
         ctx.textAlign = 'center';
-        ctx.fillText(a.nextKm, lx, ly + 3.5);
+        ctx.fillText(a.nextKm, lx, ly + 5);
         ctx.textAlign = 'left';
       }
     }
 
-    // 绘制站点 Pin 与标签
+    // 绘制高质感编号站点 Pin 与杂志风标注卡片
     pins.forEach((pin, idx) => {
       const px = mx + pin.x * mw;
       const py = my + pin.y * mh;
+      const isHighlight = idx === 0 || idx === pins.length - 1;
 
-      ctx.fillStyle = '#E05A47';
-      ctx.beginPath(); ctx.arc(px, py, 11.5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#FFFDF8'; ctx.lineWidth = 2.8; ctx.stroke();
+      // 外圈光晕 + 双环坐标点
+      ctx.fillStyle = isHighlight ? 'rgba(201, 75, 56, 0.22)' : 'rgba(31, 68, 58, 0.18)';
+      ctx.beginPath();
+      ctx.arc(px, py, 21, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isHighlight ? '#C94B38' : '#1F443A';
+      ctx.beginPath();
+      ctx.arc(px, py, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 3.4;
+      ctx.stroke();
 
       ctx.fillStyle = '#FFFDF8';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = 'bold 16px "Georgia", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(String(idx + 1), px, py + 4);
+      ctx.fillText(String(idx + 1), px, py + 5.5);
 
-      const boxW = 162, boxH = 42;
-      let bx = px - boxW / 2, by = py - boxH - 16;
-      if (pin.labelPos === 'right') { bx = px + 17; by = py - 21; }
-      else if (pin.labelPos === 'left') { bx = px - boxW - 17; by = py - 21; }
-      else if (pin.labelPos === 'bottom') { bx = px - boxW / 2 + 10; by = py + 17; }
-      else if (pin.labelPos === 'top') { bx = px - boxW / 2 - 12; by = py - boxH - 16; }
+      // 左侧带色条的精致标注卡
+      const boxW = 228;
+      const boxH = 58;
+      let bx = px - boxW / 2;
+      let by = py - boxH - 22;
+      if (pin.labelPos === 'right') {
+        bx = px + 24;
+        by = py - 29;
+      } else if (pin.labelPos === 'left') {
+        bx = px - boxW - 24;
+        by = py - 29;
+      } else if (pin.labelPos === 'bottom') {
+        bx = px - boxW / 2 + 12;
+        by = py + 24;
+      } else if (pin.labelPos === 'top') {
+        bx = px - boxW / 2 - 14;
+        by = py - boxH - 22;
+      }
 
-      bx = Math.max(mx + 12, Math.min(mx + mw - boxW - 14, bx));
-      by = Math.max(my + 12, Math.min(my + mh - boxH - 12, by));
+      bx = Math.max(mx + 16, Math.min(mx + mw - boxW - 16, bx));
+      by = Math.max(my + 28, Math.min(my + mh - boxH - 54, by));
 
       ctx.save();
-      ctx.shadowColor = 'rgba(45,42,38,0.14)';
-      ctx.shadowBlur = 8;
+      ctx.shadowColor = 'rgba(24, 34, 30, 0.18)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
       ctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
-      this.roundRect(ctx, bx, by, boxW, boxH, 10);
+      this.roundRect(ctx, bx, by, boxW, boxH, 12);
       ctx.fill();
       ctx.restore();
 
+      ctx.strokeStyle = 'rgba(184, 158, 116, 0.55)';
+      ctx.lineWidth = 1.2;
+      this.roundRect(ctx, bx, by, boxW, boxH, 12);
+      ctx.stroke();
+
+      // 左侧竖向色条
+      ctx.fillStyle = isHighlight ? '#C94B38' : '#1F443A';
+      this.roundRect(ctx, bx + 5, by + 8, 5, boxH - 16, 3);
+      ctx.fill();
+
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#2F5D50';
-      ctx.font = 'bold 12.5px "PingFang SC", sans-serif';
-      ctx.fillText(this.fitText(ctx, `${pin.day} · ${pin.name}`, boxW - 16), bx + 8, by + 17);
-      ctx.fillStyle = '#7C7367';
-      ctx.font = '10.5px "PingFang SC", sans-serif';
-      ctx.fillText(this.fitText(ctx, pin.tag, boxW - 16), bx + 8, by + 33);
+      ctx.fillStyle = '#1B352D';
+      ctx.font = 'bold 17.5px "PingFang SC", sans-serif';
+      ctx.fillText(this.fitText(ctx, `${pin.day} · ${pin.name}`, boxW - 28), bx + 18, by + 25);
+      ctx.fillStyle = '#7A7064';
+      ctx.font = '14.5px "PingFang SC", sans-serif';
+      ctx.fillText(this.fitText(ctx, pin.tag, boxW - 28), bx + 18, by + 46);
     });
 
-    // 左下角图例
-    const legendTxt = map.legendText || '--- 高原自驾段   ━━ D400 最美沿海段';
-    ctx.fillStyle = 'rgba(255, 253, 248, 0.92)';
-    this.roundRect(ctx, mx + 14, my + mh - 40, 254, 26, 13);
+    // 底部制图图例 + 比例尺条
+    const legendTxt = map.legendText || '--- 高原自驾段   ━━ 黄金海岸风景段';
+    ctx.fillStyle = 'rgba(255, 253, 248, 0.93)';
+    this.roundRect(ctx, mx + 20, my + mh - 52, 360, 34, 17);
     ctx.fill();
-    ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 11.5px "PingFang SC", sans-serif';
-    ctx.fillText(legendTxt, mx + 24, my + mh - 23);
+    ctx.strokeStyle = 'rgba(184, 158, 116, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#1B352D';
+    ctx.font = 'bold 15.5px "PingFang SC", sans-serif';
+    ctx.fillText(legendTxt, mx + 36, my + mh - 30);
+
+    // 右下角制图比例尺（Scale Bar）
+    const sx = mx + mw - 186;
+    const sy = my + mh - 34;
+    ctx.fillStyle = 'rgba(255, 253, 248, 0.9)';
+    this.roundRect(ctx, sx - 12, sy - 18, 178, 34, 12);
+    ctx.fill();
+    ctx.fillStyle = '#1B352D';
+    ctx.fillRect(sx, sy - 2, 72, 5);
+    ctx.fillStyle = '#C94B38';
+    ctx.fillRect(sx + 72, sy - 2, 72, 5);
+    ctx.fillStyle = '#334640';
+    ctx.font = '600 11px "Georgia", sans-serif';
+    ctx.fillText('0', sx - 2, sy - 6);
+    ctx.fillText('100', sx + 60, sy - 6);
+    ctx.fillText('200km', sx + 122, sy - 6);
 
     ctx.restore();
-    ctx.strokeStyle = '#C9B38C';
+
+    // 地图外双框金边
+    ctx.strokeStyle = '#B89E74';
     ctx.lineWidth = 2.5;
     this.roundRect(ctx, mx, my, mw, mh, 24);
     ctx.stroke();
 
-    // 4. 动态每日行程单（自适应 3天 ~ 8天 全部清晰展示！）
-    ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 22px "PingFang SC", sans-serif';
+    // 4. SECTION 01 · 定制每日行程路书（自适应 3~8 天）
     const hasPlayerLogs = state.scheduleLogs && state.scheduleLogs.length > 0;
-    ctx.fillText(
-      hasPlayerLogs ? `📅 你的 ${plan.durationLabel}专属实玩行程单` : `📅 定制 ${plan.durationLabel}自驾行程规划`,
-      46,
-      714
+    this.drawSectionHeader(
+      ctx,
+      60,
+      1018,
+      W - 120,
+      '01',
+      'DAILY ROADBOOK',
+      hasPlayerLogs ? `你的 ${plan.durationLabel}专属实玩行程单` : `定制 ${plan.durationLabel}自驾行程规划`
     );
 
-    const cardH = 290;
-    ctx.fillStyle = '#FFFFFF';
-    this.roundRect(ctx, 42, 730, W - 84, cardH, 18);
+    const schY = 1040;
+    const schH = 446;
+    ctx.save();
+    ctx.shadowColor = 'rgba(30, 34, 30, 0.06)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = '#FFFDF9';
+    this.roundRect(ctx, 60, schY, W - 120, schH, 18);
     ctx.fill();
-    ctx.strokeStyle = '#E6DAC6';
+    ctx.restore();
+    ctx.strokeStyle = '#E2D6C0';
     ctx.lineWidth = 1.5;
+    this.roundRect(ctx, 60, schY, W - 120, schH, 18);
     ctx.stroke();
 
     const defaultLogs = plan.itinerary.map((st) => `${st.title}（${st.shortName}）`);
     const displayLogs = hasPlayerLogs ? state.scheduleLogs : defaultLogs;
-    const count = displayLogs.length;
-    const rowGap = count > 6 ? 32 : 40;
-    const startY = count > 6 ? 762 : 770;
-    const fontSize = count > 6 ? 15.5 : 17;
+    const count = Math.max(1, displayLogs.length);
+    const rowH = Math.min(62, (schH - 36) / count);
+    const firstRowCy = schY + 20 + rowH / 2;
 
     displayLogs.forEach((line, i) => {
-      const ly = startY + i * rowGap;
+      const cy = firstRowCy + i * rowH;
       const stopMeta = plan.itinerary[i];
       const legBadge = stopMeta ? stopMeta.legLabel : '';
-      ctx.fillStyle = '#E05A47';
-      ctx.beginPath(); ctx.arc(68, ly - 5, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#3C352E';
-      ctx.font = `${fontSize}px "PingFang SC", sans-serif`;
-      const maxTextW = legBadge ? W - 266 : W - 150;
-      ctx.fillText(this.fitText(ctx, line, maxTextW), 84, ly);
 
-      // 右侧显示当天段路程距离与车程耗时
+      if (i > 0) {
+        ctx.strokeStyle = 'rgba(218, 206, 186, 0.58)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(86, cy - rowH / 2);
+        ctx.lineTo(W - 86, cy - rowH / 2);
+        ctx.stroke();
+      }
+
+      // 左侧 DAY 序号徽章
+      ctx.fillStyle = i === 0 ? '#C94B38' : '#1F443A';
+      this.roundRect(ctx, 84, cy - 14, 54, 28, 8);
+      ctx.fill();
+      ctx.fillStyle = '#FFFDF8';
+      ctx.font = 'bold 14.5px "Georgia", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`D${i + 1}`, 111, cy + 5.5);
+      ctx.textAlign = 'left';
+
+      // 站点详情文字
+      ctx.fillStyle = '#262C2A';
+      ctx.font = `${count > 6 ? 21 : 23}px "PingFang SC", sans-serif`;
+      const cleanLine = line.replace(/^Day\s*\d+\s*/i, '');
+      const maxTextW = legBadge ? W - 384 : W - 210;
+      ctx.fillText(this.fitText(ctx, cleanLine, maxTextW), 156, cy + 8);
+
+      // 右侧段路程与车程耗时胶囊
       if (legBadge) {
-        const badgeW = 114;
-        const bx = W - 62 - badgeW;
-        ctx.fillStyle = i === 0 ? '#F4EBDC' : '#EAF4EE';
-        this.roundRect(ctx, bx, ly - 16, badgeW, 22, 11);
+        const badgeW = 152;
+        const bx = W - 84 - badgeW;
+        ctx.fillStyle = i === 0 ? '#F6EFE2' : '#EAF3EE';
+        this.roundRect(ctx, bx, cy - 15, badgeW, 30, 15);
         ctx.fill();
-        ctx.fillStyle = i === 0 ? '#8C7A64' : '#2F5D50';
-        ctx.font = 'bold 12px "PingFang SC", sans-serif';
+        ctx.fillStyle = i === 0 ? '#877258' : '#1F443A';
+        ctx.font = 'bold 16px "PingFang SC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(legBadge, bx + badgeW / 2, ly - 1);
+        ctx.fillText(legBadge, bx + badgeW / 2, cy + 5.5);
         ctx.textAlign = 'left';
       }
     });
 
-    // 5. 实用自驾避坑小抄
-    ctx.fillStyle = '#EAF4EE';
-    this.roundRect(ctx, 42, 1038, W - 84, 218, 18);
+    // 5. SECTION 02 · 深墨绿烫金 Field Notes 避坑锦囊（高级明暗视觉锚点）
+    const tipY = 1516;
+    const tipH = 316;
+    ctx.save();
+    ctx.shadowColor = 'rgba(20, 34, 29, 0.16)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 8;
+    const noteGrad = ctx.createLinearGradient(60, tipY, W - 60, tipY + tipH);
+    noteGrad.addColorStop(0, '#19332B');
+    noteGrad.addColorStop(1, '#26493E');
+    ctx.fillStyle = noteGrad;
+    this.roundRect(ctx, 60, tipY, W - 120, tipH, 20);
     ctx.fill();
-    ctx.strokeStyle = '#C3DFCF';
-    ctx.lineWidth = 1.5;
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(230, 197, 133, 0.58)';
+    ctx.lineWidth = 1.8;
+    this.roundRect(ctx, 60, tipY, W - 120, tipH, 20);
     ctx.stroke();
 
-    ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 20px "PingFang SC", sans-serif';
-    ctx.fillText(`💡 ${dest.country}实用攻略避坑贴士`, 66, 1072);
+    ctx.fillStyle = '#E6C585';
+    ctx.font = 'bold 21px "Georgia", "PingFang SC", sans-serif';
+    ctx.fillText(`FIELD NOTES  ·  ${dest.country}自驾避坑锦囊`, 92, tipY + 48);
 
-    ctx.fillStyle = '#3B5248';
-    ctx.font = '15.5px "PingFang SC", sans-serif';
-    map.practicalTips.forEach((tip, i) => {
-      this.drawWrappedText(ctx, tip, 66, 1106 + i * 36, W - 132, 21);
+    ctx.strokeStyle = 'rgba(230, 197, 133, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(92, tipY + 64);
+    ctx.lineTo(W - 92, tipY + 64);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 251, 242, 0.94)';
+    ctx.font = '21px "PingFang SC", sans-serif';
+    let curTipY = tipY + 102;
+    (map.practicalTips || []).slice(0, 4).forEach((tip) => {
+      const nextY = this.drawWrappedText(ctx, `▸ ${tip}`, 92, curTipY, W - 184, 30);
+      curTipY = nextY + 14;
     });
 
-    // 底部落款
-    ctx.fillStyle = '#9C9286';
-    ctx.font = '15px "PingFang SC", sans-serif';
+    // 底部制图落款
+    ctx.fillStyle = '#8A7E6E';
+    ctx.font = '600 17px "Georgia", "PingFang SC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('漫游 · Grand Tour · 手机长按即可保存定制攻略地图', W / 2, 1296);
+    ctx.fillText('漫游 · GRAND TOUR CARTOGRAPHY  ·  手机长按此图即可高清保存至相册', W / 2, 1874);
     ctx.textAlign = 'left';
 
     return canvas.toDataURL('image/png');
   },
 
-  // 若玩家同时勾选了同一片区的两个连续站（如格雷梅+热气球，或卡什+凯科瓦），在地图上优雅合并成一个标注避免重影
   dedupeClosePins(rawPins) {
     const out = [];
     for (const p of rawPins) {
@@ -341,18 +608,120 @@ window.GuideMapGenerator = {
     return out;
   },
 
-  drawCompass(ctx, x, y) {
+  drawPaperGrain(ctx, W, H) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(116, 98, 72, 0.032)';
+    for (let i = 0; i < 480; i++) {
+      const x = (i * 211.7) % W;
+      const y = (i * 337.3) % H;
+      ctx.fillRect(x, y, 2.2, 2.2);
+    }
+    ctx.restore();
+  },
+
+  drawCornerMarks(ctx, x, y, w, h, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    const len = 18;
+    const pts = [
+      [x + 16, y + 16, 1, 1],
+      [x + w - 16, y + 16, -1, 1],
+      [x + 16, y + h - 16, 1, -1],
+      [x + w - 16, y + h - 16, -1, -1],
+    ];
+    pts.forEach(([px, py, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(px + dx * len, py);
+      ctx.lineTo(px, py);
+      ctx.lineTo(px, py + dy * len);
+      ctx.stroke();
+    });
+    ctx.restore();
+  },
+
+  drawSectionHeader(ctx, x, y, w, num, enTitle, cnTitle) {
+    ctx.save();
+    ctx.fillStyle = '#C94B38';
+    ctx.font = 'bold 18px "Georgia", serif';
+    ctx.fillText(num, x, y);
+    ctx.fillStyle = '#8C7E6A';
+    ctx.font = '600 16px "Georgia", serif';
+    ctx.fillText(enTitle, x + 32, y);
+
+    ctx.fillStyle = '#1B352D';
+    ctx.font = 'bold 27px "PingFang SC", sans-serif';
+    const cnX = x + 46 + ctx.measureText(enTitle).width;
+    ctx.fillText(`·  ${cnTitle}`, cnX, y + 1);
+
+    const lineStart = cnX + ctx.measureText(`·  ${cnTitle}`).width + 18;
+    if (lineStart < x + w - 20) {
+      ctx.strokeStyle = 'rgba(196, 154, 69, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(lineStart, y - 7);
+      ctx.lineTo(x + w, y - 7);
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+
+  drawCompassRose(ctx, x, y) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(255, 253, 248, 0.88)';
-    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#2F5D50'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#E05A47';
-    ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(4.5, 0); ctx.lineTo(-4.5, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#2F5D50';
-    ctx.beginPath(); ctx.moveTo(0, 13); ctx.lineTo(4.5, 0); ctx.lineTo(-4.5, 0); ctx.closePath(); ctx.fill();
-    ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#E05A47';
-    ctx.fillText('N', 0, -15);
+    ctx.fillStyle = 'rgba(255, 253, 248, 0.9)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1F443A';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(196, 154, 69, 0.7)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 次方向四星芒
+    ctx.fillStyle = 'rgba(196, 154, 69, 0.75)';
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.rotate(Math.PI / 4 + (i * Math.PI) / 2);
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(3.5, 0);
+      ctx.lineTo(0, 18);
+      ctx.lineTo(-3.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 主方向北/南指针
+    ctx.fillStyle = '#C94B38';
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.lineTo(6.5, 0);
+    ctx.lineTo(-6.5, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#1F443A';
+    ctx.beginPath();
+    ctx.moveTo(0, 24);
+    ctx.lineTo(6.5, 0);
+    ctx.lineTo(-6.5, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFDF8';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = 'bold 12px "Georgia", serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#C94B38';
+    ctx.fillText('N', 0, -39);
     ctx.restore();
   },
 
@@ -371,12 +740,23 @@ window.GuideMapGenerator = {
       const ch = text[i];
       const test = line + ch;
       if (ctx.measureText(test).width > maxW && line) {
-        if (noStartPunct.test(ch)) { ctx.fillText(test, x, curY); line = ''; }
-        else { ctx.fillText(line, x, curY); line = ch; }
+        if (noStartPunct.test(ch)) {
+          ctx.fillText(test, x, curY);
+          line = '';
+        } else {
+          ctx.fillText(line, x, curY);
+          line = ch;
+        }
         curY += lineH;
-      } else line = test;
+      } else {
+        line = test;
+      }
     }
-    if (line) ctx.fillText(line, x, curY);
+    if (line) {
+      ctx.fillText(line, x, curY);
+      curY += lineH;
+    }
+    return curY;
   },
 
   roundRect(ctx, x, y, w, h, r) {

@@ -733,45 +733,111 @@ html, body {
 }
 
 .paint-picker {
-  margin: 0 16px 8px;
-  padding: 8px 12px;
-  border-radius: 16px;
+  margin: 0 16px 10px;
+  padding: 10px 10px 9px;
+  border-radius: 18px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
   border: 1.5px solid rgba(255, 253, 248, 0.65);
 }
 
+.paint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
 .paint-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--pine);
   white-space: nowrap;
 }
 
-.paint-swatches {
-  display: flex;
+.paint-active-chip {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(47, 93, 80, 0.1);
+  color: var(--pine);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.paint-active-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 253, 248, 0.9);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.paint-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.paint-chip-btn {
+  border: 1.5px solid transparent;
+  background: rgba(255, 253, 248, 0.62);
+  border-radius: 12px;
+  padding: 6px 2px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.paint-chip-btn:active {
+  transform: scale(0.95);
+}
+
+.paint-chip-btn.active {
+  background: #F1FAF5;
+  border-color: var(--pine);
+  box-shadow: 0 3px 10px rgba(47, 93, 80, 0.18);
 }
 
 .paint-dot {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 253, 248, 0.9);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), inset 0 3px 5px rgba(255, 255, 255, 0.35);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  border: 2px solid rgba(255, 253, 248, 0.95);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), inset 0 3px 5px rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFDF8;
+  font-size: 12px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-.paint-dot.active {
-  transform: scale(1.16);
-  box-shadow: 0 0 0 2.5px var(--pine), 0 4px 10px rgba(0, 0, 0, 0.28);
+.paint-dot.light {
+  color: #244038;
+  text-shadow: none;
+  border-color: rgba(45, 42, 38, 0.18);
+}
+
+.paint-chip-name {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.paint-chip-btn.active .paint-chip-name {
+  color: var(--pine);
+  font-weight: 900;
 }
 
 .car-list {
@@ -2030,10 +2096,10 @@ html, body {
 .dock-slot-name { font-size: 9px; font-weight: 700; color: var(--ink-soft); }
 .vip-dot { position: absolute; top: 2px; right: 3px; font-size: 8px; color: #C48B00; font-weight: 900; }
 
-/* ==================== 4. 全屏沉浸式攻略手账结算界面 ==================== */
+/* ==================== 4. 杂志画廊级全屏攻略手账结算界面 ==================== */
 #screen-result {
   position: relative;
-  background: #1F2D33;
+  background: #101A18;
 }
 
 .result-bg-layer {
@@ -2047,14 +2113,14 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(10px) saturate(1.1);
-  transform: scale(1.08);
+  filter: blur(18px) saturate(0.95) brightness(0.55);
+  transform: scale(1.12);
 }
 
 .result-bg-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20, 32, 36, 0.56) 0%, rgba(20, 32, 36, 0.72) 100%);
+  background: radial-gradient(circle at 50% 18%, rgba(36, 72, 60, 0.36) 0%, rgba(12, 20, 18, 0.88) 78%);
 }
 
 .result-scroll {
@@ -2062,40 +2128,42 @@ html, body {
   z-index: 2;
   flex: 1;
   overflow-y: auto;
-  padding: 14px 10px 10px;
+  padding: max(16px, env(safe-area-inset-top)) 14px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .result-header {
   text-align: center;
-  padding-right: 72px;
-  padding-left: 12px;
+  padding-right: 76px;
+  padding-left: 16px;
   width: 100%;
 }
 
 .result-header h2 {
   margin: 0;
-  font-size: 20px;
-  color: #FFFDF8;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  font-size: 19px;
+  letter-spacing: 0.4px;
+  color: #FAF4E6;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 .result-sub {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: rgba(255, 248, 231, 0.88);
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  color: rgba(230, 197, 133, 0.9);
+  letter-spacing: 0.2px;
 }
 
 .poster-frame {
   width: 100%;
   max-width: 720px;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-  border: 2px solid rgba(255, 253, 248, 0.85);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(230, 197, 133, 0.45);
+  background: #FBF8F1;
 }
 
 #poster-canvas {
@@ -2107,7 +2175,8 @@ html, body {
 .result-footer-glass {
   position: relative;
   z-index: 3;
-  background: linear-gradient(180deg, rgba(20, 32, 36, 0) 0%, rgba(20, 32, 36, 0.78) 32%) !important;
+  background: linear-gradient(180deg, rgba(16, 26, 24, 0) 0%, rgba(16, 26, 24, 0.92) 30%) !important;
+  border-top: 1px solid rgba(230, 197, 133, 0.2) !important;
 }
 
 /* ==================== 攻略地图入口与手机保存弹窗 ==================== */
@@ -2184,7 +2253,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: #1C272B;
+  background: #0F1917;
   display: none;
   align-items: stretch;
   justify-content: stretch;
@@ -2198,7 +2267,7 @@ html, body {
 .map-sheet {
   width: 100%;
   height: 100%;
-  background: var(--cream);
+  background: radial-gradient(circle at 50% 10%, #1B2D28 0%, #0E1715 72%);
   border-radius: 0;
   display: flex;
   flex-direction: column;
@@ -2206,9 +2275,10 @@ html, body {
 }
 
 .map-sheet-head {
-  padding: max(12px, env(safe-area-inset-top)) 16px 10px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--border);
+  padding: max(12px, env(safe-area-inset-top)) 16px 11px;
+  background: rgba(16, 27, 24, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(230, 197, 133, 0.24);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2216,25 +2286,27 @@ html, body {
 }
 
 .map-sheet-title {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 800;
-  color: var(--pine);
+  letter-spacing: 0.3px;
+  color: #FAF4E6;
 }
 
 .map-sheet-sub {
   font-size: 11px;
-  color: var(--ink-soft);
+  color: rgba(230, 197, 133, 0.88);
   margin-top: 2px;
 }
 
 .map-close-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1.5px solid var(--border);
-  background: var(--cream);
-  color: var(--ink);
-  font-size: 16px;
+  border: 1px solid rgba(230, 197, 133, 0.42);
+  background: rgba(255, 253, 248, 0.08);
+  color: #FAF4E6;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -2242,19 +2314,18 @@ html, body {
 .map-img-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 10px 8px;
+  padding: 14px 12px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  background: #EFE7D8;
+  background: transparent;
 }
 
 .map-preview-img {
   width: 100%;
   max-width: 750px;
   border-radius: 12px;
-  box-shadow: 0 10px 28px rgba(53, 47, 41, 0.18);
-  border: 2px solid #FFFDF8;
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(230, 197, 133, 0.48);
   /* 仅在手机攻略地图预览图上放行长按保存到相册 */
   -webkit-touch-callout: default;
   -webkit-user-select: auto;
@@ -2263,8 +2334,9 @@ html, body {
 
 .map-sheet-foot {
   padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
-  background: var(--paper);
-  border-top: 1px solid var(--border);
+  background: rgba(16, 27, 24, 0.92);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(230, 197, 133, 0.22);
   flex-shrink: 0;
 }
 

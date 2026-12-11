@@ -368,15 +368,27 @@
     if (!wrap) return;
     const active = getActivePaint();
     wrap.innerHTML = `
-      <span class="paint-label">🎨 车漆：${active.name}</span>
+      <div class="paint-head">
+        <span class="paint-label">🎨 车身车漆涂装</span>
+        <span class="paint-active-chip">
+          <span class="paint-active-dot" style="background:${active.hex};"></span>
+          ${active.name}
+        </span>
+      </div>
       <div class="paint-swatches">
-        ${CAR_PAINTS.map(
-          (p) =>
-            `<button class="paint-dot ${p.id === state.selectedPaintId ? 'active' : ''}" data-paint="${p.id}" style="background:${p.hex};" title="${p.name}" aria-label="${p.name}"></button>`
-        ).join('')}
+        ${CAR_PAINTS.map((p) => {
+          const isAct = p.id === state.selectedPaintId;
+          const isLight = p.id === 'pearl' || p.id === 'sand';
+          return `
+            <button class="paint-chip-btn ${isAct ? 'active' : ''}" data-paint="${p.id}" title="${p.name}" aria-label="${p.name}">
+              <span class="paint-dot ${isLight ? 'light' : ''}" style="background:${p.hex};">${isAct ? '✓' : ''}</span>
+              <span class="paint-chip-name">${p.name}</span>
+            </button>
+          `;
+        }).join('')}
       </div>
     `;
-    wrap.querySelectorAll('.paint-dot').forEach((btn) => {
+    wrap.querySelectorAll('.paint-chip-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         SFX.click();
         applyCarAndPaint(state.selectedCarId, btn.dataset.paint);
@@ -1621,7 +1633,7 @@
     SFX.shutter();
     const canvas = document.getElementById('poster-canvas');
     const link = document.createElement('a');
-    link.download = `turkey-wagon-guide-${Date.now()}.png`;
+    link.download = `${state.destination.id}-grand-tour-journal-${Date.now()}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   });
