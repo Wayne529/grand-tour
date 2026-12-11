@@ -352,6 +352,8 @@ window.RoadCanvas = class RoadCanvas {
 
     ctx.save();
     ctx.translate(cx, cy);
+    const carScale = Math.max(1, Math.min(1.55, this.h / 240));
+    ctx.scale(carScale, carScale);
 
     ctx.fillStyle = 'rgba(24, 24, 24, 0.25)';
     ctx.beginPath();

@@ -8,8 +8,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- 全局音效开关 -->
-    <button id="btn-mute" class="mute-btn" title="音效开关" aria-label="音效开关">🔊</button>
+    <!-- 全局右上角轻栏（全屏 + 音效开关） -->
+    <div class="top-float-controls">
+      <button id="btn-fullscreen" class="float-ctrl-btn" title="全屏游玩" aria-label="全屏游玩">⛶</button>
+      <button id="btn-mute" class="float-ctrl-btn" title="音效开关" aria-label="音效开关">🔊</button>
+    </div>
 
     <!-- ==================== 1. 攻略副本与选车界面 ==================== -->
     <section id="screen-select" class="screen active">
@@ -58,45 +61,52 @@
       </div>
 
       <div class="pack-workspace">
-        <div class="guide-banner">
-          <span>🇹🇷 <strong>土耳其装箱攻略：</strong>热气球与滑翔伞高空风大，建议带上 <strong>🧥 防风冲锋衣</strong> 和 <strong>📸 相机</strong>！</span>
-        </div>
-
-        <!-- 车顶行李箱区 -->
-        <div id="roof-box-wrap" class="storage-card roof-card">
-          <div class="storage-label">
-            <span>🧳 车顶行李箱</span>
-            <span class="storage-tip">可放冲锋衣/油桶/帐篷/吉他</span>
+        <div class="pack-col-left">
+          <div class="guide-banner">
+            <span>🇹🇷 <strong>土耳其装箱攻略：</strong>请优先装入 <strong>🔴 必备品</strong>（证照/冲锋衣/墨镜/欧标电宝/油桶），再按剩余空间挑选进阶玩法装备！</span>
           </div>
-          <div id="roof-grid" class="pack-grid roof-grid"></div>
-        </div>
 
-        <!-- 瓦罐大后备箱区 -->
-        <div class="storage-card trunk-card">
-          <div class="storage-label">
-            <span>🚐 瓦罐车后备箱</span>
-            <span class="storage-tip">点格放置 · 点已放物品取出</span>
+          <!-- 车顶行李箱区 -->
+          <div id="roof-box-wrap" class="storage-card roof-card">
+            <div class="storage-label">
+              <span>🧳 车顶行李箱</span>
+              <span class="storage-tip">可放冲锋衣/油桶/帐篷/吉他</span>
+            </div>
+            <div id="roof-grid" class="pack-grid roof-grid"></div>
           </div>
-          <div id="trunk-grid" class="pack-grid"></div>
+
+          <!-- 瓦罐大后备箱区 -->
+          <div class="storage-card trunk-card">
+            <div class="storage-label">
+              <span>🚐 瓦罐车后备箱</span>
+              <span class="storage-tip">点格放置 · 点已放物品取出</span>
+            </div>
+            <div id="trunk-grid" class="pack-grid"></div>
+          </div>
         </div>
 
-        <!-- 当前选中装备提示条 -->
-        <div id="selected-item-bar" class="selected-bar">
-          <div class="selected-info">
-            <span id="sel-icon" class="sel-icon">👆</span>
-            <div>
-              <div id="sel-name" class="sel-name">请从下方挑选一件装备</div>
-              <div id="sel-desc" class="sel-desc">点选装备后，点击上方格子即可放入</div>
+        <div class="pack-col-right">
+          <!-- 当前选中装备提示条 -->
+          <div id="selected-item-bar" class="selected-bar">
+            <div class="selected-info">
+              <span id="sel-icon" class="sel-icon">👆</span>
+              <div>
+                <div id="sel-name" class="sel-name">请从下方挑选一件装备</div>
+                <div id="sel-desc" class="sel-desc">点选装备后，点击上方格子即可放入</div>
+              </div>
+            </div>
+            <div class="selected-actions">
+              <button id="btn-rotate" class="btn-icon" title="旋转装备 (R)">↻ 旋转</button>
+              <button id="btn-clear-pack" class="btn-icon danger" title="清空">清空</button>
             </div>
           </div>
-          <div class="selected-actions">
-            <button id="btn-rotate" class="btn-icon" title="旋转装备 (R)">↻ 旋转</button>
-            <button id="btn-clear-pack" class="btn-icon danger" title="清空">清空</button>
-          </div>
-        </div>
 
-        <!-- 待选装备托盘 -->
-        <div id="item-tray" class="item-tray"></div>
+          <!-- 装备分类筛选栏（必备品在前，非必需品在后） -->
+          <div id="item-filter-tabs" class="item-filter-tabs"></div>
+
+          <!-- 待选装备托盘 -->
+          <div id="item-tray" class="item-tray"></div>
+        </div>
       </div>
 
       <div class="sticky-footer">
@@ -106,62 +116,68 @@
 
     <!-- ==================== 3. 土耳其攻略自驾与景点互动界面 ==================== -->
     <section id="screen-drive" class="screen">
-      <div class="road-stage">
-        <canvas id="road-canvas"></canvas>
-        <div class="road-hud">
-          <div class="hud-route">
-            <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
-              <span id="hud-km" class="hud-km">0 / 980 km</span>
+      <div class="drive-layout">
+        <div class="drive-left">
+          <div class="road-stage">
+            <canvas id="road-canvas"></canvas>
+            <div class="road-hud">
+              <div class="hud-route">
+                <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
+                  <span id="hud-km" class="hud-km">0 / 980 km</span>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div id="hud-progress" class="progress-fill"></div>
+              </div>
             </div>
+            <div id="toast-float" class="toast-float"></div>
           </div>
-          <div class="progress-track">
-            <div id="hud-progress" class="progress-fill"></div>
+
+          <!-- 状态栏 + AWD 机械切换按钮 -->
+          <div class="status-strip">
+            <div class="bars-col">
+              <div class="stat-row">
+                <span class="stat-icon">⛽</span>
+                <div class="stat-track"><div id="bar-fuel" class="stat-fill fuel"></div></div>
+                <span id="val-fuel" class="stat-num">100</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-icon">🔋</span>
+                <div class="stat-track"><div id="bar-energy" class="stat-fill energy"></div></div>
+                <span id="val-energy" class="stat-num">100</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-icon">😊</span>
+                <div class="stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
+                <span id="val-mood" class="stat-num">100</span>
+              </div>
+            </div>
+
+            <button id="btn-awd" class="awd-dial" aria-pressed="false">
+              <span class="awd-led"></span>
+              <span class="awd-text">AWD</span>
+              <span id="awd-sub" class="awd-sub">标准两驱</span>
+            </button>
           </div>
         </div>
-        <div id="toast-float" class="toast-float"></div>
-      </div>
 
-      <!-- 状态栏 + AWD 机械切换按钮 -->
-      <div class="status-strip">
-        <div class="bars-col">
-          <div class="stat-row">
-            <span class="stat-icon">⛽</span>
-            <div class="stat-track"><div id="bar-fuel" class="stat-fill fuel"></div></div>
-            <span id="val-fuel" class="stat-num">100</span>
+        <div class="drive-right">
+          <!-- 行程事件 / 景点互动小游戏卡片区 -->
+          <div class="event-stage">
+            <div id="event-card" class="event-card"></div>
           </div>
-          <div class="stat-row">
-            <span class="stat-icon">🔋</span>
-            <div class="stat-track"><div id="bar-energy" class="stat-fill energy"></div></div>
-            <span id="val-energy" class="stat-num">100</span>
-          </div>
-          <div class="stat-row">
-            <span class="stat-icon">😊</span>
-            <div class="stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
-            <span id="val-mood" class="stat-num">100</span>
+
+          <!-- 底部后备箱快捷栏 -->
+          <div class="dock-wrap">
+            <div class="dock-header">
+              <span>后备箱装备（点饮品/油桶可随时使用）</span>
+              <span id="dock-photo-count">📸 0 张明信片</span>
+            </div>
+            <div id="drive-dock" class="drive-dock"></div>
           </div>
         </div>
-
-        <button id="btn-awd" class="awd-dial" aria-pressed="false">
-          <span class="awd-led"></span>
-          <span class="awd-text">AWD</span>
-          <span id="awd-sub" class="awd-sub">标准两驱</span>
-        </button>
-      </div>
-
-      <!-- 行程事件 / 景点互动小游戏卡片区 -->
-      <div class="event-stage">
-        <div id="event-card" class="event-card"></div>
-      </div>
-
-      <!-- 底部后备箱快捷栏 -->
-      <div class="dock-wrap">
-        <div class="dock-header">
-          <span>后备箱装备（点饮品/油桶可随时使用）</span>
-          <span id="dock-photo-count">📸 0 张明信片</span>
-        </div>
-        <div id="drive-dock" class="drive-dock"></div>
       </div>
     </section>
 

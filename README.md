@@ -4,6 +4,10 @@
 >
 > *A playable H5 travel guide mini-game — experience real itineraries, local highlights, and export hand-drawn phone travel guide maps.*
 
+## 在线试玩
+
+👉 **[点击在线试玩《漫游 · Grand Tour》](https://wayne529.github.io/grand-tour/)**（手机与桌面端浏览器均可直接游玩）
+
 ## 核心玩法
 
 1. **多目的地攻略副本（持续扩展）**

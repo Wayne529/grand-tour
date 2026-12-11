@@ -3,7 +3,7 @@
 // ============================================================
 
 (() => {
-  const { CARS, ITEMS, getCarSVG } = window.GAME_DATA;
+  const { CARS, ITEM_GROUPS, ITEMS, getCarSVG } = window.GAME_DATA;
   const REGISTRY = window.DESTINATION_REGISTRY;
   const MINIGAMES = window.AttractionMiniGames;
 
@@ -50,6 +50,7 @@
     placedItems: new Map(),
     activeItemId: null,
     activeShape: null,
+    activeGroup: 'all',
 
     fuel: 100,
     energy: 100,
@@ -234,7 +235,7 @@
 
   function canPlaceInRoof(item, shape, startC) {
     if (!item.roofAllowed || state.car.roofCols === 0) return false;
-    const len = item.id === 'tent' ? 2 : Math.max(shape.length, shape[0].length);
+    const len = ['tent', 'drone'].includes(item.id) ? 2 : Math.max(shape.length, shape[0].length);
     if (startC + len > state.car.roofCols) return false;
     for (let c = startC; c < startC + len; c++) if (state.roofGrid[c] !== null) return false;
     return true;
@@ -256,7 +257,7 @@
   }
 
   function placeInRoof(item, shape, startC) {
-    const len = item.id === 'tent' ? 2 : Math.max(shape.length, shape[0].length);
+    const len = ['tent', 'drone'].includes(item.id) ? 2 : Math.max(shape.length, shape[0].length);
     const cells = [];
     for (let c = startC; c < startC + len; c++) {
       state.roofGrid[c] = item.id;
@@ -290,12 +291,17 @@
   function autoPack() {
     SFX.pack();
     initPacking();
-    const priority = ['guitar', 'jacket', 'camera', 'fuel', 'tea', 'snacks', 'tent', 'soda', 'wrench'];
+    // 优先保证 5 件必备品全部装入，再装高价值相机与核心补给，最后按剩余空间装趣味进阶装备
+    const priority = [
+      'docs', 'jacket', 'sunscreen', 'powerbank', 'fuel',
+      'camera', 'tea', 'snacks', 'soda', 'snorkel',
+      'guitar', 'drone', 'tent', 'medkit', 'wrench',
+    ];
     for (const id of priority) {
       const item = ITEMS.find((i) => i.id === id);
       if (!item) continue;
       let placed = false;
-      if (item.roofAllowed && state.car.roofCols > 0 && ['guitar', 'jacket', 'fuel', 'tent'].includes(id)) {
+      if (item.roofAllowed && state.car.roofCols > 0 && ['jacket', 'fuel', 'guitar', 'drone', 'tent', 'snorkel'].includes(id)) {
         for (let c = 0; c < state.car.roofCols; c++) {
           if (canPlaceInRoof(item, item.shape, c)) {
             placeInRoof(item, item.shape, c);
@@ -326,12 +332,15 @@
   function renderPackingUI() {
     const car = state.car;
     const placedCount = state.placedItems.size;
-    document.getElementById('pack-slot-info').textContent = `已装 ${placedCount} 件装备 · 车顶 ${state.roofGrid.filter(Boolean).length}/${car.roofCols}`;
+    const essentialItems = ITEMS.filter((i) => i.group === 'essential');
+    const packedEssentials = essentialItems.filter((i) => state.placedItems.has(i.id)).length;
+    document.getElementById('pack-slot-info').textContent = `必备品 ${packedEssentials}/${essentialItems.length} · 已装 ${placedCount}/${ITEMS.length} 件`;
     document.getElementById('btn-start-drive').disabled = placedCount === 0;
 
     if (car.roofCols > 0) {
       const roofEl = document.getElementById('roof-grid');
-      roofEl.style.gridTemplateColumns = `repeat(${car.roofCols}, 48px)`;
+      const cellW = window.innerWidth >= 820 ? 62 : 48;
+      roofEl.style.gridTemplateColumns = `repeat(${car.roofCols}, ${cellW}px)`;
       roofEl.innerHTML = '';
       for (let c = 0; c < car.roofCols; c++) {
         const cell = document.createElement('div');
@@ -356,7 +365,8 @@
     }
 
     const trunkEl = document.getElementById('trunk-grid');
-    trunkEl.style.gridTemplateColumns = `repeat(${car.trunkCols}, 48px)`;
+    const cellW = window.innerWidth >= 820 ? 62 : 48;
+    trunkEl.style.gridTemplateColumns = `repeat(${car.trunkCols}, ${cellW}px)`;
     trunkEl.innerHTML = '';
     for (let r = 0; r < car.trunkRows; r++) {
       for (let c = 0; c < car.trunkCols; c++) {
@@ -397,9 +407,27 @@
       document.getElementById('sel-desc').textContent = '点击下方按钮关上尾门，立刻出发';
     }
 
+    // 装备分类筛选栏
+    const tabsEl = document.getElementById('item-filter-tabs');
+    tabsEl.innerHTML = '';
+    ITEM_GROUPS.forEach((grp) => {
+      const count = grp.id === 'all' ? ITEMS.length : ITEMS.filter((i) => i.group === grp.id).length;
+      const btn = document.createElement('button');
+      btn.className = `filter-tab ${state.activeGroup === grp.id ? 'active' : ''}`;
+      btn.textContent = `${grp.label} (${count})`;
+      btn.addEventListener('click', () => {
+        SFX.click();
+        state.activeGroup = grp.id;
+        renderPackingUI();
+      });
+      tabsEl.appendChild(btn);
+    });
+
+    // 装备托盘（必备品优先，非必需品排在后面）
     const tray = document.getElementById('item-tray');
     tray.innerHTML = '';
-    ITEMS.forEach((item) => {
+    const visibleItems = state.activeGroup === 'all' ? ITEMS : ITEMS.filter((i) => i.group === state.activeGroup);
+    visibleItems.forEach((item) => {
       const isPlaced = state.placedItems.has(item.id);
       const isActive = state.activeItemId === item.id;
       const shapeToDraw = isActive && state.activeShape ? state.activeShape : item.shape;
@@ -408,12 +436,13 @@
       const cols = shapeToDraw[0].length;
       const cellsHtml = shapeToDraw.flat().map((v) => `<span class="mini-cell ${v ? 'on' : 'off'}"></span>`).join('');
       el.innerHTML = `
+        <span class="group-badge ${item.group}">${item.groupLabel}</span>
         ${item.roofAllowed && car.roofCols > 0 ? '<span class="roof-pill">可上顶</span>' : ''}
-        <div class="tray-top">
+        <div class="tray-top" style="margin-top:8px;">
           <span class="tray-emoji">${item.icon}</span>
           <div class="mini-shape" style="grid-template-columns: repeat(${cols}, 7px);">${cellsHtml}</div>
         </div>
-        <div class="tray-name">${item.name}</div>
+        <div class="tray-name">${item.shortName || item.name}</div>
       `;
       el.addEventListener('click', () => {
         if (isPlaced) return;
@@ -453,7 +482,16 @@
     state.mood = car.stats.moodMax;
     state.awd = false;
     state.km = 0;
-    state.score = state.placedItems.size * 35 + (hasItem('wrench') ? 60 : 0);
+    state.score =
+      state.placedItems.size * 30 +
+      (hasItem('docs') ? 100 : 0) +
+      (hasItem('wrench') ? 60 : 0) +
+      (hasItem('powerbank') ? 50 : 0);
+    // 没带证照出发会先在机场折腾一顿，扣一点初始精力与心情
+    if (!hasItem('docs')) {
+      state.energy -= 12;
+      state.mood -= 10;
+    }
     state.photos = [];
     state.scheduleLogs = [];
     state.flags = {};
@@ -526,21 +564,10 @@
       const usable = item.consumable && !used;
       const slot = document.createElement('button');
       slot.className = `dock-slot ${usable ? 'usable' : ''} ${used ? 'used' : ''}`;
-      const shortNames = {
-        jacket: '冲锋衣',
-        camera: '相机',
-        fuel: '油桶',
-        tea: '红茶杯',
-        soda: '石榴汁',
-        snacks: '小鱼干',
-        tent: '露营帐',
-        guitar: '小吉他',
-        wrench: '工具包',
-      };
       slot.innerHTML = `
         ${info.inVip ? '<span class="vip-dot">VIP×2</span>' : ''}
         <span class="dock-slot-icon">${item.icon}</span>
-        <span class="dock-slot-name">${shortNames[itemId] || item.name.slice(0, 3)}</span>
+        <span class="dock-slot-name">${item.shortName || item.name.slice(0, 3)}</span>
       `;
       slot.addEventListener('click', () => {
         if (!usable) {
@@ -594,8 +621,9 @@
     cruiseTimer = setTimeout(() => {
       state.km = nextStop.kmTarget;
       const fuelCost = state.stopIndex === 0 ? 6 : 10 + (state.awd ? Math.round(state.car.stats.awdFuelCost * 0.4) : 0);
+      const energySave = (hasItem('sunscreen') ? 1 : 0) + (hasItem('powerbank') ? 1 : 0);
       state.fuel -= fuelCost;
-      state.energy -= 6;
+      state.energy -= Math.max(3, 6 - energySave);
       updateDriveHUD();
 
       if (state.fuel <= 0 || state.energy <= 0) {
@@ -954,6 +982,32 @@
   });
 
   // ==================== 按钮绑定 ====================
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  function updateFullscreenIcon() {
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    btnFullscreen.textContent = isFs ? '⤡' : '⛶';
+    btnFullscreen.title = isFs ? '退出全屏' : '全屏游玩';
+    if (roadCanvas) setTimeout(() => roadCanvas.resize(), 60);
+    if (screens.pack.classList.contains('active')) renderPackingUI();
+  }
+  btnFullscreen.addEventListener('click', () => {
+    SFX.click();
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const root = document.documentElement;
+    if (!isFs) {
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) req.call(root).catch(() => {});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document).catch(() => {});
+    }
+  });
+  document.addEventListener('fullscreenchange', updateFullscreenIcon);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+  window.addEventListener('resize', () => {
+    if (screens.pack.classList.contains('active')) renderPackingUI();
+  });
+
   document.getElementById('btn-mute').addEventListener('click', (e) => {
     SFX.muted = !SFX.muted;
     e.currentTarget.textContent = SFX.muted ? '🔇' : '🔊';
@@ -985,6 +1039,13 @@
   document.getElementById('btn-autopack').addEventListener('click', autoPack);
 
   document.getElementById('btn-start-drive').addEventListener('click', () => {
+    const missingEssentials = ITEMS.filter((i) => i.group === 'essential' && !state.placedItems.has(i.id));
+    if (missingEssentials.length > 0) {
+      const names = missingEssentials.map((i) => `${i.icon}${i.shortName}`).join('、');
+      if (!confirm(`⚠️ 攻略行前提醒：\n你还有 ${missingEssentials.length} 件必备品未装入（${names}），可能影响自驾或热气球体验。\n\n确定直接出发吗？`)) {
+        return;
+      }
+    }
     SFX.awd(true);
     startRoadTrip();
   });

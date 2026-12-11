@@ -1,9 +1,9 @@
 // ============================================================
-// 《慢行！阿豚环游记》全局车型与旅行装备配置
+// 《漫游 · Grand Tour》全局车型与分类旅行装备配置
+// 装备按优先级分为：essential(必备品) -> supply(补给应急) -> optional(进阶/非必需趣味)
 // ============================================================
 
 window.GAME_DATA = (() => {
-  // 4 款四驱旅行车（瓦罐车）
   const CARS = [
     {
       id: 'nordic',
@@ -73,40 +73,84 @@ window.GAME_DATA = (() => {
       ],
       stats: { fuelMax: 100, energyMax: 100, moodMax: 110, awdFuelCost: 7 },
       perkTitle: '优雅旅人',
-      perkDesc: '自带 2 个 VIP 恒温格（饮品效果翻倍）；热气球/滑翔伞拍照分 +30%。',
+      perkDesc: '自带 2 个 VIP 恒温格（饮品效果翻倍）；拍照/航拍得分 +30%。',
       badge: '✨ 豪华猎装',
     },
   ];
 
-  // 可装入后备箱/车顶箱的旅行装备（结合土耳其真实自驾与高空项目需求）
+  // 装备分类定义（必备品排在最前，非必需趣味品排在最后）
+  const ITEM_GROUPS = [
+    { id: 'all', label: '全部装备' },
+    { id: 'essential', label: '🔴 必备品' },
+    { id: 'supply', label: '🟢 补给应急' },
+    { id: 'optional', label: '🟣 进阶趣味' },
+  ];
+
+  // 15 件丰富装备（总占地 30 格，所有车型均需围绕必备品做策略取舍）
   const ITEMS = [
+    // ==================== 1. 必备品（5件 · 共7格） ====================
+    {
+      id: 'docs',
+      name: '护照与驾照翻译件',
+      shortName: '证照包',
+      group: 'essential',
+      groupLabel: '必备',
+      icon: '🪪',
+      color: '#C0392B',
+      bg: '#FDEDEC',
+      shape: [[1]], // 1x1
+      roofAllowed: false,
+      consumable: false,
+      desc: '海外自驾头号必备！保证提车、过检与入住洞穴酒店丝滑顺畅（+100 准备分）。',
+    },
     {
       id: 'jacket',
       name: '防风冲锋衣',
+      shortName: '冲锋衣',
+      group: 'essential',
+      groupLabel: '必备',
       icon: '🧥',
       color: '#2E86C1',
       bg: '#EAF4FC',
       shape: [[1, 1]], // 2x1
       roofAllowed: true,
       consumable: false,
-      category: 'gear',
-      desc: '攻略必备！凌晨 5 点热气球 & 1969m 滑翔伞防风保暖，大幅提升稳定性。',
+      desc: '清晨 5 点热气球与 1969m 滑翔伞高空防风保暖，大幅降低高空乱流干扰！',
     },
     {
-      id: 'camera',
-      name: '运动/拍立得相机',
-      icon: '📸',
-      color: '#3D6B59',
-      bg: '#E8F3EE',
-      shape: [[1, 1]], // 2x1
+      id: 'sunscreen',
+      name: '偏光墨镜防晒组',
+      shortName: '墨镜防晒',
+      group: 'essential',
+      groupLabel: '必备',
+      icon: '🕶️',
+      color: '#D68910',
+      bg: '#FEF5E7',
+      shape: [[1]], // 1x1
       roofAllowed: false,
       consumable: false,
-      category: 'photo',
-      desc: '热气球、棉花堡、滑翔伞与 D400 公路核心出片神器，触发稀有明信片！',
+      desc: '棉花堡白钙化池强反光 & D400 正午海面防晒必备，长途驾驶更省精力。',
+    },
+    {
+      id: 'powerbank',
+      name: '欧标插头+充电宝',
+      shortName: '欧标电宝',
+      group: 'essential',
+      groupLabel: '必备',
+      icon: '🔌',
+      color: '#2E7D32',
+      bg: '#E8F5E9',
+      shape: [[1]], // 1x1
+      roofAllowed: false,
+      consumable: false,
+      desc: '土耳其采用欧标双圆孔插座！保证手机导航与相机满电不断航。',
     },
     {
       id: 'fuel',
       name: '备用油桶',
+      shortName: '油桶',
+      group: 'essential',
+      groupLabel: '必备',
       icon: '⛽',
       color: '#E05A47',
       bg: '#FDECE9',
@@ -116,94 +160,168 @@ window.GAME_DATA = (() => {
       ], // 1x2
       roofAllowed: true,
       consumable: true,
-      category: 'utility',
-      desc: '安纳托利亚高原长途转场必备，随时补油 +38%。',
+      desc: '安纳托利亚高原长途转场安心备油，随时点击补油 +38%。',
       useEffect: { fuel: 38 },
     },
+
+    // ==================== 2. 补给与应急（5件 · 共8格） ====================
     {
       id: 'tea',
       name: '土耳其红茶杯',
+      shortName: '红茶杯',
+      group: 'supply',
+      groupLabel: '补给',
       icon: '🫖',
       color: '#B94A3E',
       bg: '#FCECEB',
       shape: [[1]], // 1x1
       roofAllowed: false,
       consumable: true,
-      category: 'food',
-      desc: '随时来一杯热红茶！恢复精力 +25、心情 +18。',
+      desc: '随时来一杯当地热红茶！恢复精力 +25、心情 +18。',
       useEffect: { energy: 25, mood: 18 },
     },
     {
       id: 'soda',
-      name: '冰石榴汁',
+      name: '街头现榨石榴汁',
+      shortName: '石榴汁',
+      group: 'supply',
+      groupLabel: '补给',
       icon: '🧃',
       color: '#C0392B',
       bg: '#FDEDEC',
       shape: [[1]], // 1x1
       roofAllowed: false,
       consumable: true,
-      category: 'food',
-      desc: '土耳其街头现榨石榴汁！瞬间恢复心情 +28、精力 +10。',
+      desc: '土耳其街头灵魂饮品！随时饮用恢复心情 +28、精力 +10。',
       useEffect: { mood: 28, energy: 10 },
     },
     {
       id: 'snacks',
       name: '土耳其猫鱼干',
+      shortName: '小鱼干',
+      group: 'supply',
+      groupLabel: '补给',
       icon: '🐟',
       color: '#D9822B',
       bg: '#FDF3E7',
       shape: [[1]], // 1x1
       roofAllowed: false,
       consumable: true,
-      category: 'food',
-      desc: '土耳其遍地喵星人！在卡什小镇喂猫解锁隐藏明信片，或随时 +20 心情。',
+      desc: '在卡什猫城解锁隐藏撸猫明信片，也可随时喂投恢复心情 +20。',
       useEffect: { mood: 20 },
     },
     {
-      id: 'tent',
-      name: '蛋卷露营套装',
-      icon: '⛺',
-      color: '#4F7759',
-      bg: '#EAF3EC',
-      shape: [
-        [1, 1],
-        [1, 1],
-      ], // 2x2
-      roofAllowed: true,
-      consumable: false,
-      category: 'camp',
-      desc: '放车顶箱最省空间！在图兹湖盐湖畔解锁瓦罐露营下午茶彩蛋。',
-    },
-    {
-      id: 'guitar',
-      name: '旅行小吉他',
-      icon: '🎸',
-      color: '#C97B4B',
-      bg: '#FBF0E8',
-      shape: [[1, 1, 1]], // 3x1
-      roofAllowed: true,
-      consumable: false,
-      category: 'fun',
-      desc: '长条装备适合塞车顶箱！安塔利亚罗马古港收官触发音乐彩蛋。',
+      id: 'medkit',
+      name: '晕车药应急药盒',
+      shortName: '应急药盒',
+      group: 'supply',
+      groupLabel: '应急',
+      icon: '🩹',
+      color: '#16A085',
+      bg: '#E8F8F5',
+      shape: [[1, 1]], // 2x1
+      roofAllowed: false,
+      consumable: true,
+      desc: 'D400 连续弯道或滑翔伞失重后舒缓神器，恢复精力 +26、心情 +16。',
+      useEffect: { energy: 26, mood: 16 },
     },
     {
       id: 'wrench',
       name: '随车工具包',
+      shortName: '工具包',
+      group: 'supply',
+      groupLabel: '应急',
       icon: '🔧',
       color: '#5B7083',
       bg: '#EDF2F7',
       shape: [
         [1, 0],
         [1, 1],
-      ], // L型
+      ], // L型 3格
       roofAllowed: false,
       consumable: false,
-      category: 'tool',
-      desc: '自驾安心保障，减少长途车辆磨损并增加旅途安全分。',
+      desc: '长途越野安心保障，减少烂路油耗与磨损，额外 +60 安全分。',
+    },
+
+    // ==================== 3. 进阶趣味 / 非必需品（5件 · 共15格） ====================
+    {
+      id: 'camera',
+      name: '运动/拍立得相机',
+      shortName: '相机',
+      group: 'optional',
+      groupLabel: '出片',
+      icon: '📸',
+      color: '#3D6B59',
+      bg: '#E8F3EE',
+      shape: [[1, 1]], // 2x1
+      roofAllowed: false,
+      consumable: false,
+      desc: '非必需但超值！解锁棉花堡、D400 稀有明信片，热气球/滑翔伞额外 +25% 分。',
+    },
+    {
+      id: 'snorkel',
+      name: '地中海浮潜面镜',
+      shortName: '浮潜镜',
+      group: 'optional',
+      groupLabel: '趣味',
+      icon: '🤿',
+      color: '#2980B9',
+      bg: '#EBF5FB',
+      shape: [[1, 1]], // 2x1
+      roofAllowed: true,
+      consumable: false,
+      desc: '非必需玩法：在 D400 卡普塔什果冻海滩解锁「玻璃海浮潜」隐藏明信片！',
+    },
+    {
+      id: 'drone',
+      name: '折叠航拍无人机',
+      shortName: '无人机',
+      group: 'optional',
+      groupLabel: '进阶',
+      icon: '🚁',
+      color: '#6C5CE7',
+      bg: '#F2EFFE',
+      shape: [
+        [1, 1],
+        [1, 1],
+      ], // 2x2 4格
+      roofAllowed: true,
+      consumable: false,
+      desc: '大件高回报！在玫瑰谷/图兹湖/D400 自动触发上帝视角航拍加分与彩蛋！',
+    },
+    {
+      id: 'tent',
+      name: '蛋卷露营套装',
+      shortName: '露营帐',
+      group: 'optional',
+      groupLabel: '趣味',
+      icon: '⛺',
+      color: '#4F7759',
+      bg: '#EAF3EC',
+      shape: [
+        [1, 1],
+        [1, 1],
+      ], // 2x2 4格
+      roofAllowed: true,
+      consumable: false,
+      desc: '大件露营装备（放车顶最省空间），在图兹湖畔解锁瓦罐露营下午茶！',
+    },
+    {
+      id: 'guitar',
+      name: '旅行小吉他',
+      shortName: '小吉他',
+      group: 'optional',
+      groupLabel: '趣味',
+      icon: '🎸',
+      color: '#C97B4B',
+      bg: '#FBF0E8',
+      shape: [[1, 1, 1]], // 3x1 3格
+      roofAllowed: true,
+      consumable: false,
+      desc: '文艺氛围担当（适合塞车顶箱），在安塔利亚罗马古港触发日落弹唱彩蛋！',
     },
   ];
 
-  // 各车型内联 SVG
   function getCarSVG(carId, hasRoofBox = true) {
     const car = CARS.find((c) => c.id === carId) || CARS[0];
     const body = car.color;
@@ -287,5 +405,5 @@ window.GAME_DATA = (() => {
     `;
   }
 
-  return { CARS, ITEMS, getCarSVG };
+  return { CARS, ITEM_GROUPS, ITEMS, getCarSVG };
 })();

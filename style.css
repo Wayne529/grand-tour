@@ -30,7 +30,8 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: #EAE2D3;
+  height: 100dvh;
+  background: var(--cream);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   overflow: hidden;
@@ -39,49 +40,42 @@ html, body {
 .app-shell {
   position: relative;
   width: 100%;
-  max-width: 430px;
   height: 100%;
-  max-height: 900px;
-  margin: 0 auto;
+  height: 100dvh;
   background: var(--cream);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(45, 38, 30, 0.22);
 }
 
-@media (min-width: 480px) {
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-  .app-shell {
-    height: min(94vh, 860px);
-    border-radius: 28px;
-    border: 4px solid #FFFDF8;
-  }
-}
-
-.mute-btn {
+.top-float-controls {
   position: absolute;
-  top: 12px;
+  top: 10px;
   right: 12px;
-  z-index: 40;
-  width: 34px;
-  height: 34px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.float-ctrl-btn {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 248, 231, 0.7);
-  background: rgba(47, 93, 80, 0.72);
+  border: 1.5px solid rgba(255, 248, 231, 0.72);
+  background: rgba(47, 93, 80, 0.78);
   color: #FFFDF8;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(6px);
+  transition: transform 0.12s ease, background 0.15s ease;
 }
+
+.float-ctrl-btn:hover { background: rgba(47, 93, 80, 0.95); }
+.float-ctrl-btn:active { transform: scale(0.94); }
 
 .screen {
   display: none;
@@ -364,8 +358,8 @@ html, body {
 
 /* ==================== 2. 后备箱收纳界面 ==================== */
 .pack-topbar {
-  padding: 12px 14px 8px;
-  padding-right: 52px;
+  padding: 12px 16px 8px;
+  padding-right: 104px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -375,16 +369,23 @@ html, body {
 }
 
 .pack-title-wrap { text-align: center; }
-.pack-car-name { font-size: 14px; font-weight: 800; color: var(--pine); }
+.pack-car-name { font-size: 15px; font-weight: 800; color: var(--pine); }
 .pack-slot-info { font-size: 11px; color: var(--ink-soft); }
 
 .pack-workspace {
   flex: 1;
   overflow-y: auto;
-  padding: 8px 14px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
+}
+
+.pack-col-left,
+.pack-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .guide-banner {
@@ -487,10 +488,63 @@ html, body {
 }
 .btn-icon.danger { color: var(--coral); }
 
+.item-filter-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.filter-tab {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s ease;
+}
+
+.filter-tab.active {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #FFFDF8;
+}
+
 .item-tray {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 7px;
+}
+
+.group-badge {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-size: 8.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+.group-badge.essential {
+  background: #FDEDEC;
+  color: #C0392B;
+  border: 1px solid #F5B7B1;
+}
+
+.group-badge.supply {
+  background: #E8F6EF;
+  color: #2E7D32;
+}
+
+.group-badge.optional {
+  background: #F2EFFE;
+  color: #6C5CE7;
 }
 
 .tray-item {
@@ -523,11 +577,33 @@ html, body {
 .roof-pill { position: absolute; top: 3px; right: 3px; font-size: 8px; padding: 1px 4px; border-radius: 5px; background: #E2F1EA; color: var(--pine); font-weight: 700; }
 
 /* ==================== 3. 驾驶与攻略互动界面 ==================== */
+.drive-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.drive-left {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.drive-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .road-stage {
   position: relative;
-  height: 31%;
+  height: 31vh;
   min-height: 184px;
-  max-height: 230px;
+  max-height: 250px;
   flex-shrink: 0;
   overflow: hidden;
   border-bottom: 2px solid var(--border);
@@ -537,12 +613,12 @@ html, body {
 
 .road-hud {
   position: absolute;
-  top: 9px;
-  left: 12px;
-  right: 54px;
+  top: 10px;
+  left: 14px;
+  right: 102px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .hud-route { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -1017,5 +1093,168 @@ html, body {
   padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
   background: var(--paper);
   border-top: 1px solid var(--border);
+}
+
+/* ==================== 桌面 / 平板宽屏全屏布局（大画面沉浸游玩） ==================== */
+@media (min-width: 820px) {
+  .hero-banner {
+    height: 230px;
+  }
+  .game-title {
+    font-size: 32px;
+  }
+  .game-sub {
+    font-size: 14px;
+  }
+  .route-pill {
+    font-size: 13px;
+    padding: 4px 14px;
+  }
+  .select-scroll {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 8px 24px 16px;
+  }
+  .car-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .car-svg-box {
+    width: 142px;
+    height: 70px;
+  }
+  .sticky-footer {
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* 装箱页：左右宽屏双栏 + 大格子 */
+  .pack-workspace {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 28px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .grid-cell {
+    width: 62px;
+    height: 56px;
+    font-size: 24px;
+  }
+  .item-tray {
+    gap: 10px;
+  }
+  .tray-item {
+    padding: 12px 8px;
+  }
+  .tray-emoji {
+    font-size: 24px;
+  }
+  .tray-name {
+    font-size: 13px;
+  }
+
+  /* 驾驶页：左侧超大宽屏风景公路 + 右侧行程卡片与互动小游戏 */
+  .drive-layout {
+    flex-direction: row;
+  }
+  .drive-left {
+    flex: 1.35;
+    border-right: 2px solid var(--border);
+    min-width: 0;
+  }
+  .drive-right {
+    flex: 1;
+    min-width: 390px;
+    max-width: 520px;
+    background: var(--cream);
+  }
+  .road-stage {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .road-hud {
+    right: 18px;
+    top: 16px;
+    left: 18px;
+  }
+  .hud-badge, .hud-km, .hud-map-btn {
+    font-size: 13px;
+    padding: 5px 12px;
+  }
+  .status-strip {
+    padding: 14px 22px;
+  }
+  .stat-track {
+    height: 12px;
+  }
+  .stat-icon {
+    font-size: 16px;
+  }
+  .stat-num {
+    font-size: 13px;
+  }
+  .awd-dial {
+    width: 80px;
+    height: 80px;
+  }
+  .event-stage {
+    padding: 56px 18px 12px;
+  }
+  .event-card {
+    padding: 18px;
+    gap: 12px;
+  }
+  .event-title {
+    font-size: 18px;
+  }
+  .event-desc {
+    font-size: 13px;
+  }
+  .real-guide-tip {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .choice-main {
+    font-size: 14px;
+  }
+  .choice-sub {
+    font-size: 12px;
+  }
+  .dock-wrap {
+    padding: 10px 18px 14px;
+  }
+  .dock-slot {
+    min-width: 62px;
+    height: 58px;
+  }
+  .dock-slot-icon {
+    font-size: 23px;
+  }
+  .dock-slot-name {
+    font-size: 10.5px;
+  }
+
+  /* 结算海报与地图弹窗在大屏居中展示 */
+  .poster-frame {
+    max-width: 440px;
+  }
+  .map-sheet {
+    max-width: 620px;
+    height: 92vh;
+    border-radius: 24px;
+    margin: auto;
+  }
+  .map-preview-img {
+    max-width: 480px;
+  }
 }
 
