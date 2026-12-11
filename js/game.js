@@ -95,20 +95,44 @@
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  // ==================== 1. 攻略副本选择 + 选车 ====================
+  // ==================== 1. 攻略副本大卡片选择 + 选车 ====================
   function renderDestinations() {
     const strip = document.getElementById('dest-strip');
     strip.innerHTML = '';
+    const lockedGradients = {
+      iceland: 'linear-gradient(135deg, #1B3B5A 0%, #2C7873 60%, #6FB98F 100%)',
+      sichuan: 'linear-gradient(135deg, #354F6B 0%, #8E6C88 55%, #E8A87C 100%)',
+    };
     REGISTRY.getAll().forEach((dest) => {
       const isPlayable = dest.status === 'playable';
       const isActive = dest.id === state.destinationId;
-      const pill = document.createElement('button');
-      pill.className = `dest-pill ${isActive ? 'active' : ''} ${!isPlayable ? 'locked' : ''}`;
-      pill.innerHTML = `
-        <span>${dest.flag} ${dest.shortName}</span>
-        <span class="dest-status">${isPlayable ? `${dest.minDays}~${dest.maxDays}日可定制` : '即将上新'}</span>
+      const card = document.createElement('button');
+      card.className = `dest-card ${isActive ? 'active' : ''} ${!isPlayable ? 'locked' : ''}`;
+      if (!isPlayable) {
+        card.style.background = lockedGradients[dest.id] || 'linear-gradient(135deg, #3A4F5A, #627B87)';
+      }
+
+      const bgHtml = dest.heroImage ? `<img src="${dest.heroImage}" alt="${dest.shortName}" class="dest-card-bg" />` : '';
+      const subLine = isPlayable
+        ? dest.id === 'japan'
+          ? '🚃江之电 · 🏔️逆富士 · 🦌喂鹿'
+          : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
+        : (dest.highlights || []).slice(0, 2).join(' · ');
+      const badgeText = isActive ? '✓ 当前选中' : isPlayable ? `${dest.minDays}~${dest.maxDays}日可定制` : '敬请期待';
+
+      card.innerHTML = `
+        ${bgHtml}
+        <div class="dest-card-scrim">
+          <div class="dest-card-top">
+            <span class="dest-card-badge">${badgeText}</span>
+          </div>
+          <div>
+            <div class="dest-card-title">${dest.flag} ${dest.shortName}</div>
+            <div class="dest-card-sub">${subLine}</div>
+          </div>
+        </div>
       `;
-      pill.addEventListener('click', () => {
+      card.addEventListener('click', () => {
         SFX.click();
         if (!isPlayable) {
           alert(`${dest.flag} ${dest.name}\n\n亮点预告：${dest.highlights.join(' · ')}\n该目的地副本已在路线规划中，敬请期待！`);
@@ -121,7 +145,7 @@
         renderDestinations();
         renderRoutePreview();
       });
-      strip.appendChild(pill);
+      strip.appendChild(card);
     });
   }
 

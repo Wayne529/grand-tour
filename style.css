@@ -300,53 +300,102 @@ html, body {
   color: var(--ink-soft);
 }
 
-/* 全球副本横向切换栏 */
+/* 全球副本 2×2 大图卡片选择网格（无需横向滚动，一眼全览） */
 .dest-strip {
-  display: flex;
-  gap: 8px;
-  padding: 2px 16px 8px;
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 4px 16px 10px;
 }
 
-.dest-pill {
-  padding: 8px 12px;
-  border-radius: 14px;
-  border: 1.5px solid var(--border);
-  background: var(--paper);
+.dest-card {
+  position: relative;
+  height: 102px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2.5px solid rgba(255, 253, 248, 0.55);
+  background: #2C3A3F;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  box-shadow: 0 6px 16px rgba(15, 22, 19, 0.22);
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dest-card:active { transform: scale(0.97); }
+
+.dest-card.active {
+  border-color: #FFE066;
+  box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.35), 0 10px 22px rgba(15, 22, 19, 0.32);
+}
+
+.dest-card.locked {
+  opacity: 0.78;
+  border-color: rgba(255, 253, 248, 0.3);
+}
+
+.dest-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dest-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(18, 24, 28, 0.16) 0%, rgba(18, 24, 28, 0.78) 100%);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFDF8;
+}
+
+.dest-card-top {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  transition: all 0.14s ease;
+  justify-content: space-between;
+  gap: 4px;
 }
 
-.dest-pill.active {
-  border-color: var(--coral);
-  background: #FFF2ED;
-  color: var(--coral);
-  box-shadow: 0 4px 10px rgba(224, 90, 71, 0.16);
-}
-
-.dest-pill.locked {
-  opacity: 0.58;
-  background: var(--cream-deep);
-}
-
-.dest-status {
-  font-size: 9px;
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: var(--cream-deep);
-  color: var(--ink-soft);
-}
-
-.dest-pill.active .dest-status {
-  background: var(--coral);
+.dest-card-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(47, 93, 80, 0.88);
   color: #FFFDF8;
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+
+.dest-card.active .dest-card-badge {
+  background: #FFE066;
+  color: #2B241B;
+}
+
+.dest-card.locked .dest-card-badge {
+  background: rgba(30, 34, 38, 0.65);
+  color: rgba(255, 253, 248, 0.85);
+}
+
+.dest-card-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  line-height: 1.2;
+}
+
+.dest-card-sub {
+  font-size: 10px;
+  opacity: 0.9;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 路线攻略灵活配置面板（预设 + 几天几夜 + 景点自由勾选） */
@@ -2103,6 +2152,13 @@ html, body {
     width: 100%;
     margin: 0 auto;
     padding: 12px 28px 18px;
+  }
+  .dest-strip {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .dest-card {
+    height: 118px;
   }
   .car-list {
     display: grid;
