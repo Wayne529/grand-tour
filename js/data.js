@@ -426,131 +426,268 @@ window.GAME_DATA = (() => {
     },
   ];
 
-  // 6 款主角高清矢量头像 SVG（用于首页主角选择卡、HUD 徽章）
+  // 6 款主角高颜值插画风矢量头像 SVG（动物软萌治愈 · 人类帅气美丽）
   function getCharacterSVG(charId) {
     const c = CHARACTERS.find((item) => item.id === charId) || CHARACTERS[0];
+    const uid = `av_${c.id}`;
+    let defs = '';
     let inner = '';
+
     if (c.id === 'capybara') {
+      defs = `
+        <radialGradient id="${uid}_bg" cx="50%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#FFF4DF"/><stop offset="100%" stop-color="#F2D8B3"/>
+        </radialGradient>
+        <radialGradient id="${uid}_fur" cx="44%" cy="34%" r="68%">
+          <stop offset="0%" stop-color="#D8A776"/><stop offset="68%" stop-color="#BA8251"/><stop offset="100%" stop-color="#9A6438"/>
+        </radialGradient>
+        <radialGradient id="${uid}_org" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFCA6B"/><stop offset="55%" stop-color="#F58D2E"/><stop offset="100%" stop-color="#D46217"/>
+        </radialGradient>
+      `;
       inner = `
-        <path d="M20 76 C22 61, 32 56, 44 56 C56 56, 66 61, 68 76 Z" fill="#3D6B59"/>
-        <path d="M33 58 L44 65 L55 58 L51 66 L37 66 Z" fill="#E05A47"/>
-        <circle cx="28" cy="30" r="6.5" fill="#9A653A" stroke="#5C3A1E" stroke-width="1.5"/>
-        <circle cx="60" cy="30" r="6.5" fill="#9A653A" stroke="#5C3A1E" stroke-width="1.5"/>
-        <ellipse cx="44" cy="43" rx="22" ry="18" fill="#B57C4C" stroke="#5C3A1E" stroke-width="1.8"/>
-        <ellipse cx="44" cy="48" rx="12" ry="8" fill="#9B663B"/>
-        <line x1="31" y1="40" x2="37" y2="40" stroke="#2B1C10" stroke-width="2.4" stroke-linecap="round"/>
-        <line x1="51" y1="40" x2="57" y2="40" stroke="#2B1C10" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="41" cy="47" rx="1.6" ry="2.2" fill="#2B1C10"/>
-        <ellipse cx="47" cy="47" rx="1.6" ry="2.2" fill="#2B1C10"/>
-        <path d="M40 52 Q44 55 48 52" fill="none" stroke="#2B1C10" stroke-width="1.6" stroke-linecap="round"/>
-        <circle cx="44" cy="21" r="6.8" fill="#F2994A" stroke="#B45D18" stroke-width="1.3"/>
-        <path d="M44 14 Q49 11 51 15 Q47 17 44 15 Z" fill="#4E9A51"/>
+        <!-- 蓬松暖色针织露营毛衣与红格领巾 -->
+        <path d="M18 80 C20 62, 31 57, 44 57 C57 57, 68 62, 70 80 Z" fill="#3B6E5B"/>
+        <path d="M29 58 Q44 68 59 58 L55 68 Q44 74 33 68 Z" fill="#E8624B"/>
+        <path d="M35 62 Q44 67 53 62" fill="none" stroke="#FFF4DF" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <!-- 软萌小圆耳 -->
+        <circle cx="26" cy="30" r="6.8" fill="#A66D3F" stroke="#6B4221" stroke-width="1.4"/>
+        <circle cx="26" cy="30.5" r="3.4" fill="#F2B8A2"/>
+        <circle cx="62" cy="30" r="6.8" fill="#A66D3F" stroke="#6B4221" stroke-width="1.4"/>
+        <circle cx="62" cy="30.5" r="3.4" fill="#F2B8A2"/>
+        <!-- 肉嘟嘟梨形团子脸 -->
+        <path d="M20 44 C20 29, 30 24, 44 24 C58 24, 68 29, 68 44 C68 57, 58 63, 44 63 C30 63, 20 57, 20 44 Z" fill="url(#${uid}_fur)" stroke="#6B4221" stroke-width="1.5"/>
+        <!-- 奶咖色软萌大鼻吻 -->
+        <ellipse cx="44" cy="49.5" rx="13.5" ry="9" fill="#E3BC93" opacity="0.72"/>
+        <!-- 粉嫩腮红 -->
+        <ellipse cx="28" cy="47.5" rx="5.2" ry="3.2" fill="#F7949E" opacity="0.62"/>
+        <ellipse cx="60" cy="47.5" rx="5.2" ry="3.2" fill="#F7949E" opacity="0.62"/>
+        <!-- 超级松弛治愈弯弯笑眼 -->
+        <path d="M29.5 41.5 Q33.5 38 37.5 41.5" fill="none" stroke="#362010" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M50.5 41.5 Q54.5 38 58.5 41.5" fill="none" stroke="#362010" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 萌萌八字小鼻孔 + :3 嘴巴 -->
+        <ellipse cx="40.5" cy="47" rx="1.6" ry="2.2" transform="rotate(-15 40.5 47)" fill="#362010"/>
+        <ellipse cx="47.5" cy="47" rx="1.6" ry="2.2" transform="rotate(15 47.5 47)" fill="#362010"/>
+        <path d="M39.5 52.5 Q42 55.5 44 53 Q46 55.5 48.5 52.5" fill="none" stroke="#362010" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- 头顶立体光泽大橘子 + 双片鲜嫩绿叶 -->
+        <ellipse cx="44" cy="19.5" rx="8.2" ry="7" fill="url(#${uid}_org)" stroke="#B85614" stroke-width="1.2"/>
+        <ellipse cx="41" cy="16.8" rx="2.6" ry="1.4" transform="rotate(-24 41 16.8)" fill="#FFF4C2" opacity="0.8"/>
+        <path d="M44 12.8 Q49.5 7.5 53 12 Q48.5 15 44 13.5 Z" fill="#52A858" stroke="#2D6E33" stroke-width="0.9"/>
+        <path d="M44 12.8 Q39.5 8.5 37 12.5 Q40.5 14.5 44 13.5 Z" fill="#6CC470"/>
       `;
     } else if (c.id === 'panda') {
+      defs = `
+        <radialGradient id="${uid}_bg" cx="50%" cy="30%" r="72%">
+          <stop offset="0%" stop-color="#F2FBF5"/><stop offset="100%" stop-color="#D4EEDD"/>
+        </radialGradient>
+        <radialGradient id="${uid}_face" cx="46%" cy="32%" r="70%">
+          <stop offset="0%" stop-color="#FFFFFF"/><stop offset="78%" stop-color="#FAF7F0"/><stop offset="100%" stop-color="#E7E1D6"/>
+        </radialGradient>
+      `;
       inner = `
-        <path d="M20 76 C22 61, 32 56, 44 56 C56 56, 66 61, 68 76 Z" fill="#262A2E"/>
-        <path d="M31 58 Q44 65 57 58 L54 66 Q44 71 34 66 Z" fill="#E05A47"/>
-        <circle cx="26" cy="27" r="8" fill="#232629"/>
-        <circle cx="62" cy="27" r="8" fill="#232629"/>
-        <path d="M62 20 Q72 14 70 25 Q64 25 62 20 Z" fill="#52A869" stroke="#2E6B3E" stroke-width="1"/>
-        <ellipse cx="44" cy="43" rx="22" ry="18.5" fill="#FFFDF8" stroke="#232629" stroke-width="1.8"/>
-        <ellipse cx="34" cy="42" rx="6.5" ry="5.2" transform="rotate(-18 34 42)" fill="#232629"/>
-        <ellipse cx="54" cy="42" rx="6.5" ry="5.2" transform="rotate(18 54 42)" fill="#232629"/>
-        <circle cx="35" cy="41" r="1.8" fill="#FFFDF8"/>
-        <circle cx="53" cy="41" r="1.8" fill="#FFFDF8"/>
-        <ellipse cx="44" cy="48" rx="3.4" ry="2.3" fill="#232629"/>
-        <path d="M40 52 Q44 55 48 52" fill="none" stroke="#232629" stroke-width="1.6" stroke-linecap="round"/>
-        <circle cx="29" cy="49" r="3" fill="#F4A5AE" opacity="0.7"/>
-        <circle cx="59" cy="49" r="3" fill="#F4A5AE" opacity="0.7"/>
+        <!-- 糯米团子圆肩与红金蝴蝶结围巾 -->
+        <path d="M18 80 C20 62, 31 57, 44 57 C57 57, 68 62, 70 80 Z" fill="#232830"/>
+        <path d="M30 58 Q44 67 58 58 L54 68 Q44 73 34 68 Z" fill="#E65245"/>
+        <circle cx="44" cy="65.5" r="3" fill="#FFD166"/>
+        <!-- 绒毛感圆耳朵 + 耳后鲜绿竹叶 -->
+        <circle cx="24.5" cy="25.5" r="8.6" fill="#232830"/>
+        <circle cx="63.5" cy="25.5" r="8.6" fill="#232830"/>
+        <path d="M62 18 Q74 10 72 22 Q65 23 62 18 Z" fill="#52B768" stroke="#2B733C" stroke-width="1"/>
+        <path d="M65 21 Q76 19 73 28 Q67 26 65 21 Z" fill="#6FD182"/>
+        <!-- 软乎乎奶白包子脸 -->
+        <path d="M19.5 44 C19.5 29, 29.5 23.5, 44 23.5 C58.5 23.5, 68.5 29, 68.5 44 C68.5 57.5, 58 63, 44 63 C30 63, 19.5 57.5, 19.5 44 Z" fill="url(#${uid}_face)" stroke="#232830" stroke-width="1.6"/>
+        <!-- 经典斜椭圆熊猫眼圈 + 水灵星光大眼睛！ -->
+        <ellipse cx="33.5" cy="42.5" rx="7.2" ry="5.8" transform="rotate(-20 33.5 42.5)" fill="#232830"/>
+        <ellipse cx="54.5" cy="42.5" rx="7.2" ry="5.8" transform="rotate(20 54.5 42.5)" fill="#232830"/>
+        <circle cx="34.5" cy="41.2" r="2.5" fill="#FFFFFF"/>
+        <circle cx="32.5" cy="44.2" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+        <circle cx="53.5" cy="41.2" r="2.5" fill="#FFFFFF"/>
+        <circle cx="55.5" cy="44.2" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+        <!-- 粉嫩蜜桃腮红 -->
+        <ellipse cx="26.5" cy="50" rx="4.8" ry="3" fill="#FF9AA8" opacity="0.72"/>
+        <ellipse cx="61.5" cy="50" rx="4.8" ry="3" fill="#FF9AA8" opacity="0.72"/>
+        <!-- 爱心小黑鼻 + 吐舌卖萌笑 -->
+        <path d="M40.8 47.2 Q44 45.2 47.2 47.2 Q44 51.2 40.8 47.2 Z" fill="#232830"/>
+        <path d="M39.5 51.8 Q42 54.8 44 52.2 Q46 54.8 48.5 51.8" fill="none" stroke="#232830" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M42 53.5 Q44 58.2 46 53.5 Z" fill="#FF7B93"/>
       `;
     } else if (c.id === 'shiba') {
+      defs = `
+        <radialGradient id="${uid}_bg" cx="50%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#FFF7E6"/><stop offset="100%" stop-color="#FBE2BC"/>
+        </radialGradient>
+        <radialGradient id="${uid}_fur" cx="48%" cy="28%" r="70%">
+          <stop offset="0%" stop-color="#F4B462"/><stop offset="72%" stop-color="#E0913D"/><stop offset="100%" stop-color="#C67424"/>
+        </radialGradient>
+      `;
       inner = `
-        <path d="M20 76 C22 61, 32 56, 44 56 C56 56, 66 61, 68 76 Z" fill="#DF9342"/>
-        <path d="M29 57 L44 69 L59 57 Z" fill="#D94B3D"/>
-        <circle cx="44" cy="63" r="2.2" fill="#FFFDF8"/>
-        <polygon points="24,35 22,16 36,27" fill="#DF9342" stroke="#8C4E19" stroke-width="1.5" stroke-linejoin="round"/>
-        <polygon points="64,35 66,16 52,27" fill="#DF9342" stroke="#8C4E19" stroke-width="1.5" stroke-linejoin="round"/>
-        <polygon points="26,32 25,21 33,28" fill="#FCE5C8"/>
-        <polygon points="62,32 63,21 55,28" fill="#FCE5C8"/>
-        <ellipse cx="44" cy="43" rx="22" ry="18" fill="#DF9342" stroke="#8C4E19" stroke-width="1.6"/>
-        <path d="M23 45 Q33 38 44 43 Q55 38 65 45 C64 56 55 61 44 61 C33 61 24 56 23 45 Z" fill="#FFF5E4"/>
-        <circle cx="36" cy="34" r="2.3" fill="#FFF5E4"/>
-        <circle cx="52" cy="34" r="2.3" fill="#FFF5E4"/>
-        <circle cx="35" cy="41" r="2.4" fill="#232323"/>
-        <circle cx="53" cy="41" r="2.4" fill="#232323"/>
-        <ellipse cx="44" cy="47" rx="3.4" ry="2.4" fill="#232323"/>
-        <path d="M39 51 Q44 55 49 51" fill="none" stroke="#232323" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M42 53 Q44 59 46 53 Z" fill="#F2798F"/>
+        <!-- 柴犬毛茸茸肩部 + 日系红白波点三角巾与小金铃 -->
+        <path d="M19 80 C21 62, 31 57, 44 57 C57 57, 67 62, 69 80 Z" fill="#E39642"/>
+        <path d="M27 57 L44 73 L61 57 Z" fill="#E04B3E"/>
+        <circle cx="37" cy="62" r="1.4" fill="#FFFDF8" opacity="0.85"/>
+        <circle cx="51" cy="62" r="1.4" fill="#FFFDF8" opacity="0.85"/>
+        <circle cx="44" cy="68.5" r="3.4" fill="#FFD166" stroke="#B87A14" stroke-width="1"/>
+        <!-- 灵动立耳 -->
+        <path d="M22 35 Q19 16 25 15 Q32 16 37 26 Z" fill="#DF8F3B" stroke="#8C4E19" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M66 35 Q69 16 63 15 Q56 16 51 26 Z" fill="#DF8F3B" stroke="#8C4E19" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M25 31 Q23 20 26.5 19.5 Q31 20 33.5 27 Z" fill="#FFD7C4"/>
+        <path d="M63 31 Q65 20 61.5 19.5 Q57 20 54.5 27 Z" fill="#FFD7C4"/>
+        <!-- 蓬松颊毛萌脸 -->
+        <path d="M20 45 C18 39, 22 25, 44 25 C66 25, 70 39, 68 45 C69 52, 60 62, 44 62 C28 62, 19 52, 20 45 Z" fill="url(#${uid}_fur)" stroke="#8C4E19" stroke-width="1.5"/>
+        <!-- 奶油白爱心面颊 -->
+        <path d="M21 47 Q32 37 44 43 Q56 37 67 47 C65 57.5 56 62 44 62 C32 62 23 57.5 21 47 Z" fill="#FFF8EB"/>
+        <!-- 招牌白豆眉 -->
+        <ellipse cx="35.5" cy="34.5" rx="2.7" ry="2" fill="#FFF8EB"/>
+        <ellipse cx="52.5" cy="34.5" rx="2.7" ry="2" fill="#FFF8EB"/>
+        <!-- 亮晶晶大眼 + 蜜桃腮红 -->
+        <circle cx="34.5" cy="41.5" r="3.2" fill="#231D1A"/>
+        <circle cx="35.4" cy="40.3" r="1.2" fill="#FFFFFF"/>
+        <circle cx="53.5" cy="41.5" r="3.2" fill="#231D1A"/>
+        <circle cx="54.4" cy="40.3" r="1.2" fill="#FFFFFF"/>
+        <ellipse cx="27" cy="48.5" rx="4.6" ry="2.7" fill="#FF9CA6" opacity="0.65"/>
+        <ellipse cx="61" cy="48.5" rx="4.6" ry="2.7" fill="#FF9CA6" opacity="0.65"/>
+        <!-- 小黑鼻 + 开心吐舌笑 -->
+        <path d="M40.8 46.8 Q44 44.8 47.2 46.8 Q44 50.8 40.8 46.8 Z" fill="#231D1A"/>
+        <path d="M38.5 51 Q41.5 54.5 44 51.5 Q46.5 54.5 49.5 51" fill="none" stroke="#231D1A" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M41.5 52.8 Q44 59 46.5 52.8 Z" fill="#FF7C95"/>
       `;
     } else if (c.id === 'coder') {
+      defs = `
+        <linearGradient id="${uid}_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#EAF2FA"/><stop offset="100%" stop-color="#D2E2F2"/>
+        </linearGradient>
+        <linearGradient id="${uid}_skin" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FDE5D2"/><stop offset="100%" stop-color="#F0C7AA"/>
+        </linearGradient>
+      `;
       inner = `
-        <path d="M18 76 C20 59, 31 55, 44 55 C57 55, 68 59, 70 76 Z" fill="#2F4D6D"/>
-        <path d="M25 58 L25 76 M36 56 L36 76 M52 56 L52 76 M63 58 L63 76" stroke="#4D7A67" stroke-width="2.2" opacity="0.7"/>
-        <path d="M20 65 L68 65 M20 72 L68 72" stroke="#1E3247" stroke-width="2" opacity="0.65"/>
-        <path d="M36 56 L44 67 L52 56 Z" fill="#1F2429"/>
-        <rect x="27" y="55" width="7" height="10" rx="3.5" fill="#BFC7CE" stroke="#3A424A" stroke-width="1.3"/>
-        <rect x="54" y="55" width="7" height="10" rx="3.5" fill="#BFC7CE" stroke="#3A424A" stroke-width="1.3"/>
-        <circle cx="44" cy="39" r="17" fill="#F5CFB3" stroke="#9E7354" stroke-width="1.4"/>
-        <path d="M26 37 C26 20, 40 16, 48 18 C58 19, 63 26, 62 37 C58 29, 52 27, 45 28 C37 26, 30 29, 26 37 Z" fill="#252A30"/>
-        <path d="M40 18 L43 13 L47 18" fill="#252A30"/>
-        <rect x="30" y="36" width="11.5" height="8.5" rx="2.5" fill="rgba(255,255,255,0.45)" stroke="#1E242B" stroke-width="2"/>
-        <rect x="46.5" y="36" width="11.5" height="8.5" rx="2.5" fill="rgba(255,255,255,0.45)" stroke="#1E242B" stroke-width="2"/>
-        <line x1="41.5" y1="40" x2="46.5" y2="40" stroke="#1E242B" stroke-width="2"/>
-        <circle cx="36" cy="40.5" r="1.7" fill="#1E242B"/>
-        <circle cx="52" cy="40.5" r="1.7" fill="#1E242B"/>
-        <path d="M39 49 Q44 52 49 49" fill="none" stroke="#6E4A35" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- 盐系极简 Cleanfit 穿搭：深炭灰高质感卫衣 + 内搭白T领边 + 挂脖头戴式银色耳机 -->
+        <path d="M15 80 C17 62, 28 56, 44 56 C60 56, 71 62, 73 80 Z" fill="#2E3B4E"/>
+        <path d="M35 56 Q44 65 53 56 L51 60 Q44 67 37 60 Z" fill="#FFFDF8"/>
+        <path d="M27 59 Q44 73 61 59" fill="none" stroke="#9AA8B8" stroke-width="2.6"/>
+        <rect x="24.5" y="57" width="7.5" height="11.5" rx="3.8" fill="#E3E8EE" stroke="#4D5A6B" stroke-width="1.2"/>
+        <rect x="56" y="57" width="7.5" height="11.5" rx="3.8" fill="#E3E8EE" stroke="#4D5A6B" stroke-width="1.2"/>
+        <!-- 俊朗脖颈与精致双耳 -->
+        <path d="M39 48 L49 48 L49 58 Q44 61 39 58 Z" fill="#E5B99B"/>
+        <ellipse cx="29" cy="40" rx="2.8" ry="4.4" fill="#F2C9AC" stroke="#B68A6C" stroke-width="0.9"/>
+        <ellipse cx="59" cy="40" rx="2.8" ry="4.4" fill="#F2C9AC" stroke="#B68A6C" stroke-width="0.9"/>
+        <!-- 斯文清秀瓜子脸下颌线 -->
+        <path d="M30 34 C30 22, 58 22, 58 34 C58 44, 52 52.8, 44 53.5 C36 52.8, 30 44, 30 34 Z" fill="url(#${uid}_skin)" stroke="#B88D70" stroke-width="1.1"/>
+        <!-- 日韩少年感微分碎盖逗号刘海 -->
+        <path d="M27.5 39 C26 24, 32 14, 44.5 14 C57 14, 62 23, 60.5 39 C59 31, 56 26, 51 25 C48 28, 46 31, 44 33 C42.5 29, 41 26, 37.5 26 C33 27, 30 32, 27.5 39 Z" fill="#212832"/>
+        <path d="M35 20 C41 16.5, 49 17, 54.5 21.5" fill="none" stroke="#4E5E73" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- 俊眉星目（含眼神高光） -->
+        <path d="M33 34.5 Q36.5 33.2 40 34.3" fill="none" stroke="#252C36" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M48 34.3 Q51.5 33.2 55 34.5" fill="none" stroke="#252C36" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse cx="36.8" cy="39" rx="2.2" ry="2.4" fill="#1F2630"/>
+        <circle cx="37.4" cy="38.2" r="0.9" fill="#FFFFFF"/>
+        <ellipse cx="51.2" cy="39" rx="2.2" ry="2.4" fill="#1F2630"/>
+        <circle cx="51.8" cy="38.2" r="0.9" fill="#FFFFFF"/>
+        <!-- 极细斯文钛金设计师镜框（显帅气不呆板） -->
+        <rect x="31" y="35.2" width="11.2" height="8" rx="3.2" fill="rgba(255,255,255,0.22)" stroke="#394657" stroke-width="1.35"/>
+        <rect x="45.8" y="35.2" width="11.2" height="8" rx="3.2" fill="rgba(255,255,255,0.22)" stroke="#394657" stroke-width="1.35"/>
+        <path d="M42.2 38.8 Q44 37.8 45.8 38.8" fill="none" stroke="#394657" stroke-width="1.3"/>
+        <line x1="33" y1="37" x2="36" y2="37" stroke="#FFFFFF" stroke-width="1" opacity="0.7" stroke-linecap="round"/>
+        <!-- 精致鼻影与清朗浅笑 -->
+        <path d="M43.8 41.2 L43.4 43.8 L45 44" fill="none" stroke="#C49578" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M40.5 47.6 Q44 50 47.8 47.4" fill="none" stroke="#9C6550" stroke-width="1.5" stroke-linecap="round"/>
       `;
     } else if (c.id === 'athlete') {
+      defs = `
+        <linearGradient id="${uid}_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#E7F4F3"/><stop offset="100%" stop-color="#CBE2E0"/>
+        </linearGradient>
+        <linearGradient id="${uid}_skin" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#F7CEA9"/><stop offset="100%" stop-color="#E4AC80"/>
+        </linearGradient>
+        <linearGradient id="${uid}_visor" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1E3446" stop-opacity="0.86"/><stop offset="50%" stop-color="#152330" stop-opacity="0.92"/><stop offset="100%" stop-color="#284A5E" stop-opacity="0.84"/>
+        </linearGradient>
+      `;
       inner = `
-        <!-- 宽肩 Gorpcore 拼色机能冲锋衣（米白 + 石墨灰 + 落日橙拉链） -->
-        <path d="M14 78 C16 61, 27 55, 44 55 C61 55, 72 61, 74 78 Z" fill="#F5F2EB" stroke="#252D35" stroke-width="1.3"/>
-        <path d="M14 78 C16 62, 24 57, 32 56 L30 78 Z" fill="#252D35"/>
-        <path d="M74 78 C72 62, 64 57, 56 56 L58 78 Z" fill="#252D35"/>
-        <!-- 立领与半开拉链 -->
-        <path d="M35 53 L44 59 L53 53 L52 62 L44 65 L36 62 Z" fill="#252D35"/>
-        <line x1="44" y1="59" x2="44" y2="75" stroke="#E86A33" stroke-width="2.3" stroke-linecap="round"/>
-        <!-- 户外斜挎机能胸包肩带 -->
-        <path d="M27 57 L59 78" stroke="#1E252C" stroke-width="5.2" stroke-linecap="round"/>
-        <rect x="40" y="64" width="6.5" height="4.5" rx="1.2" transform="rotate(33 43 66)" fill="#E86A33"/>
-        <!-- 胸前极简山峰徽标 -->
-        <path d="M51 66 L54 62 L57 66 Z" fill="#252D35" opacity="0.75"/>
-        <!-- 脖颈与双耳（含无线运动耳机细节） -->
-        <rect x="39.5" y="48" width="9" height="9" rx="3" fill="#E3AE87"/>
-        <ellipse cx="28.5" cy="39" rx="3.2" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="1"/>
-        <ellipse cx="59.5" cy="39" rx="3.2" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="1"/>
-        <circle cx="59.5" cy="40.5" r="1.5" fill="#FFFDF8"/>
-        <!-- 立体下颌线型男脸型 -->
-        <path d="M29.5 34 C29.5 22, 58.5 22, 58.5 34 C58.5 44, 52.5 52, 44 52.5 C35.5 52, 29.5 44, 29.5 34 Z" fill="#F0C09B" stroke="#A6744E" stroke-width="1.2"/>
-        <!-- 现代蓬松背头 / 两侧清爽渐层发型 -->
-        <path d="M28.5 35 C27 25, 31 15, 44 14.5 C55 14, 61.5 21, 59.5 35 C58 29, 55.5 26, 51 25 C45 24, 38 25.5, 32 28.5 C30 30, 29.2 32.5, 28.5 35 Z" fill="#1D2228"/>
-        <path d="M34 21 C40 16.5, 49 16.5, 55 21.5" fill="none" stroke="#45505C" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M39 23.5 C44 21, 50 21.5, 53 24" fill="none" stroke="#36404A" stroke-width="1.2" stroke-linecap="round"/>
-        <!-- 一体式流线运动墨镜（Oakley 镀膜蓝光反光） -->
-        <path d="M29.5 34 C34 32, 54 32, 58.5 34 L57.5 39.8 C54.5 42.2, 47.5 41.8, 45.2 39.2 L44 38.2 L42.8 39.2 C40.5 41.8, 33.5 42.2, 30.5 39.8 Z" fill="#16212B" stroke="#2D3D4C" stroke-width="1.2"/>
-        <path d="M33 35.5 L39 39.5 M48 35 L54 39" stroke="#7AD9F5" stroke-width="1.7" stroke-linecap="round" opacity="0.82"/>
-        <path d="M31.5 34.4 Q44 33 56.5 34.4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.9"/>
-        <!-- 阳光自信微笑 -->
-        <path d="M39.5 45.8 Q44.5 49 49 45.5" fill="none" stroke="#7A4B2E" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- 宽肩 Gorpcore 潮男穿搭：米白 × 曜石灰拼色机能冲锋衣 + 落日橙拉链 + 斜挎胸包 -->
+        <path d="M13 80 C15 61, 27 55, 44 55 C61 55, 73 61, 75 80 Z" fill="#F6F3EC" stroke="#232B33" stroke-width="1.2"/>
+        <path d="M13 80 C15 62, 23 57, 32 56 L30 80 Z" fill="#232B33"/>
+        <path d="M75 80 C73 62, 65 57, 56 56 L58 80 Z" fill="#232B33"/>
+        <path d="M35 53 L44 59.5 L53 53 L52 62.5 L44 65.5 L36 62.5 Z" fill="#232B33"/>
+        <line x1="44" y1="59.5" x2="44" y2="77" stroke="#E86A33" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M26 57 L60 80" stroke="#1B2229" stroke-width="5.2" stroke-linecap="round"/>
+        <rect x="40" y="65" width="6.5" height="4.5" rx="1.2" transform="rotate(33 43 67)" fill="#E86A33"/>
+        <!-- 阳光修长脖颈 + 无线运动耳机 -->
+        <path d="M38.5 48 L49.5 48 L49.5 58 Q44 61 38.5 58 Z" fill="#DDA379"/>
+        <ellipse cx="28.5" cy="39.5" rx="3" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="0.9"/>
+        <ellipse cx="59.5" cy="39.5" rx="3" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="0.9"/>
+        <circle cx="59.5" cy="41" r="1.5" fill="#FFFDF8"/>
+        <!-- 雕塑感帅气下颌线 -->
+        <path d="M29.5 34 C29.5 21.5, 58.5 21.5, 58.5 34 C58.5 43.5, 52.8 52.2, 44 53.2 C35.2 52.2, 29.5 43.5, 29.5 34 Z" fill="url(#${uid}_skin)" stroke="#AA7752" stroke-width="1.1"/>
+        <!-- 层次感立体偏分背头 + 银灰光泽发丝 -->
+        <path d="M28 36 C26.5 24, 31 13.5, 44.5 13 C56.5 12.8, 62 20.5, 60 36 C58.5 29, 56 25.5, 51 24.5 C45 23.5, 38 25, 32.5 28 C30 29.5, 29 32.5, 28 36 Z" fill="#1A1F26"/>
+        <path d="M34 19.5 C40.5 15, 50 15.5, 56 20.8" fill="none" stroke="#4D5A68" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M38.5 22.8 C44 20.5, 50 21, 53.5 23.8" fill="none" stroke="#3B4754" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- 利落剑眉若隐若现于风镜上方 -->
+        <path d="M32 32.2 Q36.5 30.8 41 32" fill="none" stroke="#1E232A" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M47 32 Q51.5 30.8 56 32.2" fill="none" stroke="#1E232A" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- 半透冰蓝炫彩一体运动墨镜 -->
+        <path d="M29.5 34 C34.5 32.2, 53.5 32.2, 58.5 34 L57.4 39.8 C54.5 42.2, 47.6 41.8, 45.2 39.2 L44 38.2 L42.8 39.2 C40.4 41.8, 33.5 42.2, 30.6 39.8 Z" fill="url(#${uid}_visor)" stroke="#2F4152" stroke-width="1.15"/>
+        <path d="M33 35.4 L38.5 39.5 M48.2 35 L53.8 39.2" stroke="#8CE4FF" stroke-width="1.8" stroke-linecap="round" opacity="0.88"/>
+        <path d="M31.5 34.3 Q44 33 56.5 34.3" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.95"/>
+        <!-- 立体挺鼻与阳光自信挑唇笑 -->
+        <path d="M44 41 L43.6 43.4 L45.2 43.6" fill="none" stroke="#B8815B" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M39.5 46.8 Q44.8 49.8 49.5 46.2" fill="none" stroke="#854F32" stroke-width="1.65" stroke-linecap="round"/>
       `;
     } else {
+      defs = `
+        <linearGradient id="${uid}_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFF2F0"/><stop offset="100%" stop-color="#F7DAD6"/>
+        </linearGradient>
+        <linearGradient id="${uid}_skin" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFE9DA"/><stop offset="100%" stop-color="#F7CBB2"/>
+        </linearGradient>
+        <linearGradient id="${uid}_hair" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#6B3E2E"/><stop offset="100%" stop-color="#3E2118"/>
+        </linearGradient>
+      `;
       inner = `
-        <path d="M22 44 C20 55, 22 65, 28 69 L60 69 C66 65, 68 55, 66 44 Z" fill="#5C3828"/>
-        <path d="M19 76 C21 60, 32 56, 44 56 C56 56, 67 60, 69 76 Z" fill="#FFF3E0"/>
-        <path d="M32 57 Q44 65 56 57 L53 66 Q44 71 35 66 Z" fill="#E05A47"/>
-        <rect x="37" y="64" width="14" height="9.5" rx="2.5" fill="#2E3439" stroke="#D5DCE0" stroke-width="1.2"/>
-        <circle cx="44" cy="68.8" r="2.8" fill="#70A9C7" stroke="#FFFDF8" stroke-width="1"/>
-        <circle cx="44" cy="40" r="16.5" fill="#FAD9C1" stroke="#B68466" stroke-width="1.3"/>
-        <path d="M27 38 C28 24, 38 20, 44 20 C51 20, 60 25, 61 38 C56 30, 50 28, 44 29 C38 28, 32 30, 27 38 Z" fill="#5C3828"/>
-        <path d="M25 26 C28 15, 58 14, 64 25 C58 29, 32 29, 25 26 Z" fill="#D9B382" stroke="#9B7245" stroke-width="1.4"/>
-        <line x1="44" y1="15" x2="44" y2="12" stroke="#9B7245" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="37" cy="41" r="2" fill="#2C2220"/>
-        <circle cx="51" cy="41" r="2" fill="#2C2220"/>
-        <circle cx="32.5" cy="45.5" r="2.6" fill="#F49A9A" opacity="0.65"/>
-        <circle cx="55.5" cy="45.5" r="2.6" fill="#F49A9A" opacity="0.65"/>
-        <path d="M40 48 Q44 51.5 48 48" fill="none" stroke="#9C5348" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- 柔顺栗棕色大波浪长发背层 -->
+        <path d="M21 36 C17 50, 18 65, 24 76 L64 76 C70 65, 71 50, 67 36 C65 21, 23 21, 21 36 Z" fill="url(#${uid}_hair)"/>
+        <!-- 奶油米白针织衫 + 温柔砖红羊绒围巾 + 复古银黑旁轴胶片机 -->
+        <path d="M18 80 C20 62, 31 57, 44 57 C57 57, 68 62, 70 80 Z" fill="#FFF7EB"/>
+        <path d="M31 57 Q44 67 57 57 L54 67 Q44 73 34 67 Z" fill="#DF5F52"/>
+        <path d="M35 58 L38 66 M53 58 L50 66" stroke="#2D3238" stroke-width="1.2"/>
+        <rect x="36.5" y="65.5" width="15" height="10" rx="2.5" fill="#2A3036" stroke="#DCE2E6" stroke-width="1.2"/>
+        <rect x="36.5" y="65.5" width="15" height="3.2" rx="1.2" fill="#DCE2E6"/>
+        <circle cx="44" cy="71" r="2.8" fill="#5D9CB8" stroke="#FFFDF8" stroke-width="1"/>
+        <!-- 纤细脖颈 + 珍珠耳钉 -->
+        <path d="M40 49 L48 49 L48 58 Q44 60.5 40 58 Z" fill="#F0C1A6"/>
+        <circle cx="29.5" cy="46.5" r="2.1" fill="#FFFDF8" stroke="#E0C37B" stroke-width="0.9"/>
+        <circle cx="58.5" cy="46.5" r="2.1" fill="#FFFDF8" stroke="#E0C37B" stroke-width="0.9"/>
+        <!-- 精致温柔鹅蛋脸 -->
+        <path d="M30 36 C30 23, 58 23, 58 36 C58 45.5, 51.8 52.8, 44 53.5 C36.2 52.8, 30 45.5, 30 36 Z" fill="url(#${uid}_skin)" stroke="#C6947A" stroke-width="1"/>
+        <!-- 空气感八字刘海 + 栗棕发丝天使光环 -->
+        <path d="M27.5 39 C28 24, 36 19, 44 19 C52 19, 60 24, 60.5 39 C57 31, 52 27.5, 46.5 27.5 C44.5 31, 43 32.5, 41 33 C41.5 29.5, 40 27.5, 36 28 C32 29, 29.5 33, 27.5 39 Z" fill="url(#${uid}_hair)"/>
+        <path d="M33 25.5 Q44 22.5 55 26" fill="none" stroke="#9B6752" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+        <!-- 法式焦糖色微斜贝雷帽 -->
+        <path d="M23 26 C27 13, 59 12, 65 24 C57 28.5, 31 29.5, 23 26 Z" fill="#DFB684" stroke="#9C7142" stroke-width="1.3"/>
+        <path d="M32 18.5 Q45 15.5 56 19" fill="none" stroke="#F4D7B0" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+        <line x1="44" y1="14" x2="45" y2="11" stroke="#9C7142" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- 灵动柳叶眉 + 闪烁大眼（带微翘睫毛与双高光！） -->
+        <path d="M33.2 35.5 Q36.8 34 40 35.2" fill="none" stroke="#5C3828" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M48 35.2 Q51.2 34 54.8 35.5" fill="none" stroke="#5C3828" stroke-width="1.2" stroke-linecap="round"/>
+        <ellipse cx="37" cy="40" rx="2.6" ry="2.9" fill="#35201A"/>
+        <circle cx="37.8" cy="39" r="1.05" fill="#FFFFFF"/>
+        <circle cx="36.2" cy="41.4" r="0.55" fill="#FFFFFF" opacity="0.8"/>
+        <path d="M33.5 38.6 Q37 36.2 40.2 38.4" fill="none" stroke="#2D1A15" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="51" cy="40" rx="2.6" ry="2.9" fill="#35201A"/>
+        <circle cx="51.8" cy="39" r="1.05" fill="#FFFFFF"/>
+        <circle cx="50.2" cy="41.4" r="0.55" fill="#FFFFFF" opacity="0.8"/>
+        <path d="M47.8 38.4 Q51 36.2 54.5 38.6" fill="none" stroke="#2D1A15" stroke-width="1.3" stroke-linecap="round"/>
+        <!-- 柔雾桃粉腮红 + 明艳玫瑰唇笑 -->
+        <ellipse cx="32.5" cy="44.8" rx="3.4" ry="2" fill="#FF98A0" opacity="0.55"/>
+        <ellipse cx="55.5" cy="44.8" rx="3.4" ry="2" fill="#FF98A0" opacity="0.55"/>
+        <path d="M40.8 47.4 Q44 50.4 47.2 47.4 Q44 48.2 40.8 47.4 Z" fill="#E36E6E" stroke="#C45252" stroke-width="0.9" stroke-linejoin="round"/>
       `;
     }
-    return `<svg viewBox="0 0 88 80" class="char-avatar-svg" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="84" height="76" rx="20" fill="${c.bg}"/>${inner}</svg>`;
+    return `<svg viewBox="0 0 88 80" class="char-avatar-svg" xmlns="http://www.w3.org/2000/svg"><defs>${defs}<clipPath id="${uid}_clip"><rect x="2" y="2" width="84" height="76" rx="20"/></clipPath></defs><rect x="2" y="2" width="84" height="76" rx="20" fill="url(#${uid}_bg)"/><g clip-path="url(#${uid}_clip)">${inner}</g><rect x="2" y="2" width="84" height="76" rx="20" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/></svg>`;
   }
 
   // 通用 Canvas 主角绘制器：支持 head（车窗/热气球/海报头像）与 full（日本景点打卡全身像）
@@ -656,82 +793,106 @@ window.GAME_DATA = (() => {
       ctx.scale(0.92, 0.92);
     }
 
-    // 头部绘制（基准半径 ~14px）
+    // 头部绘制（基准半径 ~14px，同步软萌动物腮红高光 & 帅气美丽五官）
     if (id === 'capybara') {
-      ctx.fillStyle = '#9A653A';
-      ctx.beginPath(); ctx.arc(-10, -9, 4, 0, Math.PI * 2); ctx.arc(10, -9, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#B57C4C';
-      ctx.beginPath(); ctx.ellipse(0, 0, 14, 11.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#2B1C10'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-7, -2); ctx.lineTo(-2, -2); ctx.moveTo(3, -2); ctx.lineTo(8, -2); ctx.stroke();
-      ctx.fillStyle = '#F2994A';
-      ctx.beginPath(); ctx.arc(0, -12.5, 4.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#4E9A51';
-      ctx.beginPath(); ctx.arc(3.2, -16, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#A66D3F';
+      ctx.beginPath(); ctx.arc(-10, -9, 4.2, 0, Math.PI * 2); ctx.arc(10, -9, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#C99361';
+      ctx.beginPath(); ctx.ellipse(0, 0.5, 14.5, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(247, 148, 158, 0.58)';
+      ctx.beginPath(); ctx.ellipse(-8.5, 3.5, 3, 1.8, 0, 0, Math.PI * 2); ctx.ellipse(8.5, 3.5, 3, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#362010'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(-5, -1, 2.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      ctx.beginPath(); ctx.arc(5, -1, 2.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      ctx.fillStyle = '#F58D2E';
+      ctx.beginPath(); ctx.ellipse(0, -12.8, 5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#52A858';
+      ctx.beginPath(); ctx.arc(3.5, -16.5, 2, 0, Math.PI * 2); ctx.fill();
     } else if (id === 'panda') {
-      ctx.fillStyle = '#232629';
-      ctx.beginPath(); ctx.arc(-10.5, -10, 5.2, 0, Math.PI * 2); ctx.arc(10.5, -10, 5.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#232629'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 11.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#232629';
-      ctx.beginPath(); ctx.ellipse(-5.5, -1, 4, 3.2, -0.3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(5.5, -1, 4, 3.2, 0.3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFDF8';
-      ctx.beginPath(); ctx.arc(-4.8, -1.6, 1.1, 0, Math.PI * 2); ctx.arc(4.8, -1.6, 1.1, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#232629';
-      ctx.beginPath(); ctx.ellipse(0, 3.5, 2.3, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#232830';
+      ctx.beginPath(); ctx.arc(-10.5, -10, 5.4, 0, Math.PI * 2); ctx.arc(10.5, -10, 5.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#232830'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(0, 0.5, 14, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#232830';
+      ctx.beginPath(); ctx.ellipse(-5.6, -1, 4.2, 3.4, -0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(5.6, -1, 4.2, 3.4, 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(-4.9, -1.8, 1.5, 0, Math.PI * 2); ctx.arc(4.9, -1.8, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 154, 168, 0.72)';
+      ctx.beginPath(); ctx.ellipse(-9.5, 4.2, 2.8, 1.7, 0, 0, Math.PI * 2); ctx.ellipse(9.5, 4.2, 2.8, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#232830';
+      ctx.beginPath(); ctx.ellipse(0, 3.2, 2.2, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FF7B93';
+      ctx.beginPath(); ctx.arc(0, 6.2, 1.6, 0, Math.PI); ctx.fill();
     } else if (id === 'shiba') {
-      ctx.fillStyle = '#DF9342';
-      ctx.beginPath(); ctx.moveTo(-12, -5); ctx.lineTo(-13, -16); ctx.lineTo(-4, -10); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(12, -5); ctx.lineTo(13, -16); ctx.lineTo(4, -10); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFF5E4';
-      ctx.beginPath(); ctx.ellipse(0, 4.5, 11, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#232323';
-      ctx.beginPath(); ctx.arc(-5, -1.5, 1.6, 0, Math.PI * 2); ctx.arc(5, -1.5, 1.6, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, 2.5, 2.2, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E69B45';
+      ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-13.5, -16); ctx.lineTo(-3.5, -10); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(13.5, -16); ctx.lineTo(3.5, -10); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0.5, 14, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFF8EB';
+      ctx.beginPath(); ctx.ellipse(0, 5, 11.5, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#231D1A';
+      ctx.beginPath(); ctx.arc(-5.2, -1.2, 1.9, 0, Math.PI * 2); ctx.arc(5.2, -1.2, 1.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(-4.6, -1.8, 0.7, 0, Math.PI * 2); ctx.arc(5.8, -1.8, 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 156, 166, 0.65)';
+      ctx.beginPath(); ctx.ellipse(-9, 3.8, 2.6, 1.6, 0, 0, Math.PI * 2); ctx.ellipse(9, 3.8, 2.6, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#231D1A';
+      ctx.beginPath(); ctx.ellipse(0, 2.5, 2.2, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FF7C95';
+      ctx.beginPath(); ctx.arc(0, 6, 1.8, 0, Math.PI); ctx.fill();
     } else if (id === 'coder') {
-      ctx.fillStyle = '#F5CFB3';
-      ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#252A30';
-      ctx.beginPath(); ctx.arc(0, -3.5, 13, Math.PI * 0.92, Math.PI * 2.08); ctx.fill();
-      ctx.strokeStyle = '#1E242B'; ctx.lineWidth = 1.7;
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.fillRect(-9.5, -3, 8, 5.5); ctx.strokeRect(-9.5, -3, 8, 5.5);
-      ctx.fillRect(1.5, -3, 8, 5.5); ctx.strokeRect(1.5, -3, 8, 5.5);
-      ctx.beginPath(); ctx.moveTo(-1.5, -0.5); ctx.lineTo(1.5, -0.5); ctx.stroke();
+      ctx.fillStyle = '#F9DAC3';
+      ctx.beginPath(); ctx.ellipse(0, 0.5, 11.5, 12.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#212832';
+      ctx.beginPath(); ctx.arc(0, -3.5, 12.8, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+      ctx.strokeStyle = '#394657'; ctx.lineWidth = 1.25;
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath(); ctx.roundRect(-9.2, -3, 7.6, 5.2, 2); ctx.roundRect(1.6, -3, 7.6, 5.2, 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-1.6, -0.5); ctx.lineTo(1.6, -0.5); ctx.stroke();
+      ctx.fillStyle = '#1F2630';
+      ctx.beginPath(); ctx.arc(-5.4, -0.5, 1.4, 0, Math.PI * 2); ctx.arc(5.4, -0.5, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9C6550'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 4.8, 2.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     } else if (id === 'athlete') {
-      ctx.fillStyle = '#F0C09B';
+      ctx.fillStyle = '#F2C49E';
       ctx.beginPath();
-      ctx.ellipse(0, 0.5, 11.5, 12.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0.5, 11.4, 12.6, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#1D2228';
+      ctx.fillStyle = '#1A1F26';
       ctx.beginPath();
       ctx.moveTo(-12, -2);
-      ctx.quadraticCurveTo(-13, -15, 0, -15.5);
-      ctx.quadraticCurveTo(13, -15, 12, -2);
-      ctx.quadraticCurveTo(6, -8, -12, -2);
+      ctx.quadraticCurveTo(-13, -15.5, 0, -16);
+      ctx.quadraticCurveTo(13, -15.5, 12, -2);
+      ctx.quadraticCurveTo(6, -8.5, -12, -2);
       ctx.fill();
-      // 流线一体运动墨镜 + 冰蓝反光
-      ctx.fillStyle = '#16212B';
+      ctx.fillStyle = 'rgba(22, 35, 48, 0.9)';
       ctx.beginPath();
-      ctx.roundRect(-11, -4.5, 22, 6, 3);
+      ctx.roundRect(-11, -4.5, 22, 5.8, 3);
       ctx.fill();
-      ctx.strokeStyle = '#7AD9F5';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#8CE4FF';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(-8, -3); ctx.lineTo(-4, 0.2);
       ctx.moveTo(3, -3); ctx.lineTo(7, 0.2);
       ctx.stroke();
+      ctx.strokeStyle = '#854F32'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(0.4, 4.5, 3, 0.12 * Math.PI, 0.82 * Math.PI); ctx.stroke();
     } else {
-      ctx.fillStyle = '#5C3828';
-      ctx.beginPath(); ctx.arc(0, 1, 13.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FAD9C1';
-      ctx.beginPath(); ctx.arc(0, 0.5, 11.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#D9B382';
-      ctx.beginPath(); ctx.ellipse(0, -10.5, 13.5, 5.5, -0.08, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#2C2220';
-      ctx.beginPath(); ctx.arc(-4.5, 0, 1.5, 0, Math.PI * 2); ctx.arc(4.5, 0, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5C3426';
+      ctx.beginPath(); ctx.ellipse(0, 2, 14, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFE2CF';
+      ctx.beginPath(); ctx.ellipse(0, 0.6, 10.8, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#DFB684';
+      ctx.beginPath(); ctx.ellipse(0, -10.5, 13.8, 5.6, -0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#35201A';
+      ctx.beginPath(); ctx.arc(-4.5, -0.2, 1.8, 0, Math.PI * 2); ctx.arc(4.5, -0.2, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(-4, -0.8, 0.7, 0, Math.PI * 2); ctx.arc(5, -0.8, 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 152, 160, 0.55)';
+      ctx.beginPath(); ctx.ellipse(-7.5, 3.2, 2.4, 1.4, 0, 0, Math.PI * 2); ctx.ellipse(7.5, 3.2, 2.4, 1.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E36E6E';
+      ctx.beginPath(); ctx.ellipse(0, 5.6, 2.4, 1.2, 0, 0, Math.PI * 2); ctx.fill();
     }
 
     ctx.restore();
