@@ -143,6 +143,11 @@
   function renderRoutePreview() {
     const dest = state.destination;
     const plan = state.plan;
+    const homeBg = document.querySelector('.home-bg-img');
+    if (homeBg && dest.heroImage) homeBg.src = dest.heroImage;
+    const resultBg = document.querySelector('.result-bg-img');
+    if (resultBg && dest.heroImage) resultBg.src = dest.heroImage;
+
     document.getElementById('hero-route-pill').textContent = `${dest.flag} ${dest.country}攻略副本 · ${plan.durationLabel} · ${plan.totalKm}km`;
     document.getElementById('hero-route-sub').textContent = `${plan.presetName}｜${plan.paceLabel}`;
     document.getElementById('btn-to-pack').textContent = `按「${plan.durationLabel}」方案出发，整理后备箱 →`;
@@ -1109,6 +1114,72 @@
       return;
     }
 
+    if (ch.minigame === 'jp_kamakura_tram') {
+      SFX.shutter();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runKamakuraTramGame(overlay, {
+        hasCamera: hasItem('camera'),
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 镰仓高校前抓拍江之电（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: res.fuel || 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'jp_fuji_mist') {
+      SFX.pack();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runFujiReflectionGame(overlay, {
+        hasCamera: hasItem('camera'),
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 河口湖清晨拨雾拍逆富士（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: res.fuel || 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'jp_nara_deer') {
+      SFX.pack();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runNaraDeerGame(overlay, {
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 奈良公园鞠躬小鹿喂仙贝（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: res.fuel || 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+
     if (ch.requireAwdOrAuto && !state.awd) {
       state.awd = true;
       state.awdUses++;
@@ -1180,8 +1251,13 @@
       SFX.win();
     }
 
-    if (!victory) state.title = '安纳托利亚佛系露营家';
-    else if (state.photos.length >= 4) state.title = '土耳其双飞摄影天花板';
+    if (!victory) state.title = `${state.destination.country}佛系野营旅人`;
+    else if (state.destination.id === 'japan') {
+      if (state.photos.length >= 4) state.title = '樱雪富士胶片摄影大师';
+      else if (state.photos.some((p) => p.id === 'jp_fuji_mirror')) state.title = '清晨逆富士幸运旅人';
+      else if (state.photos.some((p) => p.id === 'jp_nara_deer')) state.title = '奈良小鹿人气王';
+      else state.title = '本州黄金线松弛感漫游家';
+    } else if (state.photos.length >= 4) state.title = '土耳其双飞摄影天花板';
     else if (state.photos.some((p) => p.id === 'tr_balloon') && state.photos.some((p) => p.id === 'tr_paraglide')) {
       state.title = '热气球×滑翔伞双满贯旅人';
     } else if (state.awdUses >= 2 || state.awd) state.title = 'D400 瓦罐四驱老司机';

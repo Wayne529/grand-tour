@@ -95,12 +95,18 @@ window.TripPlanner = (() => {
       ? activePreset.budget
       : `¥${(totalDays * 1.4).toFixed(1)}k~${(totalDays * 2.0).toFixed(1)}k / 人`;
 
-    const hasAir = itinerary.some((s) => s.id === 'day2_balloon' || s.id === 'day4_paragliding');
-    const hasSea = itinerary.some((s) => s.id === 'day5_d400_kas' || s.id === 'day5b_kekova');
     const tips = ['🪪 证照包'];
-    if (hasAir) tips.push('🧥 防风冲锋衣(高空必备)');
-    if (hasSea) tips.push('🤿 浮潜面镜(果冻海彩蛋)');
-    tips.push('📸 相机');
+    if (dest.id === 'japan') {
+      if (itinerary.some((s) => s.id === 'jp_fuji' || s.id === 'jp_hakone')) tips.push('🧥 防风外套(富士山早晚凉)');
+      tips.push('📸 相机(江之电/逆富士)');
+      tips.push('🔌 充电宝');
+    } else {
+      const hasAir = itinerary.some((s) => s.id === 'day2_balloon' || s.id === 'day4_paragliding');
+      const hasSea = itinerary.some((s) => s.id === 'day5_d400_kas' || s.id === 'day5b_kekova');
+      if (hasAir) tips.push('🧥 防风冲锋衣(高空必备)');
+      if (hasSea) tips.push('🤿 浮潜面镜(果冻海彩蛋)');
+      tips.push('📸 相机');
+    }
 
     const pinsMap = (dest.mapData && dest.mapData.pinsByStopId) || {};
     const activePins = itinerary

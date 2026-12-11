@@ -1,5 +1,5 @@
 // ============================================================
-// 全球攻略副本注册表（支持未来无缝扩展更多国家与自驾路线）
+// 全球攻略副本注册表（已开放：🇹🇷 土耳其、🇯🇵 日本；持续扩展中）
 // ============================================================
 
 window.DESTINATION_REGISTRY = (() => {
@@ -28,22 +28,13 @@ window.DESTINATION_REGISTRY = (() => {
       status: 'coming_soon',
       highlights: ['🏔️ 日照金山', '⛺ 高原露营', '🛣️ 天路十八弯'],
     },
-    {
-      id: 'hokkaido',
-      country: '日本·北海道',
-      flag: '🇯🇵',
-      name: '北海道 · 道东雪国 5 日慢行',
-      shortName: '北海道雪国',
-      subtitle: '美瑛雪原 · 阿寒湖温泉 · 破冰船',
-      days: 5,
-      totalKm: 680,
-      status: 'coming_soon',
-      highlights: ['❄️ 雪地四驱', '♨️ 露天雪见温泉', '🍜 札幌拉面'],
-    },
   ];
 
   function getAll() {
-    const playable = Object.values(window.DESTINATIONS || {});
+    const order = ['turkey', 'japan'];
+    const playable = order
+      .map((id) => window.DESTINATIONS && window.DESTINATIONS[id])
+      .filter(Boolean);
     return [...playable, ...COMING_SOON];
   }
 

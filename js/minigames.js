@@ -1483,5 +1483,672 @@ window.AttractionMiniGames = (() => {
     return cleanup;
   }
 
-  return { runBalloonGame, runParaglideGame, runPamukkalePhotoGame, runD400DriveGame };
+  // ==================== 5. 🇯🇵 🚃 镰仓高校前：全屏抓拍绿皮江之电名场面 ====================
+  function runKamakuraTramGame(overlay, { hasCamera, sfx, onFinish }) {
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div id="mg-flash" class="mg-shutter-flash"></div>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🚃 镰仓高校前 · 江之电抓拍</div>
+          <div id="mg-score-pill" class="mg-pill-glass">第 1 / 3 趟电车 · 完美 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">叮当叮当</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">等绿皮江之电驶入中央取景框、与湘南大海完美对齐时，立刻按 📸 快门！</div>
+          <button id="mg-snap-btn" class="mg-action-btn snap">📸 咔嚓定格名场面</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const flashEl = overlay.querySelector('#mg-flash');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const pillEl = overlay.querySelector('#mg-score-pill');
+    const snapBtn = overlay.querySelector('#mg-snap-btn');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    const rounds = [
+      { label: '晴空湘南', dir: 1, spd: 0.44, sky: ['#49A0E0', '#BBE5FA', '#FFF5D6'] },
+      { label: '海风加速', dir: -1, spd: 0.58, sky: ['#388FD4', '#9EDBF5', '#FFEBC2'] },
+      { label: '黄金落日', dir: 1, spd: 0.68, sky: ['#5E548E', '#E88B68', '#FAD49B'] },
+    ];
+
+    let roundIdx = 0;
+    let tramX = -260;
+    let snappedThisRound = false;
+    let perfectCount = 0;
+    let goodCount = 0;
+    let elapsed = 0;
+    let stopped = false;
+    const popups = [];
+
+    function resetRound() {
+      const r = rounds[roundIdx];
+      snappedThisRound = false;
+      tramX = r.dir > 0 ? -240 : cs.w + 240;
+      timerEl.textContent = r.label;
+      if (sfx) sfx.tone(740, 0.08, 'sine', 0.05);
+    }
+    resetRound();
+
+    function advanceOrFinish() {
+      if (stopped) return;
+      roundIdx++;
+      if (roundIdx >= rounds.length) {
+        cleanup();
+        const grade = perfectCount >= 2 ? 'SSR' : 'S';
+        const score = Math.round((180 + perfectCount * 90 + goodCount * 45) * (hasCamera ? 1.2 : 1));
+        onFinish({
+          grade,
+          score,
+          mood: grade === 'SSR' ? 34 : 24,
+          energy: -4,
+          fuel: -6,
+          photo: {
+            id: 'jp_kamakura_tram',
+            title: grade === 'SSR' ? '镰仓江之电名场面(SSR)' : '湘南海岸江之电',
+            image: 'assets/scene_jp_kamakura.svg',
+            palette: ['#4FA3E3', '#2F6F4E', '#F6E3A4'],
+            icon: '🚃',
+            caption: `3 趟电车抓拍达成 ${perfectCount} 次 PERFECT 青春大片`,
+          },
+          summary: `镰仓高校前道口出片成功！3 趟江之电抓拍斩获 ${perfectCount} 次 PERFECT 定格！`,
+        });
+      } else {
+        resetRound();
+      }
+    }
+
+    const doSnap = (e) => {
+      if (e) e.preventDefault();
+      if (snappedThisRound) return;
+      snappedThisRound = true;
+      flashEl.classList.remove('flash');
+      void flashEl.offsetWidth;
+      flashEl.classList.add('flash');
+      if (sfx) sfx.shutter();
+
+      const dist = Math.abs(tramX - cs.w / 2);
+      if (dist < 58) {
+        perfectCount++;
+        popups.push({ x: cs.w / 2, y: cs.h * 0.42, text: '✨ PERFECT! 灌篮高手名场面!', color: '#FFE066', life: 1.0 });
+        if (sfx) setTimeout(() => sfx.pack(), 80);
+      } else if (dist < 135) {
+        goodCount++;
+        popups.push({ x: cs.w / 2, y: cs.h * 0.42, text: '📸 GOOD! 清爽湘南抓拍', color: '#FFFDF8', life: 1.0 });
+      } else {
+        popups.push({ x: cs.w / 2, y: cs.h * 0.42, text: '😅 稍早/稍晚了一点点~', color: '#FFCDD2', life: 0.9 });
+      }
+      setTimeout(advanceOrFinish, 620);
+    };
+
+    snapBtn.addEventListener('pointerdown', doSnap);
+    canvas.addEventListener('pointerdown', doSnap);
+    window.addEventListener('resize', resize);
+    const onKeyDown = (e) => { if (e.code === 'Space' || e.code === 'Enter') doSnap(e); };
+    window.addEventListener('keydown', onKeyDown);
+
+    let lastTs = performance.now();
+
+    function cleanup() {
+      stopped = true;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('keydown', onKeyDown);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function loop(now) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      elapsed += dt;
+
+      const W = cs.w, H = cs.h;
+      const r = rounds[roundIdx];
+      if (!snappedThisRound) {
+        tramX += r.dir * Math.max(230, W * r.spd) * dt;
+        if ((r.dir > 0 && tramX > W + 260) || (r.dir < 0 && tramX < -260)) {
+          snappedThisRound = true;
+          popups.push({ x: W / 2, y: H * 0.42, text: '电车开过去啦！准备下一趟~', color: '#FFE082', life: 0.8 });
+          setTimeout(advanceOrFinish, 500);
+        }
+      }
+
+      const inSweet = !snappedThisRound && Math.abs(tramX - W / 2) < 62;
+      snapBtn.classList.toggle('ready-glow', inSweet);
+      pillEl.textContent = `第 ${roundIdx + 1} / 3 趟 · 完美 ${perfectCount}`;
+
+      // 天空
+      const horizonY = H * 0.48;
+      const trackY = H * 0.64;
+      const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+      sky.addColorStop(0, r.sky[0]);
+      sky.addColorStop(0.65, r.sky[1]);
+      sky.addColorStop(1, r.sky[2]);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, horizonY);
+
+      // 太阳与江之岛剪影
+      ctx.fillStyle = '#FFF7C2';
+      ctx.beginPath(); ctx.arc(W * 0.78, horizonY * 0.45, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6C92A3';
+      ctx.beginPath(); ctx.moveTo(W * 0.08, horizonY); ctx.quadraticCurveTo(W * 0.16, horizonY - 42, W * 0.25, horizonY); ctx.closePath(); ctx.fill();
+
+      // 湘南大海
+      const sea = ctx.createLinearGradient(0, horizonY, 0, trackY);
+      sea.addColorStop(0, '#1D7FB8');
+      sea.addColorStop(1, '#4AC7D4');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, horizonY, W, trackY - horizonY);
+      ctx.strokeStyle = 'rgba(255,253,248,0.5)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const wx = ((i * 127 + elapsed * 18) % W);
+        const wy = horizonY + 18 + (i % 3) * 24;
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 38, wy); ctx.stroke();
+      }
+
+      // 铁道与海滨柏油路
+      ctx.fillStyle = '#585F66';
+      ctx.fillRect(0, trackY, W, H - trackY);
+      ctx.fillStyle = '#EDE4D3';
+      ctx.fillRect(0, trackY, W, 6);
+      ctx.strokeStyle = '#2F343A'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, trackY + 26); ctx.lineTo(W, trackY + 26); ctx.stroke();
+
+      // 经典绿皮江之电车厢
+      ctx.save();
+      ctx.translate(tramX, trackY - 34);
+      ctx.fillStyle = '#2F6F4E';
+      ctx.strokeStyle = '#193D2A';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-115, -36, 230, 74, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F6E3A4';
+      ctx.fillRect(-113, 6, 226, 22);
+      ctx.fillStyle = '#D7F0FA';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath(); ctx.roundRect(-98 + i * 42, -24, 32, 24, 4); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 前景标志性黄黑铁路道口杆 + 闪烁红灯
+      const poleX = Math.max(48, W * 0.16);
+      const blink = Math.floor(elapsed * 4) % 2 === 0;
+      ctx.fillStyle = '#F6C85F'; ctx.strokeStyle = '#262A2C'; ctx.lineWidth = 2;
+      ctx.fillRect(poleX - 6, trackY - 120, 12, 165); ctx.strokeRect(poleX - 6, trackY - 120, 12, 165);
+      ctx.fillStyle = '#262A2C';
+      for (let i = 0; i < 4; i++) ctx.fillRect(poleX - 6, trackY - 102 + i * 34, 12, 14);
+      ctx.fillStyle = blink ? '#FF4D4F' : '#6B2222';
+      ctx.beginPath(); ctx.arc(poleX - 16, trackY - 94, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = !blink ? '#FF4D4F' : '#6B2222';
+      ctx.beginPath(); ctx.arc(poleX + 16, trackY - 94, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F6C85F';
+      ctx.fillRect(poleX + 4, trackY - 6, W * 0.56, 9);
+
+      // 中央黄金构图取景框
+      const fw = Math.min(250, W * 0.62), fh = 134;
+      ctx.save();
+      ctx.strokeStyle = inSweet ? '#FFE066' : 'rgba(255,253,248,0.72)';
+      ctx.lineWidth = inSweet ? 4 : 2;
+      ctx.setLineDash([12, 8]);
+      ctx.strokeRect(W / 2 - fw / 2, trackY - 82, fw, fh);
+      ctx.restore();
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 36 * dt; p.life -= dt;
+        if (p.life <= 0) { popups.splice(i, 1); continue; }
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 18px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.text, p.x, p.y);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 6. 🇯🇵 🏔️ 河口湖清晨：滑屏拂散晨雾拍「逆富士」 ====================
+  function runFujiReflectionGame(overlay, { hasCamera, sfx, onFinish }) {
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div id="mg-flash" class="mg-shutter-flash"></div>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🏔️ 河口湖清晨 · 逆富士</div>
+          <div id="mg-score-pill" class="mg-pill-glass">晨雾散去 0%</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">14.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div id="mg-tip-text" class="mg-sub-tip">👆 用手指在画面上左右来回拂拭，吹散覆盖富士山的晨雾！</div>
+          <button id="mg-snap-btn" class="mg-action-btn snap" disabled>📸 晨雾散开后定格逆富士</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const flashEl = overlay.querySelector('#mg-flash');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const pillEl = overlay.querySelector('#mg-score-pill');
+    const tipEl = overlay.querySelector('#mg-tip-text');
+    const snapBtn = overlay.querySelector('#mg-snap-btn');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    // 22 团浮雾覆盖在富士山与湖面倒影上，手指划过即缓缓消散
+    const mists = Array.from({ length: 22 }, (_, i) => ({
+      xf: 0.14 + (i % 6) * 0.145 + (Math.random() - 0.5) * 0.05,
+      yf: 0.25 + Math.floor(i / 6) * 0.13 + (Math.random() - 0.5) * 0.04,
+      r: 58 + (i % 3) * 18,
+      alpha: 0.92,
+    }));
+
+    let elapsed = 0;
+    const duration = 14.0;
+    let clearedPct = 0;
+    let wiping = false;
+    let stopped = false;
+
+    function wipeAt(x, y) {
+      let touched = false;
+      mists.forEach((m) => {
+        if (m.alpha <= 0.02) return;
+        const mx = m.xf * cs.w, my = m.yf * cs.h;
+        if (Math.hypot(mx - x, my - y) < m.r + 36) {
+          m.alpha = Math.max(0, m.alpha - 0.16);
+          touched = true;
+        }
+      });
+      if (touched && sfx && Math.random() < 0.2) sfx.tone(520 + Math.random() * 140, 0.04, 'sine', 0.03);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => { wiping = true; wipeAt(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', (e) => { if (wiping) wipeAt(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => { wiping = false; });
+    window.addEventListener('resize', resize);
+
+    function finishFuji(snapped) {
+      if (stopped) return;
+      if (snapped) {
+        flashEl.classList.remove('flash');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('flash');
+        if (sfx) sfx.shutter();
+      }
+      setTimeout(() => {
+        if (stopped) return;
+        cleanup();
+        const grade = clearedPct >= 82 && snapped ? 'SSR' : 'S';
+        const score = Math.round((180 + clearedPct * 1.6 + (snapped ? 60 : 0)) * (hasCamera ? 1.2 : 1));
+        onFinish({
+          grade,
+          score,
+          mood: grade === 'SSR' ? 36 : 24,
+          energy: -4,
+          fuel: -10,
+          photo: {
+            id: 'jp_fuji_mirror',
+            title: grade === 'SSR' ? '河口湖逆富士(SSR)' : '富士山清晨倒影',
+            image: 'assets/scene_jp_fuji.svg',
+            palette: ['#6EA8D9', '#F8CFD4', '#FFFDF8'],
+            icon: '🏔️',
+            caption: `清晰度 ${clearedPct}% · 绝美双峰镜像定格`,
+          },
+          summary: `清晨晨雾散尽（清晰度 ${clearedPct}%），洁白富士山与河口湖倒影完美对称，拍下珍贵逆富士！`,
+        });
+      }, snapped ? 380 : 60);
+    }
+
+    snapBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (clearedPct < 68) return;
+      finishFuji(true);
+    });
+
+    let lastTs = performance.now();
+
+    function cleanup() {
+      stopped = true;
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function loop(now) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      elapsed += dt;
+
+      const W = cs.w, H = cs.h;
+      const remain = Math.max(0, duration - elapsed);
+      timerEl.textContent = `${remain.toFixed(1)}s`;
+
+      const totalAlpha = mists.reduce((s, m) => s + m.alpha, 0);
+      clearedPct = Math.min(100, Math.round((1 - totalAlpha / (mists.length * 0.92)) * 100));
+      pillEl.textContent = `晨雾散去 ${clearedPct}%`;
+
+      const ready = clearedPct >= 68;
+      snapBtn.disabled = !ready;
+      snapBtn.textContent = ready ? '📸 立刻定格绝美逆富士！' : `继续擦散晨雾（${clearedPct}% / 68%）`;
+      snapBtn.classList.toggle('ready-glow', ready);
+      if (ready) tipEl.textContent = '✨ 湖面如镜！趁微风还没起，立刻按下 📸 快门定格！';
+
+      // 绘制全屏河口湖与逆富士镜像
+      const midY = H * 0.50;
+      const sky = ctx.createLinearGradient(0, 0, 0, midY);
+      sky.addColorStop(0, '#5A96CE');
+      sky.addColorStop(0.6, '#F7CFD7');
+      sky.addColorStop(1, '#FFF3D9');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, midY);
+
+      const lake = ctx.createLinearGradient(0, midY, 0, H);
+      lake.addColorStop(0, '#A5CBE3');
+      lake.addColorStop(0.55, '#E3CAD5');
+      lake.addColorStop(1, '#4C7DA6');
+      ctx.fillStyle = lake;
+      ctx.fillRect(0, midY, W, H - midY);
+
+      // 朝阳
+      ctx.fillStyle = '#FFF8D6';
+      ctx.beginPath(); ctx.arc(W * 0.78, midY * 0.44, 34, 0, Math.PI * 2); ctx.fill();
+
+      // 富士山本体 + 完美对称湖面倒影
+      const fw = Math.min(W * 0.82, 460);
+      const fh = Math.min(H * 0.30, 210);
+      const drawFuji = (flip) => {
+        ctx.save();
+        ctx.translate(W / 2, midY);
+        if (flip) {
+          ctx.scale(1, -0.92);
+          ctx.globalAlpha = 0.55;
+        }
+        ctx.fillStyle = '#4E698E';
+        ctx.beginPath();
+        ctx.moveTo(-fw / 2, 0);
+        ctx.quadraticCurveTo(-fw * 0.16, -fh * 0.18, -fw * 0.09, -fh);
+        ctx.lineTo(fw * 0.09, -fh);
+        ctx.quadraticCurveTo(fw * 0.16, -fh * 0.18, fw / 2, 0);
+        ctx.closePath();
+        ctx.fill();
+        // 雪冠
+        ctx.fillStyle = '#FFFDF8';
+        ctx.beginPath();
+        ctx.moveTo(-fw * 0.09, -fh);
+        ctx.lineTo(fw * 0.09, -fh);
+        ctx.lineTo(fw * 0.19, -fh * 0.56);
+        ctx.lineTo(fw * 0.08, -fh * 0.65);
+        ctx.lineTo(0, -fh * 0.54);
+        ctx.lineTo(-fw * 0.08, -fh * 0.65);
+        ctx.lineTo(-fw * 0.19, -fh * 0.56);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+      drawFuji(false);
+      drawFuji(true);
+
+      // 飘浮晨雾云团
+      mists.forEach((m, idx) => {
+        if (m.alpha <= 0.02) return;
+        const mx = m.xf * W + Math.sin(elapsed * 0.8 + idx) * 10;
+        const my = m.yf * H;
+        ctx.save();
+        ctx.globalAlpha = m.alpha;
+        ctx.fillStyle = '#FFFDF9';
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+        ctx.arc(mx + m.r * 0.55, my + 6, m.r * 0.72, 0, Math.PI * 2);
+        ctx.arc(mx - m.r * 0.5, my + 8, m.r * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (elapsed >= duration) {
+        finishFuji(clearedPct >= 68);
+        return;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 7. 🇯🇵 🦌 奈良公园：全屏给鞠躬小鹿喂仙贝 + 护住地图 ====================
+  function runNaraDeerGame(overlay, { sfx, onFinish }) {
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🦌 奈良公园 · 投喂鹿仙贝</div>
+          <div id="mg-score-pill" class="mg-pill-glass">🍘 投喂 0 · 💕 连击 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">14.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">直接点击 🙇 鞠躬小鹿喂仙贝！遇到 😈 抢地图鹿点一下「护住地图」赶走！</div>
+          <div class="mg-triple-btns">
+            <button id="deer-btn-0" class="mg-action-btn snap">🍘 喂左边</button>
+            <button id="deer-btn-1" class="mg-action-btn fire">🍘 喂中间</button>
+            <button id="deer-btn-2" class="mg-action-btn snap">🍘 喂右边</button>
+          </div>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const pillEl = overlay.querySelector('#mg-score-pill');
+    const btns = [0, 1, 2].map((i) => overlay.querySelector(`#deer-btn-${i}`));
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    const slots = [
+      { xf: 0.22, state: 'idle', timer: 0.6 },
+      { xf: 0.50, state: 'bow', timer: 2.2 },
+      { xf: 0.78, state: 'idle', timer: 1.3 },
+    ];
+
+    let elapsed = 0;
+    const duration = 14.0;
+    let fed = 0;
+    let combo = 0;
+    let protectedMap = 0;
+    let stopped = false;
+    const popups = [];
+
+    function interactSlot(idx) {
+      const s = slots[idx];
+      const sx = s.xf * cs.w;
+      const sy = cs.h * 0.56;
+      if (s.state === 'bow') {
+        fed++;
+        combo++;
+        s.state = 'happy';
+        s.timer = 0.65;
+        popups.push({ x: sx, y: sy - 58, text: combo >= 3 ? `💕 谢谢鞠躬 ×${combo}!` : '🍘 乖巧吃仙贝 +1!', color: '#FFF9C4', life: 0.9 });
+        if (sfx) sfx.pack();
+      } else if (s.state === 'cheeky') {
+        protectedMap++;
+        combo++;
+        s.state = 'idle';
+        s.timer = 0.9;
+        popups.push({ x: sx, y: sy - 58, text: '🛡️ 及时护住纸质地图!', color: '#A3E4D7', life: 0.95 });
+        if (sfx) sfx.shutter();
+      } else {
+        combo = 0;
+        if (sfx) sfx.click();
+      }
+    }
+
+    btns.forEach((b, i) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); interactSlot(i); }));
+    canvas.addEventListener('pointerdown', (e) => {
+      const third = cs.w / 3;
+      const idx = Math.min(2, Math.max(0, Math.floor(e.clientX / third)));
+      interactSlot(idx);
+    });
+    window.addEventListener('resize', resize);
+
+    let lastTs = performance.now();
+
+    function cleanup() {
+      stopped = true;
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function loop(now) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      elapsed += dt;
+
+      const W = cs.w, H = cs.h;
+      const remain = Math.max(0, duration - elapsed);
+      timerEl.textContent = `${remain.toFixed(1)}s`;
+      pillEl.textContent = `🍘 投喂 ${fed} · 🛡️ 护图 ${protectedMap}`;
+
+      // 状态刷新
+      slots.forEach((s, idx) => {
+        s.timer -= dt;
+        if (s.timer <= 0) {
+          if (s.state === 'idle' || s.state === 'happy') {
+            s.state = Math.random() < 0.28 ? 'cheeky' : 'bow';
+            s.timer = 1.85 + Math.random() * 0.9;
+          } else {
+            s.state = 'idle';
+            s.timer = 0.65 + Math.random() * 0.6;
+          }
+        }
+        btns[idx].textContent =
+          s.state === 'cheeky' ? '🛡️ 护地图!' : s.state === 'bow' ? '🍘 喂仙贝!' : ['左草坪', '中草坪', '右草坪'][idx];
+        btns[idx].classList.toggle('ready-glow', s.state === 'bow' || s.state === 'cheeky');
+      });
+
+      // 奈良秋日银杏与红叶公园
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+      sky.addColorStop(0, '#85C4E0');
+      sky.addColorStop(1, '#FFF3CE');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H * 0.48);
+
+      // 金黄银杏与红叶树冠
+      ctx.fillStyle = '#F4C44E';
+      [0.12, 0.36, 0.84].forEach((xf) => { ctx.beginPath(); ctx.arc(W * xf, H * 0.2, 86, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#E06A47';
+      [0.62, 0.96].forEach((xf) => { ctx.beginPath(); ctx.arc(W * xf, H * 0.24, 72, 0, Math.PI * 2); ctx.fill(); });
+
+      // 绿草坪
+      ctx.fillStyle = '#73A666';
+      ctx.fillRect(0, H * 0.42, W, H * 0.58);
+      ctx.fillStyle = '#5D8F52';
+      ctx.fillRect(0, H * 0.64, W, H * 0.36);
+
+      // 3 只可爱奈良梅花鹿
+      slots.forEach((s) => {
+        const sx = s.xf * W;
+        const sy = H * 0.58;
+        if (s.state === 'idle') {
+          ctx.fillStyle = 'rgba(255,253,248,0.28)';
+          ctx.beginPath(); ctx.ellipse(sx, sy + 26, 36, 12, 0, 0, Math.PI * 2); ctx.fill();
+          return;
+        }
+        ctx.save();
+        ctx.translate(sx, sy);
+        const bob = s.state === 'bow' ? Math.sin(elapsed * 8) * 10 : s.state === 'happy' ? -10 : Math.sin(elapsed * 14) * 5;
+        ctx.translate(0, bob);
+
+        // 圆滚滚小鹿身体与耳朵
+        ctx.fillStyle = s.state === 'cheeky' ? '#B86B43' : '#C68B59';
+        ctx.strokeStyle = '#5D3A21'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, 12, 34, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 耳朵
+        ctx.beginPath(); ctx.ellipse(-26, -16, 10, 18, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(26, -16, 10, 18, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 脸上白斑与眼睛
+        ctx.fillStyle = '#FFF8E7';
+        ctx.beginPath(); ctx.arc(-14, 2, 4, 0, Math.PI * 2); ctx.arc(14, 2, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#232323';
+        ctx.beginPath(); ctx.arc(-11, 10, 3.5, 0, Math.PI * 2); ctx.arc(11, 10, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3B281E';
+        ctx.beginPath(); ctx.ellipse(0, 20, 6, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 头顶状态气泡
+        ctx.fillStyle = s.state === 'cheeky' ? '#E05A47' : s.state === 'happy' ? '#2ECC71' : '#FFFDF8';
+        ctx.beginPath(); ctx.roundRect(-48, -62, 96, 26, 13); ctx.fill();
+        ctx.fillStyle = s.state === 'bow' ? '#2F5D50' : '#FFFFFF';
+        ctx.font = 'bold 12px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.state === 'cheeky' ? '😈 抢地图!' : s.state === 'happy' ? '💕 开心!' : '🙇 鞠躬求喂', 0, -45);
+        ctx.restore();
+      });
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 36 * dt; p.life -= dt;
+        if (p.life <= 0) { popups.splice(i, 1); continue; }
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 16px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.text, p.x, p.y);
+      }
+
+      if (elapsed >= duration) {
+        cleanup();
+        const grade = fed >= 6 ? 'SSR' : 'S';
+        onFinish({
+          grade,
+          score: 180 + fed * 28 + protectedMap * 35,
+          mood: 30 + Math.min(10, fed),
+          energy: -4,
+          fuel: -6,
+          photo: {
+            id: 'jp_nara_deer',
+            title: grade === 'SSR' ? '奈良鞠躬小鹿(SSR)' : '奈良公园喂鹿日记',
+            image: 'assets/scene_jp_nara.svg',
+            palette: ['#F4C44E', '#76A868', '#C68B59'],
+            icon: '🦌',
+            caption: `投喂 ${fed} 只礼貌小鹿 · 护住地图 ${protectedMap} 次`,
+          },
+          summary: `奈良公园治愈满分！一共喂了 ${fed} 只礼貌鞠躬的小鹿，还机智护住纸质地图 ${protectedMap} 次！`,
+        });
+        return;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  return {
+    runBalloonGame,
+    runParaglideGame,
+    runPamukkalePhotoGame,
+    runD400DriveGame,
+    runKamakuraTramGame,
+    runFujiReflectionGame,
+    runNaraDeerGame,
+  };
 })();

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+  <defs>
+    <linearGradient id="osky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E2749"/>
+      <stop offset="62%" stop-color="#3C467B"/>
+      <stop offset="100%" stop-color="#6B4D7E"/>
+    </linearGradient>
+    <linearGradient id="oriv" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1D2A4A"/>
+      <stop offset="100%" stop-color="#141D33"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#osky)"/>
+
+  <!-- Dotonbori illuminated buildings & neon signs -->
+  <g>
+    <rect x="24" y="64" width="106" height="122" fill="#2D3558"/>
+    <rect x="38" y="76" width="78" height="44" rx="6" fill="#FF6B6B"/>
+    <rect x="46" y="86" width="62" height="10" rx="3" fill="#FFF7D6"/>
+    <rect x="46" y="102" width="44" height="8" rx="3" fill="#FFE066"/>
+
+    <rect x="142" y="44" width="124" height="142" fill="#252C48"/>
+    <rect x="156" y="58" width="96" height="58" rx="8" fill="#4ECDC4"/>
+    <circle cx="204" cy="87" r="20" fill="#FFFDF8"/>
+    <path d="M194 94 L204 76 L214 94" stroke="#E05A47" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+    <rect x="280" y="54" width="136" height="132" fill="#31385C"/>
+    <rect x="294" y="68" width="108" height="52" rx="8" fill="#F6C85F"/>
+    <circle cx="348" cy="94" r="18" fill="#E05A47"/>
+    <circle cx="342" cy="90" r="3" fill="#FFFDF8"/>
+    <circle cx="354" cy="90" r="3" fill="#FFFDF8"/>
+
+    <rect x="430" y="48" width="186" height="138" fill="#273052"/>
+    <rect x="448" y="64" width="76" height="62" rx="8" fill="#FF8C42"/>
+    <rect x="536" y="72" width="64" height="48" rx="8" fill="#F26CA7"/>
+  </g>
+
+  <!-- Hanging warm red izakaya lanterns -->
+  <g>
+    <line x1="0" y1="158" x2="640" y2="158" stroke="#181D30" stroke-width="2"/>
+    <g fill="#E05A47" stroke="#FFD166" stroke-width="1.5">
+      <ellipse cx="90" cy="170" rx="11" ry="15"/>
+      <ellipse cx="195" cy="170" rx="11" ry="15"/>
+      <ellipse cx="320" cy="170" rx="11" ry="15"/>
+      <ellipse cx="445" cy="170" rx="11" ry="15"/>
+      <ellipse cx="555" cy="170" rx="11" ry="15"/>
+    </g>
+  </g>
+
+  <!-- Dotonbori Canal with shimmering neon reflections -->
+  <rect x="0" y="186" width="640" height="94" fill="url(#oriv)"/>
+  <g opacity="0.52">
+    <rect x="40" y="204" width="76" height="8" rx="4" fill="#FF6B6B"/>
+    <rect x="162" y="216" width="88" height="9" rx="4" fill="#4ECDC4"/>
+    <rect x="298" y="206" width="102" height="8" rx="4" fill="#F6C85F"/>
+    <rect x="454" y="220" width="72" height="8" rx="4" fill="#FF8C42"/>
+    <rect x="536" y="236" width="62" height="7" rx="3" fill="#F26CA7"/>
+  </g>
+</svg>

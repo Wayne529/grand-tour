@@ -82,7 +82,7 @@ window.RoadCanvas = class RoadCanvas {
     const h = this.h;
     const b = this.biome;
 
-    // 1. 按土耳其地貌切换天空与主色调
+    // 1. 按土耳其 / 日本地貌切换天空与主色调
     let skyTop = '#89C4E1', skyBot = '#FDEBD0', sunColor = '#FFF3B0', isDusk = false;
     if (b === 'cappadocia') {
       skyTop = '#99C2DC'; skyBot = '#FAD7A0'; sunColor = '#FFE599';
@@ -92,6 +92,12 @@ window.RoadCanvas = class RoadCanvas {
       skyTop = '#8ECAE6'; skyBot = '#FBE8EB'; sunColor = '#FFFDF5';
     } else if (b === 'fethiye' || b === 'd400') {
       skyTop = '#56B4E9'; skyBot = '#D6F4F0'; sunColor = '#FFF5B8';
+    } else if (b === 'jp_shonan') {
+      skyTop = '#58A8E5'; skyBot = '#FFEBF0'; sunColor = '#FFF9C4';
+    } else if (b === 'jp_fuji') {
+      skyTop = '#6FA7D8'; skyBot = '#FADCE2'; sunColor = '#FFF7D6';
+    } else if (b === 'jp_kyoto') {
+      skyTop = '#64547D'; skyBot = '#F5B587'; sunColor = '#FFE082'; isDusk = true;
     } else if (b === 'antalya_dusk') {
       skyTop = '#3B4D71'; skyBot = '#F1948A'; sunColor = '#FFD166'; isDusk = true;
     }
@@ -183,6 +189,70 @@ window.RoadCanvas = class RoadCanvas {
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2;
         ctx.stroke();
+      }
+    } else if (b === 'jp_shonan' || b === 'jp_fuji' || b === 'jp_kyoto') {
+      // 日本专属三大地貌：湘南樱花海 / 河口湖富士山 / 京都红叶鸟居
+      if (b === 'jp_fuji' || b === 'jp_shonan') {
+        // 远景富士山雪顶
+        const fx = b === 'jp_fuji' ? w * 0.56 : w * 0.72;
+        const fScale = b === 'jp_fuji' ? 1.18 : 0.72;
+        ctx.save();
+        ctx.translate(fx, horizonY + 4);
+        ctx.scale(fScale, fScale);
+        ctx.fillStyle = '#536D91';
+        ctx.beginPath();
+        ctx.moveTo(-125, 0); ctx.quadraticCurveTo(-50, -18, -22, -88);
+        ctx.lineTo(22, -88); ctx.quadraticCurveTo(50, -18, 125, 0);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#FFFDF8';
+        ctx.beginPath();
+        ctx.moveTo(-22, -88); ctx.lineTo(22, -88);
+        ctx.lineTo(44, -48); ctx.lineTo(20, -58); ctx.lineTo(0, -46); ctx.lineTo(-20, -58); ctx.lineTo(-44, -48);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // 河口湖或湘南太平洋
+        const seaG = ctx.createLinearGradient(0, horizonY, 0, roadTop);
+        seaG.addColorStop(0, b === 'jp_fuji' ? '#7AAED6' : '#2686C2');
+        seaG.addColorStop(1, b === 'jp_fuji' ? '#C7DCEB' : '#4EC5D4');
+        ctx.fillStyle = seaG;
+        ctx.fillRect(0, horizonY, w, roadTop - horizonY);
+      } else {
+        // 京都远山与町屋夕阳
+        ctx.fillStyle = '#6E4C5E';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 10);
+        for (let x = 0; x <= w + 24; x += 24) {
+          ctx.lineTo(x, horizonY - 14 - Math.sin((x + this.offset * 0.2) * 0.015) * 14);
+        }
+        ctx.lineTo(w, horizonY + 10); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#B87C64';
+        ctx.fillRect(0, horizonY + 6, w, roadTop - horizonY);
+      }
+
+      // 沿途朱红鸟居剪影
+      for (let i = 0; i < 4; i++) {
+        const gx = ((w + 160) - ((this.offset * 0.82 + i * 165) % (w + 160))) - 40;
+        const gy = roadTop - 6;
+        ctx.fillStyle = '#D94832';
+        ctx.fillRect(gx - 15, gy - 26, 30, 3.5);
+        ctx.fillRect(gx - 12, gy - 20, 24, 2.5);
+        ctx.fillRect(gx - 10, gy - 24, 3.5, 24);
+        ctx.fillRect(gx + 6.5, gy - 24, 3.5, 24);
+      }
+
+      // 飘落樱花花瓣（湘南/富士）或红叶（京都）
+      ctx.fillStyle = b === 'jp_kyoto' ? '#D94832' : '#FFB7C5';
+      for (let i = 0; i < 16; i++) {
+        const px = ((w + 60) - ((this.offset * 0.7 + i * 57) % (w + 60))) - 20;
+        const py = ((this.time * 28 + i * 43) % (roadTop + 10));
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(this.time * 2 + i);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.5, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     } else {
       // 费特希耶 / D400 / 安塔利亚：土耳其果冻蓝地中海 + 空中滑翔伞！

@@ -199,23 +199,24 @@ window.PosterGenerator = {
       });
     }
 
-    // 6. 实用自驾避坑贴士区
+    // 6. 动态目的地实用攻略备忘
     ctx.fillStyle = '#EAF4EE';
     this.roundRect(ctx, 48, 904, W - 96, 110, 14);
     ctx.fill();
     ctx.fillStyle = '#2F5D50';
     ctx.font = 'bold 17px "PingFang SC", sans-serif';
-    ctx.fillText('💡 土耳其自驾攻略备忘', 68, 936);
+    ctx.fillText(`💡 ${dest.country}旅行攻略备忘`, 68, 936);
     ctx.fillStyle = '#4A5D54';
     ctx.font = '15px "PingFang SC", sans-serif';
-    ctx.fillText('• 卡帕热气球受风速影响大，建议住 2 晚优先排首飞，带防风冲锋衣。', 68, 964);
-    ctx.fillText('• D400 从费特希耶开往安塔利亚方向靠海侧行驶，停车看海最顺手。', 68, 990);
+    const posterTips = (dest.mapData && dest.mapData.practicalTips) || [];
+    if (posterTips[0]) ctx.fillText(this.fitText(ctx, `• ${posterTips[0]}`, W - 136), 68, 964);
+    if (posterTips[1]) ctx.fillText(this.fitText(ctx, `• ${posterTips[1]}`, W - 136), 68, 990);
 
     // 底部落款
     ctx.fillStyle = '#A69B8D';
     ctx.font = '15px "PingFang SC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`漫游 · Grand Tour · ${dest.bestSeason} 最佳季节 · 下站预告：冰岛 / 川西 / 北海道`, W / 2, 1044);
+    ctx.fillText(`漫游 · Grand Tour · ${dest.bestSeason} 最佳季节 · 现已开放：土耳其 / 日本`, W / 2, 1044);
     ctx.textAlign = 'left';
   },
 

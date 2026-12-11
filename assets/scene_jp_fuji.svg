@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+  <defs>
+    <linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6EA8D9"/>
+      <stop offset="56%" stop-color="#F8CFD4"/>
+      <stop offset="100%" stop-color="#FFF2DA"/>
+    </linearGradient>
+    <linearGradient id="flake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9AC6DF"/>
+      <stop offset="55%" stop-color="#E7CFD9"/>
+      <stop offset="100%" stop-color="#5B8EB5"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#fsky)"/>
+  <circle cx="494" cy="68" r="24" fill="#FFF7D6" opacity="0.94"/>
+  <circle cx="494" cy="68" r="44" fill="#FFF7D6" opacity="0.22"/>
+
+  <!-- Soft clouds -->
+  <g fill="#FFFDF8" opacity="0.65">
+    <ellipse cx="145" cy="68" rx="54" ry="13"/>
+    <ellipse cx="475" cy="96" rx="48" ry="11"/>
+  </g>
+
+  <!-- Majestic Mount Fuji -->
+  <path d="M120 176 Q240 156 294 64 L346 64 Q400 156 520 176 Z" fill="#526C91"/>
+  <!-- Snow cap -->
+  <path d="M294 64 L346 64 Q362 92 380 112 L358 102 L344 116 L326 100 L306 116 L288 102 L262 114 Q278 92 294 64 Z" fill="#FFFDF8"/>
+
+  <!-- Lake Kawaguchiko mirror surface -->
+  <rect x="0" y="176" width="640" height="104" fill="url(#flake)"/>
+  <!-- Upside-down Mt. Fuji Reflection (逆富士) -->
+  <g opacity="0.45">
+    <path d="M148 176 Q248 192 296 266 L344 266 Q392 192 492 176 Z" fill="#466085"/>
+    <path d="M296 266 L344 266 Q358 242 372 226 L344 234 L322 224 L302 234 L270 226 Q284 242 296 266 Z" fill="#FFFDF8"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-width="1.5" opacity="0.45">
+    <line x1="160" y1="196" x2="470" y2="196"/>
+    <line x1="210" y1="224" x2="430" y2="224"/>
+    <line x1="250" y1="250" x2="390" y2="250"/>
+  </g>
+
+  <!-- Vermilion lakeside Torii silhouette -->
+  <g transform="translate(94,148)" fill="#D94E3B">
+    <rect x="-26" y="0" width="52" height="5" rx="2"/>
+    <rect x="-21" y="9" width="42" height="3.5"/>
+    <rect x="-16" y="4" width="5" height="28"/>
+    <rect x="11" y="4" width="5" height="28"/>
+  </g>
+
+  <!-- Foreground cherry blossom branch -->
+  <path d="M0 44 Q64 56 118 24" stroke="#6E4B3A" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <path d="M640 52 Q566 64 510 30" stroke="#6E4B3A" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <g fill="#FFB7C5">
+    <circle cx="42" cy="48" r="14"/><circle cx="68" cy="36" r="12"/><circle cx="96" cy="30" r="11"/>
+    <circle cx="585" cy="52" r="15"/><circle cx="554" cy="40" r="12"/><circle cx="522" cy="32" r="10"/>
+  </g>
+  <g fill="#FFE0E9">
+    <circle cx="52" cy="44" r="7"/><circle cx="84" cy="36" r="6"/><circle cx="574" cy="46" r="8"/><circle cx="542" cy="38" r="6"/>
+  </g>
+</svg>

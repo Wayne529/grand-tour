@@ -108,6 +108,18 @@ window.GuideMapGenerator = {
       ctx.fill(); ctx.stroke();
     }
 
+    // 日本专属：手绘富士山雪顶标志
+    if (map.fujiPeak) {
+      const fx = mx + map.fujiPeak.x * mw;
+      const fy = my + map.fujiPeak.y * mh;
+      ctx.save();
+      ctx.fillStyle = '#536D91';
+      ctx.beginPath(); ctx.moveTo(fx - 26, fy + 16); ctx.lineTo(fx - 5, fy - 14); ctx.lineTo(fx + 5, fy - 14); ctx.lineTo(fx + 26, fy + 16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.moveTo(fx - 5, fy - 14); ctx.lineTo(fx + 5, fy - 14); ctx.lineTo(fx + 12, fy - 2); ctx.lineTo(fx, fy - 6); ctx.lineTo(fx - 12, fy - 2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
     // 海域名
     ctx.fillStyle = 'rgba(31, 86, 108, 0.56)';
     ctx.font = 'italic bold 15px "PingFang SC", sans-serif';
@@ -129,11 +141,12 @@ window.GuideMapGenerator = {
       const midX = (ax + bx) / 2;
       const midY = (ay + by) / 2 + (a.id === 'day4_paragliding' ? 14 : -14);
 
-      const isD400 = a.id === 'day4_paragliding' || a.id === 'day5_d400_kas' || a.id === 'day5b_kekova';
+      const isScenic =
+        ['day4_paragliding', 'day5_d400_kas', 'day5b_kekova', 'jp_kamakura', 'jp_kyoto', 'jp_nara'].includes(a.id);
       ctx.save();
-      ctx.strokeStyle = isD400 ? '#E05A47' : '#2F5D50';
-      ctx.lineWidth = isD400 ? 5 : 3.8;
-      if (!isD400) ctx.setLineDash([10, 7]);
+      ctx.strokeStyle = isScenic ? '#E05A47' : '#2F5D50';
+      ctx.lineWidth = isScenic ? 5 : 3.8;
+      if (!isScenic) ctx.setLineDash([10, 7]);
       ctx.beginPath();
       ctx.moveTo(ax, ay);
       ctx.quadraticCurveTo(midX, midY, bx, by);
@@ -150,10 +163,10 @@ window.GuideMapGenerator = {
         ctx.fillStyle = 'rgba(255, 253, 248, 0.95)';
         this.roundRect(ctx, lx - pillW / 2, ly - 10, pillW, 20, 10);
         ctx.fill();
-        ctx.strokeStyle = isD400 ? 'rgba(224, 90, 71, 0.35)' : 'rgba(47, 93, 80, 0.28)';
+        ctx.strokeStyle = isScenic ? 'rgba(224, 90, 71, 0.35)' : 'rgba(47, 93, 80, 0.28)';
         ctx.lineWidth = 1;
         ctx.stroke();
-        ctx.fillStyle = isD400 ? '#E05A47' : '#2F5D50';
+        ctx.fillStyle = isScenic ? '#E05A47' : '#2F5D50';
         ctx.textAlign = 'center';
         ctx.fillText(a.nextKm, lx, ly + 3.5);
         ctx.textAlign = 'left';
@@ -202,12 +215,13 @@ window.GuideMapGenerator = {
     });
 
     // 左下角图例
+    const legendTxt = map.legendText || '--- 高原自驾段   ━━ D400 最美沿海段';
     ctx.fillStyle = 'rgba(255, 253, 248, 0.92)';
-    this.roundRect(ctx, mx + 14, my + mh - 40, 232, 26, 13);
+    this.roundRect(ctx, mx + 14, my + mh - 40, 254, 26, 13);
     ctx.fill();
     ctx.fillStyle = '#2F5D50';
     ctx.font = 'bold 11.5px "PingFang SC", sans-serif';
-    ctx.fillText('--- 高原自驾段   ━━ D400 最美沿海段', mx + 25, my + mh - 23);
+    ctx.fillText(legendTxt, mx + 24, my + mh - 23);
 
     ctx.restore();
     ctx.strokeStyle = '#C9B38C';
@@ -276,7 +290,7 @@ window.GuideMapGenerator = {
 
     ctx.fillStyle = '#2F5D50';
     ctx.font = 'bold 20px "PingFang SC", sans-serif';
-    ctx.fillText('💡 土耳其四驱自驾实用避坑贴士', 66, 1072);
+    ctx.fillText(`💡 ${dest.country}实用攻略避坑贴士`, 66, 1072);
 
     ctx.fillStyle = '#3B5248';
     ctx.font = '15.5px "PingFang SC", sans-serif';
