@@ -81,7 +81,8 @@
     Object.values(screens).forEach((el) => el.classList.remove('active'));
     screens[name].classList.add('active');
     if (name === 'drive') {
-      SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'turkey');
+      const destTrack = state.destination.id === 'japan' ? 'japan' : state.destination.id === 'yunnan' ? 'yunnan' : 'turkey';
+      SFX.setTrack(destTrack);
       if (!roadCanvas) {
         roadCanvas = new window.RoadCanvas(document.getElementById('road-canvas'));
       }
@@ -92,7 +93,8 @@
     } else {
       if (roadCanvas) roadCanvas.stop();
       if (name === 'select' || name === 'pack') {
-        SFX.setTrack(state.destination.id === 'japan' ? 'japan' : 'home', false);
+        const bgTrack = state.destination.id === 'japan' ? 'japan' : state.destination.id === 'yunnan' ? 'yunnan' : 'home';
+        SFX.setTrack(bgTrack, false);
       } else if (name === 'result') {
         SFX.setTrack('result', false);
       }
@@ -129,7 +131,9 @@
       const subLine = isPlayable
         ? dest.id === 'japan'
           ? '🚃江之电 · 🏔️逆富士 · 🦌喂鹿'
-          : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
+          : dest.id === 'yunnan'
+            ? '🌊洱海S弯 · ☸️香格里拉 · 🌅日照金山'
+            : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
         : (dest.highlights || []).slice(0, 2).join(' · ');
       const badgeText = isActive ? '✓ 当前选中' : isPlayable ? `${dest.minDays}~${dest.maxDays}日可定制` : '敬请期待';
 
@@ -154,7 +158,7 @@
         state.destinationId = dest.id;
         state.destination = REGISTRY.getById(dest.id);
         state.plan = PLANNER.buildPlan(state.destination, { presetId: state.destination.presets[1]?.id });
-        SFX.setTrack(dest.id === 'japan' ? 'japan' : 'turkey', false);
+        SFX.setTrack(dest.id === 'japan' ? 'japan' : dest.id === 'yunnan' ? 'yunnan' : 'turkey', false);
         renderDestinations();
         renderRoutePreview();
       });
@@ -1417,6 +1421,79 @@
       return;
     }
 
+    if (ch.minigame === 'yn_erhai_drive') {
+      SFX.shutter();
+      SFX.setTrack('action', false);
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runErhaiDriveGame(overlay, {
+        hasCamera: hasItem('camera'),
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          SFX.setTrack('yunnan', false);
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          if (state.characterId === 'film_girl') bonusScore = Math.round(bonusScore * 1.1);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 大理洱海 S 弯追红嘴鸥（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: res.fuel || 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'yn_prayer_wheel') {
+      SFX.pack();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runPrayerWheelGame(overlay, {
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 香格里拉独克宗转经筒祈福（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: res.fuel || 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'yn_meili_sunrise') {
+      SFX.awd(true);
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runMeiliSunriseGame(overlay, {
+        hasCamera: hasItem('camera'),
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          if (state.characterId === 'film_girl') bonusScore = Math.round(bonusScore * 1.1);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 飞来寺定格梅里日照金山（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: res.fuel || 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+
     if (ch.requireAwdOrAuto && !state.awd) {
       state.awd = true;
       state.awdUses++;
@@ -1496,7 +1573,12 @@
     }
 
     if (!victory) state.title = `${state.destination.country}佛系野营旅人`;
-    else if (state.destination.id === 'japan') {
+    else if (state.destination.id === 'yunnan') {
+      if (state.photos.some((p) => p.id === 'yn_meili_gold')) state.title = '梅里日照金山天选之子';
+      else if (state.photos.length >= 4) state.title = '彩云之南雪山摄影大师';
+      else if (state.awdUses >= 1 || state.awd) state.title = '滇藏线四驱雪山行者';
+      else state.title = '苍山洱海有风漫游家';
+    } else if (state.destination.id === 'japan') {
       if (state.photos.length >= 4) state.title = '樱雪富士胶片摄影大师';
       else if (state.photos.some((p) => p.id === 'jp_fuji_mirror')) state.title = '清晨逆富士幸运旅人';
       else if (state.photos.some((p) => p.id === 'jp_nara_deer')) state.title = '奈良小鹿人气王';

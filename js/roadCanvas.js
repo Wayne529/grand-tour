@@ -100,6 +100,10 @@ window.RoadCanvas = class RoadCanvas {
       skyTop = '#6FA7D8'; skyBot = '#FADCE2'; sunColor = '#FFF7D6';
     } else if (b === 'jp_kyoto') {
       skyTop = '#64547D'; skyBot = '#F5B587'; sunColor = '#FFE082'; isDusk = true;
+    } else if (b === 'yn_erhai') {
+      skyTop = '#3B8FD2'; skyBot = '#DDF2FA'; sunColor = '#FFF8D2';
+    } else if (b === 'yn_snow') {
+      skyTop = '#255EA6'; skyBot = '#F2D8C4'; sunColor = '#FFE082';
     } else if (b === 'antalya_dusk') {
       skyTop = '#3B4D71'; skyBot = '#F1948A'; sunColor = '#FFD166'; isDusk = true;
     }
@@ -255,6 +259,78 @@ window.RoadCanvas = class RoadCanvas {
         ctx.ellipse(0, 0, 4.5, 2.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+      }
+    } else if (b === 'yn_erhai' || b === 'yn_snow') {
+      // 云南专属两大地貌：大理苍山洱海 + 香格里拉/梅里雪山经幡
+      if (b === 'yn_erhai') {
+        ctx.fillStyle = '#5A7EA0';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 8);
+        for (let x = 0; x <= w + 32; x += 32) {
+          const ridge = Math.abs(Math.sin((x + this.offset * 0.14) * 0.011)) * 38 + 14;
+          ctx.lineTo(x, horizonY - ridge);
+        }
+        ctx.lineTo(w, horizonY + 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.72)';
+        for (let i = 0; i < 4; i++) {
+          const cx = ((w + 180) - ((this.offset * 0.18 + i * 170) % (w + 180))) - 70;
+          ctx.beginPath();
+          ctx.ellipse(cx, horizonY - 14, 58, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const lakeG = ctx.createLinearGradient(0, horizonY, 0, roadTop);
+        lakeG.addColorStop(0, '#4AAFD6');
+        lakeG.addColorStop(1, '#267CA3');
+        ctx.fillStyle = lakeG;
+        ctx.fillRect(0, horizonY, w, roadTop - horizonY);
+        ctx.strokeStyle = '#FFFDF8';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const gx = ((w + 100) - ((this.offset * 0.52 + i * 130) % (w + 100))) - 30;
+          const gy = horizonY - 26 - (i % 2) * 18 + Math.sin(this.time * 4 + i) * 5;
+          ctx.beginPath();
+          ctx.moveTo(gx - 8, gy);
+          ctx.quadraticCurveTo(gx - 4, gy - 5, gx, gy);
+          ctx.quadraticCurveTo(gx + 4, gy - 5, gx + 8, gy);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = '#4B6482';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 12);
+        for (let x = 0; x <= w + 44; x += 44) {
+          const peak = Math.abs(Math.sin((x + this.offset * 0.12) * 0.013)) * 58 + 18;
+          ctx.lineTo(x, horizonY - peak);
+        }
+        ctx.lineTo(w, horizonY + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 224, 150, 0.85)';
+        for (let i = 0; i < 4; i++) {
+          const px = ((w + 160) - ((this.offset * 0.12 + i * 165) % (w + 160))) - 60;
+          ctx.beginPath();
+          ctx.moveTo(px, horizonY - 68);
+          ctx.lineTo(px + 22, horizonY - 38);
+          ctx.lineTo(px - 22, horizonY - 38);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = '#7C9B5A';
+        ctx.fillRect(0, horizonY + 2, w, roadTop - horizonY);
+        const flagCols = ['#2E86C1', '#FFFDF8', '#D94832', '#3C9A63', '#F4C44E'];
+        for (let i = 0; i < 5; i++) {
+          const fx = ((w + 120) - ((this.offset * 0.9 + i * 115) % (w + 120))) - 40;
+          ctx.fillStyle = '#3B3530';
+          ctx.fillRect(fx, roadTop - 42, 2.5, 40);
+          ctx.fillStyle = flagCols[i % flagCols.length];
+          ctx.fillRect(fx + 2.5, roadTop - 40, 14, 10);
+        }
+      }
+      for (let i = 0; i < 5; i++) {
+        const tx = ((w + 120) - ((this.offset * 0.85 + i * 125) % (w + 120))) - 40;
+        this.drawPine(ctx, tx, roadTop - 4, 15 + (i % 3) * 4, false);
       }
     } else {
       // 费特希耶 / D400 / 安塔利亚：土耳其果冻蓝地中海 + 空中滑翔伞！

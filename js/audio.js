@@ -25,6 +25,7 @@ window.AudioEngine = (() => {
     home: { title: '🎵 行前手账 · 咖啡馆和弦', bpm: 92 },
     turkey: { title: '🎵 土耳其 · 安纳托利亚乌德琴', bpm: 108 },
     japan: { title: '🎵 日本 · 筝与樱吹雪风铃', bpm: 96 },
+    yunnan: { title: '🎵 云南 · 葫芦丝与彩云古筝', bpm: 98 },
     action: { title: '🎵 迎风起飞 · 云端轻快变奏', bpm: 126 },
     result: { title: '🎵 日落明信片 · 治愈八音盒', bpm: 84 },
   };
@@ -216,6 +217,28 @@ window.AudioEngine = (() => {
       if (step % 16 === 0) playFlute(69, 1.4, 0.09);
       if (step % 16 === 8) playFlute(74, 1.3, 0.09);
       if (step % 32 === 14) playWindChime();
+    },
+
+    // 🇨🇳 云南 · 葫芦丝与彩云古筝（D 宫五声调式：D E F# A B D，彩云之南/风花雪月韵律）
+    yunnan(step) {
+      if (step % 8 === 0) playPadChord([50, 57, 62], 2.2, 0.12);
+      if (step % 8 === 4) playPadChord([47, 54, 59], 1.8, 0.10);
+
+      // 葫芦丝悠扬主旋律（五声婉转起伏）
+      const hulusi = [
+        74, null, 76, 78, 81, null, 78, 76,
+        74, null, 71, 69, 71, null, null, null,
+        78, null, 81, 83, 86, null, 83, 81,
+        78, null, 76, 74, 76, null, 74, null,
+      ];
+      const n = hulusi[step % 32];
+      if (n) playFlute(n, 0.56, 0.13);
+
+      // 古筝清亮分解伴奏 + 轻柔象脚鼓点
+      const guzheng = [62, 66, 69, 74, 69, 66, 62, 69];
+      if (step % 2 === 0) playKoto(guzheng[(step / 2) % 8], 0.5, 0.11);
+      if (step % 8 === 0) playDarbuka(true, 0.09);
+      if (step % 8 === 4 || step % 8 === 6) playDarbuka(false, 0.06);
     },
 
     // 🎈🪂 迎风起飞（高空热气球/滑翔伞/江之电/D400 明快节奏）

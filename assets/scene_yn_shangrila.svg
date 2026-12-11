@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+  <defs>
+    <linearGradient id="sgsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2763A8"/>
+      <stop offset="62%" stop-color="#79BCE8"/>
+      <stop offset="100%" stop-color="#FCE7C2"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#sgsky)"/>
+  <circle cx="122" cy="58" r="22" fill="#FFF7CC" opacity="0.9"/>
+
+  <!-- 远山与纳帕海高原草甸 -->
+  <path d="M0 170 Q150 118 320 146 Q490 112 640 156 L640 200 L0 200 Z" fill="#7D968A"/>
+  <!-- 噶丹·松赞林寺（小布达拉宫金顶建筑群） -->
+  <g transform="translate(320,148)">
+    <!-- 阶梯白墙红檐主殿 -->
+    <polygon points="-112,38 -94,-16 94,-16 112,38" fill="#F5EFE2" stroke="#8C7E6E" stroke-width="1.5"/>
+    <rect x="-78" y="-26" width="156" height="20" fill="#9E3329"/>
+    <rect x="-52" y="-52" width="104" height="30" fill="#A8382C" stroke="#5C1D17" stroke-width="1.3"/>
+    <!-- 鎏金飞檐金顶 -->
+    <path d="M-64 -52 Q0 -76 64 -52 L54 -44 L-54 -44 Z" fill="#F4C44E" stroke="#A67417" stroke-width="1.5"/>
+    <path d="M-92 -24 Q-64 -38 -36 -24 Z" fill="#F4C44E"/>
+    <path d="M36 -24 Q64 -38 92 -24 Z" fill="#F4C44E"/>
+    <circle cx="0" cy="-68" r="5" fill="#FFE680"/>
+    <!-- 藏式小窗 -->
+    <g fill="#2A2422">
+      <rect x="-62" y="0" width="9" height="12"/><rect x="-38" y="0" width="9" height="12"/>
+      <rect x="-14" y="0" width="9" height="12"/><rect x="10" y="0" width="9" height="12"/>
+      <rect x="34" y="0" width="9" height="12"/><rect x="58" y="0" width="9" height="12"/>
+    </g>
+  </g>
+
+  <!-- 纳帕海湿地产水与绿金草甸 -->
+  <rect x="0" y="186" width="640" height="44" fill="#6AA8C2"/>
+  <path d="M0 222 Q180 208 380 226 T640 218 L640 280 L0 280 Z" fill="#7D9E58"/>
+
+  <!-- 迎风飘扬的五彩藏族经幡（蓝白红绿黄） -->
+  <path d="M0 36 Q320 96 640 28" fill="none" stroke="#3B3530" stroke-width="1.8"/>
+  <g>
+    <polygon points="48,46 68,50 64,74 44,70" fill="#2E86C1"/>
+    <polygon points="84,54 104,58 100,82 80,78" fill="#FFFDF8"/>
+    <polygon points="120,60 140,64 136,88 116,84" fill="#D94832"/>
+    <polygon points="156,64 176,68 172,92 152,88" fill="#3C9A63"/>
+    <polygon points="192,68 212,70 208,94 188,92" fill="#F4C44E"/>
+    <polygon points="436,64 456,60 460,84 440,88" fill="#2E86C1"/>
+    <polygon points="472,58 492,54 496,78 476,82" fill="#FFFDF8"/>
+    <polygon points="508,52 528,48 532,72 512,76" fill="#D94832"/>
+    <polygon points="544,44 564,40 568,64 548,68" fill="#3C9A63"/>
+    <polygon points="580,36 600,32 604,56 584,60" fill="#F4C44E"/>
+  </g>
+</svg>

@@ -2225,6 +2225,774 @@ window.AttractionMiniGames = (() => {
     return cleanup;
   }
 
+  // ==================== 8. 🇨🇳 🌊 大理洱海 S 弯：全屏追海鸥 & 抓拍苍山落日 ====================
+  function runErhaiDriveGame(overlay, { hasCamera, character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div id="mg-flash" class="mg-shutter-flash"></div>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🌊 大理洱海 S 弯 · 追红嘴鸥</div>
+          <div id="mg-score-pill" class="mg-pill-glass">🕊️ 抓拍 0 · ✨ 连击 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">14.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div id="mg-tip-text" class="mg-sub-tip">👆 直接点击掠过洱海的红嘴鸥，或等海鸥飞进金色取景框点 📸 快门！</div>
+          <button id="mg-snap-btn" class="mg-action-btn snap">📸 抓拍洱海红嘴鸥！</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const flashEl = overlay.querySelector('#mg-flash');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const pillEl = overlay.querySelector('#mg-score-pill');
+    const snapBtn = overlay.querySelector('#mg-snap-btn');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    const gulls = Array.from({ length: 6 }, (_, i) => ({
+      x: (i / 6) * cs.w,
+      y: cs.h * (0.26 + (i % 3) * 0.11),
+      vx: (i % 2 === 0 ? 1 : -1) * (95 + i * 18),
+      phase: i * 1.1,
+      snappedCd: 0,
+    }));
+
+    let elapsed = 0;
+    const duration = 14.0;
+    let snapped = 0;
+    let combo = 0;
+    let stopped = false;
+    const popups = [];
+
+    function triggerFlash() {
+      flashEl.classList.remove('flash');
+      void flashEl.offsetWidth;
+      flashEl.classList.add('flash');
+    }
+
+    function snapNear(targetX, targetY, radius) {
+      let hit = false;
+      gulls.forEach((g) => {
+        if (g.snappedCd > 0) return;
+        if (Math.hypot(g.x - targetX, g.y - targetY) <= radius) {
+          hit = true;
+          g.snappedCd = 1.1;
+          snapped++;
+          combo++;
+          popups.push({
+            x: g.x,
+            y: g.y - 24,
+            text: combo >= 3 ? `✨ 绝美抓拍 ×${combo}!` : '🕊️ 红嘴鸥入画 +1!',
+            color: '#FFE066',
+            life: 0.95,
+          });
+        }
+      });
+      triggerFlash();
+      if (hit) {
+        if (sfx) sfx.shutter();
+      } else {
+        combo = 0;
+        if (sfx) sfx.click();
+        popups.push({ x: targetX, y: targetY - 16, text: '再靠近海鸥一点!', color: '#FFFDF8', life: 0.65 });
+      }
+    }
+
+    snapBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      snapNear(cs.w / 2, cs.h * 0.42, Math.min(130, cs.w * 0.34));
+    });
+    canvas.addEventListener('pointerdown', (e) => {
+      snapNear(e.clientX, e.clientY, 68);
+    });
+    window.addEventListener('resize', resize);
+
+    let lastTs = performance.now();
+    function cleanup() {
+      stopped = true;
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function loop(now) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      elapsed += dt;
+
+      const W = cs.w;
+      const H = cs.h;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+      pillEl.textContent = `🕊️ 抓拍 ${snapped} · ✨ 连击 ${combo}`;
+
+      // 苍山洱海日落全景
+      const midY = H * 0.56;
+      const sky = ctx.createLinearGradient(0, 0, 0, midY);
+      sky.addColorStop(0, '#3782C7');
+      sky.addColorStop(0.58, '#9FD4F2');
+      sky.addColorStop(1, '#FFE6B8');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, midY);
+
+      ctx.fillStyle = '#FFF7C8';
+      ctx.beginPath();
+      ctx.arc(W * 0.78, midY * 0.38, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 苍山十九峰 + 玉带云
+      ctx.fillStyle = '#567A9C';
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(W * 0.16, midY - 72);
+      ctx.lineTo(W * 0.38, midY - 108);
+      ctx.lineTo(W * 0.62, midY - 82);
+      ctx.lineTo(W * 0.84, midY - 96);
+      ctx.lineTo(W, midY - 56);
+      ctx.lineTo(W, midY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 253, 248, 0.78)';
+      ctx.beginPath();
+      ctx.ellipse(W * 0.42, midY - 54, W * 0.36, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 洱海与白色 S 弯廊道
+      const lake = ctx.createLinearGradient(0, midY, 0, H);
+      lake.addColorStop(0, '#44A6CE');
+      lake.addColorStop(1, '#1E698C');
+      ctx.fillStyle = lake;
+      ctx.fillRect(0, midY, W, H - midY);
+
+      ctx.fillStyle = '#EFE5D1';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, H * 0.74);
+      ctx.quadraticCurveTo(W * 0.32, H * 0.68, W * 0.56, H * 0.76);
+      ctx.quadraticCurveTo(W * 0.78, H * 0.84, W, H * 0.72);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // 主角站在洱海 S 弯前景打卡
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, W * 0.82, H * 0.76, 1.15, {
+          mode: 'full',
+          cheer: combo >= 2,
+          wave: Math.sin(elapsed * 5) * 4,
+        });
+      }
+
+      // 中央黄金取景框
+      const fw = Math.min(230, W * 0.58);
+      const fh = 136;
+      const fx = W / 2;
+      const fy = H * 0.42;
+      let gullInside = false;
+
+      gulls.forEach((g) => {
+        g.x += g.vx * dt;
+        if (g.x > W + 50) g.x = -50;
+        if (g.x < -50) g.x = W + 50;
+        if (g.snappedCd > 0) g.snappedCd = Math.max(0, g.snappedCd - dt);
+        const gy = g.y + Math.sin(elapsed * 4.2 + g.phase) * 14;
+        if (g.snappedCd <= 0 && Math.abs(g.x - fx) < fw * 0.52 && Math.abs(gy - fy) < fh * 0.55) {
+          gullInside = true;
+        }
+        ctx.save();
+        ctx.translate(g.x, gy);
+        const flap = Math.sin(elapsed * 11 + g.phase) * 8;
+        ctx.strokeStyle = g.snappedCd > 0 ? '#FFE066' : '#FFFDF8';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-22, flap);
+        ctx.quadraticCurveTo(-10, -10 - flap * 0.4, 0, 0);
+        ctx.quadraticCurveTo(10, -10 - flap * 0.4, 22, flap);
+        ctx.stroke();
+        ctx.fillStyle = '#E05A47';
+        ctx.beginPath();
+        ctx.arc(g.vx > 0 ? 5 : -5, 1, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      snapBtn.classList.toggle('ready-glow', gullInside);
+      ctx.save();
+      ctx.strokeStyle = gullInside ? '#FFE066' : 'rgba(255,253,248,0.72)';
+      ctx.lineWidth = gullInside ? 4 : 2;
+      ctx.setLineDash([12, 8]);
+      ctx.strokeRect(fx - fw / 2, fy - fh / 2, fw, fh);
+      ctx.restore();
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 36 * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 17px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.text, p.x, p.y);
+      }
+
+      if (elapsed >= duration) {
+        cleanup();
+        const grade = snapped >= 6 ? 'SSR' : 'S';
+        const score = Math.round((190 + snapped * 32) * (hasCamera ? 1.2 : 1));
+        onFinish({
+          grade,
+          score,
+          mood: grade === 'SSR' ? 34 : 24,
+          energy: -5,
+          fuel: -8,
+          photo: {
+            id: 'yn_erhai_gull',
+            title: grade === 'SSR' ? '大理洱海S弯红嘴鸥(SSR)' : '苍山洱海落日大片',
+            image: 'assets/scene_yn_erhai.svg',
+            palette: ['#3E8ED0', '#9BD4F5', '#FFF4DA'],
+            icon: '🌊',
+            caption: `定格 ${snapped} 只红嘴鸥掠过苍山云海`,
+          },
+          summary: `洱海生态廊道太治愈！一共抓拍到 ${snapped} 次红嘴鸥与苍山玉带云同框！`,
+        });
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 9. 🇨🇳 ☸️ 香格里拉独克宗：全屏转动 21 米巨型鎏金转经筒 ====================
+  function runPrayerWheelGame(overlay, { character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">☸️ 独克宗大转经筒 · 顺时针祈福</div>
+          <div id="mg-score-pill" class="mg-pill-glass">已转 0.0 / 3.0 圈</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">14.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div id="mg-tip-text" class="mg-sub-tip">👆 在转经筒上向右滑动，或连点下方按钮顺时针推动三圈祈福！</div>
+          <button id="mg-spin-btn" class="mg-action-btn fire">☸️ 顺时针用力推动转经筒！</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const pillEl = overlay.querySelector('#mg-score-pill');
+    const spinBtn = overlay.querySelector('#mg-spin-btn');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let elapsed = 0;
+    const duration = 14.0;
+    let angle = 0; // radians
+    let vel = 0.25;
+    let turns = 0;
+    let lastCompletedTurn = 0;
+    let stopped = false;
+    const sparks = [];
+    const popups = [];
+
+    function pushWheel(power = 2.2) {
+      vel = Math.min(9.5, vel + power);
+      if (sfx) sfx.tone(520 + Math.min(360, vel * 42), 0.07, 'triangle', 0.08);
+      for (let i = 0; i < 4; i++) {
+        sparks.push({
+          x: cs.w / 2 + (Math.random() - 0.5) * 140,
+          y: cs.h * 0.44 + (Math.random() - 0.5) * 120,
+          vx: (Math.random() - 0.5) * 80,
+          vy: -45 - Math.random() * 65,
+          life: 0.9,
+        });
+      }
+    }
+
+    spinBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      pushWheel(2.3);
+    });
+    let dragX = null;
+    canvas.addEventListener('pointerdown', (e) => {
+      dragX = e.clientX;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (dragX === null) return;
+      const dx = e.clientX - dragX;
+      if (dx > 22) {
+        pushWheel(Math.min(3.2, dx * 0.05));
+        dragX = e.clientX;
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      dragX = null;
+    });
+    window.addEventListener('resize', resize);
+
+    let lastTs = performance.now();
+    function cleanup() {
+      stopped = true;
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function loop(now) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      elapsed += dt;
+
+      vel = Math.max(0.15, vel * (1 - dt * 1.15));
+      angle += vel * dt;
+      turns = angle / (Math.PI * 2);
+
+      const whole = Math.floor(turns);
+      if (whole > lastCompletedTurn) {
+        lastCompletedTurn = whole;
+        if (sfx) sfx.pack();
+        popups.push({
+          x: cs.w / 2,
+          y: cs.h * 0.28,
+          text: whole >= 3 ? '✨ 圆满三圈 · 吉祥如意!' : `☸️ 完成第 ${whole} 圈祈福!`,
+          color: '#FFE066',
+          life: 1.2,
+        });
+      }
+
+      const W = cs.w;
+      const H = cs.h;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+      pillEl.textContent = `已转 ${turns.toFixed(1)} / 3.0 圈`;
+      spinBtn.classList.toggle('ready-glow', turns >= 3);
+
+      // 香格里拉蓝天 + 远山 + 五彩经幡
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#1D4E89');
+      sky.addColorStop(0.55, '#68AEE0');
+      sky.addColorStop(1, '#D9C7A3');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 飘扬经幡
+      const flagColors = ['#2E86C1', '#FFFDF8', '#D94832', '#3C9A63', '#F4C44E'];
+      ctx.strokeStyle = '#3B3530';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.14);
+      ctx.quadraticCurveTo(W * 0.5, H * 0.22, W, H * 0.13);
+      ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const t = (i + 0.5) / 10;
+        const fx = t * W;
+        const fy = H * 0.14 + Math.sin(t * Math.PI) * (H * 0.045);
+        const flutter = Math.sin(elapsed * 6 + i) * 5;
+        ctx.fillStyle = flagColors[i % 5];
+        ctx.beginPath();
+        ctx.moveTo(fx - 12, fy);
+        ctx.lineTo(fx + 12, fy);
+        ctx.lineTo(fx + 10 + flutter, fy + 28);
+        ctx.lineTo(fx - 14 + flutter, fy + 28);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 广场地面
+      ctx.fillStyle = '#B89E78';
+      ctx.fillRect(0, H * 0.68, W, H * 0.32);
+
+      // 巨型鎏金转经筒（带旋转花纹滚动动画）
+      const cx = W / 2;
+      const cy = H * 0.48;
+      const cylW = Math.min(184, W * 0.46);
+      const cylH = Math.min(240, H * 0.34);
+
+      // 顶部金伞盖
+      ctx.fillStyle = '#F4C44E';
+      ctx.strokeStyle = '#8F5B12';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - cylW * 0.66, cy - cylH / 2);
+      ctx.quadraticCurveTo(cx, cy - cylH / 2 - 58, cx + cylW * 0.66, cy - cylH / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 筒身鎏金渐变
+      const goldG = ctx.createLinearGradient(cx - cylW / 2, cy, cx + cylW / 2, cy);
+      goldG.addColorStop(0, '#9E6814');
+      goldG.addColorStop(0.28, '#F6CE5E');
+      goldG.addColorStop(0.55, '#FFF2B2');
+      goldG.addColorStop(0.82, '#D99622');
+      goldG.addColorStop(1, '#8A560F');
+      ctx.fillStyle = goldG;
+      ctx.beginPath();
+      ctx.roundRect(cx - cylW / 2, cy - cylH / 2, cylW, cylH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // 随角度滚动的藏纹竖条与祥云带
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(cx - cylW / 2 + 4, cy - cylH / 2 + 4, cylW - 8, cylH - 8, 8);
+      ctx.clip();
+      ctx.fillStyle = '#B03428';
+      ctx.fillRect(cx - cylW / 2, cy - cylH / 2 + 16, cylW, 20);
+      ctx.fillRect(cx - cylW / 2, cy + cylH / 2 - 36, cylW, 20);
+      for (let i = 0; i < 6; i++) {
+        const phase = ((angle + (i * Math.PI) / 3) % (Math.PI * 2));
+        const normX = Math.sin(phase);
+        if (Math.cos(phase) < 0) continue;
+        const sx = cx + normX * (cylW * 0.44);
+        ctx.strokeStyle = 'rgba(140, 56, 22, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, cy - cylH / 2 + 38);
+        ctx.lineTo(sx, cy + cylH / 2 - 38);
+        ctx.stroke();
+        ctx.fillStyle = '#8F321E';
+        ctx.font = 'bold 20px serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('☸', sx, cy + 7);
+      }
+      ctx.restore();
+
+      // 所选主角站在转经筒右侧推转
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, Math.min(W - 44, cx + cylW * 0.62), cy + cylH * 0.36, 1.08, {
+          mode: 'full',
+          cheer: turns >= 3,
+          wave: Math.sin(elapsed * 5) * 4,
+        });
+      }
+
+      // 金色祈福星火
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= dt;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(255, 232, 130, ${s.life})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 34 * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 18px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.text, p.x, p.y);
+      }
+
+      if (elapsed >= duration || turns >= 4.2) {
+        cleanup();
+        const grade = turns >= 3 ? 'SSR' : 'S';
+        onFinish({
+          grade,
+          score: Math.round(190 + turns * 48),
+          mood: grade === 'SSR' ? 36 : 26,
+          energy: -5,
+          fuel: 0,
+          photo: {
+            id: 'yn_shangrila_wheel',
+            title: grade === 'SSR' ? '香格里拉转经筒祈福(SSR)' : '松赞林寺五彩经幡',
+            image: 'assets/scene_yn_shangrila.svg',
+            palette: ['#2763A8', '#F4C44E', '#A8382C'],
+            icon: '☸️',
+            caption: `顺时针转动 ${turns.toFixed(1)} 圈 · 五彩经幡送福`,
+          },
+          summary: `伴着悠扬铃声顺时针推动独克宗大转经筒 ${turns.toFixed(1)} 圈，把满满高原好运装进旅途！`,
+        });
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 10. 🇨🇳 🌅 梅里雪山飞来寺：拂散高原云海定格「日照金山」 ====================
+  function runMeiliSunriseGame(overlay, { hasCamera, character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div id="mg-flash" class="mg-shutter-flash"></div>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🌅 飞来寺 · 梅里日照金山</div>
+          <div id="mg-score-pill" class="mg-pill-glass">云海散去 0%</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">14.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div id="mg-tip-text" class="mg-sub-tip">👆 用手指左右划动拨开挡住卡瓦格博峰的晨云，迎接日照金山！</div>
+          <button id="mg-snap-btn" class="mg-action-btn snap" disabled>🌅 云海散开后定格日照金山</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const flashEl = overlay.querySelector('#mg-flash');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const pillEl = overlay.querySelector('#mg-score-pill');
+    const tipEl = overlay.querySelector('#mg-tip-text');
+    const snapBtn = overlay.querySelector('#mg-snap-btn');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    const clouds = Array.from({ length: 20 }, (_, i) => ({
+      xf: 0.12 + (i % 5) * 0.19 + (Math.random() - 0.5) * 0.05,
+      yf: 0.24 + Math.floor(i / 5) * 0.12 + (Math.random() - 0.5) * 0.04,
+      r: 58 + (i % 3) * 18,
+      alpha: 0.94,
+    }));
+
+    let elapsed = 0;
+    const duration = 14.0;
+    let clearedPct = 0;
+    let wiping = false;
+    let stopped = false;
+
+    function wipeAt(x, y) {
+      let touched = false;
+      clouds.forEach((c) => {
+        if (c.alpha <= 0.02) return;
+        const cx = c.xf * cs.w;
+        const cy = c.yf * cs.h;
+        if (Math.hypot(cx - x, cy - y) < c.r + 38) {
+          c.alpha = Math.max(0, c.alpha - 0.17);
+          touched = true;
+        }
+      });
+      if (touched && sfx && Math.random() < 0.2) sfx.tone(560 + Math.random() * 140, 0.04, 'sine', 0.03);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      wiping = true;
+      wipeAt(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (wiping) wipeAt(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', () => {
+      wiping = false;
+    });
+    window.addEventListener('resize', resize);
+
+    function finishMeili(snapped) {
+      if (stopped) return;
+      if (snapped) {
+        flashEl.classList.remove('flash');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('flash');
+        if (sfx) sfx.shutter();
+      }
+      setTimeout(() => {
+        if (stopped) return;
+        cleanup();
+        const grade = clearedPct >= 80 && snapped ? 'SSR' : 'S';
+        const score = Math.round((210 + clearedPct * 1.8 + (snapped ? 70 : 0)) * (hasCamera ? 1.2 : 1));
+        onFinish({
+          grade,
+          score,
+          mood: grade === 'SSR' ? 40 : 28,
+          energy: -5,
+          fuel: -10,
+          photo: {
+            id: 'yn_meili_gold',
+            title: grade === 'SSR' ? '梅里日照金山(SSR)' : '卡瓦格博破晓金峰',
+            image: 'assets/scene_yn_meili.svg',
+            palette: ['#1E2B52', '#FF9F38', '#FFF2A6'],
+            icon: '🌅',
+            caption: `清晰度 ${clearedPct}% · 6740m 十三峰全峰放金`,
+          },
+          summary: `奇迹降临！高原云海散尽（清晰度 ${clearedPct}%），6740 米梅里卡瓦格博峰轰然燃起赤金光芒！`,
+        });
+      }, snapped ? 380 : 60);
+    }
+
+    snapBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (clearedPct < 65) return;
+      finishMeili(true);
+    });
+
+    let lastTs = performance.now();
+    function cleanup() {
+      stopped = true;
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function loop(now) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      elapsed += dt;
+
+      const W = cs.w;
+      const H = cs.h;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const totalAlpha = clouds.reduce((s, c) => s + c.alpha, 0);
+      clearedPct = Math.min(100, Math.round((1 - totalAlpha / (clouds.length * 0.94)) * 100));
+      pillEl.textContent = `云海散去 ${clearedPct}%`;
+
+      const ready = clearedPct >= 65;
+      snapBtn.disabled = !ready;
+      snapBtn.textContent = ready ? '📸 立刻定格绝世日照金山！' : `继续拨散云海（${clearedPct}% / 65%）`;
+      snapBtn.classList.toggle('ready-glow', ready);
+      if (ready) tipEl.textContent = '✨ 日照金山全峰点亮！趁这黄金三分钟，立刻按下 📸 快门！';
+
+      // 破晓藏地蓝紫渐变天幕
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#182447');
+      sky.addColorStop(0.45, '#544675');
+      sky.addColorStop(0.75, '#D46E57');
+      sky.addColorStop(1, '#251E28');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 金光强度随云散程度逐步燃亮十三雪峰！
+      const glow = Math.min(1, 0.25 + clearedPct / 95);
+      const baseY = H * 0.72;
+      const peakH = Math.min(H * 0.44, 300);
+
+      // 梅里十三峰主体剪影
+      ctx.fillStyle = '#36334D';
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      ctx.lineTo(W * 0.14, baseY - peakH * 0.56);
+      ctx.lineTo(W * 0.24, baseY - peakH * 0.42);
+      ctx.lineTo(W * 0.36, baseY - peakH * 0.78);
+      ctx.lineTo(W * 0.45, baseY - peakH * 0.62);
+      ctx.lineTo(W * 0.54, baseY - peakH);
+      ctx.lineTo(W * 0.64, baseY - peakH * 0.64);
+      ctx.lineTo(W * 0.76, baseY - peakH * 0.82);
+      ctx.lineTo(W * 0.88, baseY - peakH * 0.54);
+      ctx.lineTo(W, baseY - peakH * 0.66);
+      ctx.lineTo(W, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 赤金日照金山光芒面
+      const gGrad = ctx.createLinearGradient(0, baseY - peakH, 0, baseY - peakH * 0.2);
+      gGrad.addColorStop(0, `rgba(255, 245, 175, ${glow})`);
+      gGrad.addColorStop(0.45, `rgba(255, 159, 56, ${glow})`);
+      gGrad.addColorStop(1, `rgba(201, 75, 56, ${glow * 0.85})`);
+      ctx.fillStyle = gGrad;
+      [
+        [0.54, 1.0, 0.08],
+        [0.36, 0.78, 0.065],
+        [0.76, 0.82, 0.065],
+        [0.14, 0.56, 0.05],
+      ].forEach(([xf, hf, wf]) => {
+        const px = W * xf;
+        const py = baseY - peakH * hf;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + W * wf, py + peakH * hf * 0.42);
+        ctx.lineTo(px, py + peakH * hf * 0.32);
+        ctx.lineTo(px - W * wf * 0.85, py + peakH * hf * 0.4);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 前景飞来寺观景台 + 白塔 + 欢呼的所选主角
+      ctx.fillStyle = '#251E28';
+      ctx.fillRect(0, baseY, W, H - baseY);
+      [0.16, 0.28].forEach((xf, idx) => {
+        const sx = W * xf;
+        const sc = idx === 0 ? 1 : 0.82;
+        ctx.save();
+        ctx.translate(sx, baseY + 6);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = '#FFFDF8';
+        ctx.fillRect(-16, -16, 32, 16);
+        ctx.beginPath();
+        ctx.arc(0, -18, 12, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#F4C44E';
+        ctx.beginPath();
+        ctx.moveTo(0, -48);
+        ctx.lineTo(5, -28);
+        ctx.lineTo(-5, -28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, Math.min(W - 56, W * 0.8), baseY + 6, 1.12, {
+          mode: 'full',
+          cheer: ready,
+          wave: Math.sin(elapsed * 4.5) * 4,
+        });
+      }
+
+      // 飘浮高原云海
+      clouds.forEach((c, idx) => {
+        if (c.alpha <= 0.02) return;
+        const cx = c.xf * W + Math.sin(elapsed * 0.9 + idx) * 12;
+        const cy = c.yf * H;
+        ctx.save();
+        ctx.globalAlpha = c.alpha;
+        ctx.fillStyle = '#F7DFD2';
+        ctx.beginPath();
+        ctx.arc(cx, cy, c.r, 0, Math.PI * 2);
+        ctx.arc(cx + c.r * 0.55, cy + 6, c.r * 0.72, 0, Math.PI * 2);
+        ctx.arc(cx - c.r * 0.5, cy + 8, c.r * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (elapsed >= duration) {
+        finishMeili(clearedPct >= 65);
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
   function wrapWithExit(fn) {
     return (overlay, opts) => {
       const cleanup = fn(overlay, opts);
@@ -2244,5 +3012,8 @@ window.AttractionMiniGames = (() => {
     runKamakuraTramGame: wrapWithExit(runKamakuraTramGame),
     runFujiReflectionGame: wrapWithExit(runFujiReflectionGame),
     runNaraDeerGame: wrapWithExit(runNaraDeerGame),
+    runErhaiDriveGame: wrapWithExit(runErhaiDriveGame),
+    runPrayerWheelGame: wrapWithExit(runPrayerWheelGame),
+    runMeiliSunriseGame: wrapWithExit(runMeiliSunriseGame),
   };
 })();

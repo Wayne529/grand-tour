@@ -93,10 +93,16 @@ window.TripPlanner = (() => {
 
     const budgetLabel = activePreset
       ? activePreset.budget
-      : `¥${(totalDays * 1.4).toFixed(1)}k~${(totalDays * 2.0).toFixed(1)}k / 人`;
+      : dest.id === 'yunnan'
+        ? `¥${(totalDays * 0.65).toFixed(1)}k~${(totalDays * 1.05).toFixed(1)}k / 人`
+        : `¥${(totalDays * 1.4).toFixed(1)}k~${(totalDays * 2.0).toFixed(1)}k / 人`;
 
     const tips = ['🪪 证照包'];
-    if (dest.id === 'japan') {
+    if (dest.id === 'yunnan') {
+      tips.push('🧥 防风冲锋衣(雪山昼夜温差大)');
+      tips.push('🕶️ 墨镜防晒(高原强紫外线)');
+      tips.push('📸 相机(日照金山/洱海S弯)');
+    } else if (dest.id === 'japan') {
       if (itinerary.some((s) => s.id === 'jp_fuji' || s.id === 'jp_hakone')) tips.push('🧥 防风外套(富士山早晚凉)');
       tips.push('📸 相机(江之电/逆富士)');
       tips.push('🔌 充电宝');

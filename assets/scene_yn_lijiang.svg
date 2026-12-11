@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+  <defs>
+    <linearGradient id="ljsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D74B8"/>
+      <stop offset="65%" stop-color="#8BCBF0"/>
+      <stop offset="100%" stop-color="#E7F6FC"/>
+    </linearGradient>
+    <linearGradient id="bmlake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48D1CC"/>
+      <stop offset="55%" stop-color="#2BB5B8"/>
+      <stop offset="100%" stop-color="#1E8A96"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#ljsky)"/>
+  <g fill="#FFFDF8" opacity="0.72">
+    <ellipse cx="140" cy="56" rx="56" ry="12"/>
+    <ellipse cx="520" cy="70" rx="64" ry="14"/>
+  </g>
+
+  <!-- 玉龙雪山十三峰巍峨雪峰 -->
+  <path d="M24 176 L112 88 L172 118 L244 46 L312 96 L382 36 L448 92 L526 68 L616 176 Z" fill="#5D748F"/>
+  <!-- 冰川积雪面 -->
+  <path d="M244 46 L278 96 L252 88 L236 104 L214 88 Z" fill="#FFFDF8"/>
+  <path d="M382 36 L422 98 L394 86 L376 106 L352 84 Z" fill="#FFFDF8"/>
+  <path d="M526 68 L556 112 L532 104 L512 114 L498 102 Z" fill="#FFFDF8"/>
+  <path d="M112 88 L138 118 L114 110 L96 122 Z" fill="#FFFDF8" opacity="0.9"/>
+
+  <!-- 针叶冷杉林带 -->
+  <path d="M0 172 Q160 156 320 170 T640 164 L640 198 L0 198 Z" fill="#2A5448"/>
+
+  <!-- 蓝月谷蒂芙尼蓝阶梯钙化池 -->
+  <rect x="0" y="186" width="640" height="94" fill="url(#bmlake)"/>
+  <path d="M0 214 Q180 196 340 218 T640 208" fill="none" stroke="#E8FAFA" stroke-width="5" opacity="0.82"/>
+  <path d="M0 246 Q210 230 390 250 T640 242" fill="none" stroke="#E8FAFA" stroke-width="5.5" opacity="0.88"/>
+  <path d="M0 264 Q140 254 270 280 L0 280 Z" fill="#F2ECE0"/>
+</svg>

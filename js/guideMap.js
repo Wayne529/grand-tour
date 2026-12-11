@@ -149,8 +149,17 @@ window.GuideMapGenerator = {
     ctx.strokeStyle = 'rgba(255, 253, 248, 0.35)';
     ctx.lineWidth = 1;
     const isJapan = dest.id === 'japan';
-    const lonLabels = isJapan ? ['134°E', '136°E', '138°E', '140°E', '142°E'] : ['26°E', '29°E', '32°E', '35°E', '38°E'];
-    const latLabels = isJapan ? ['37°N', '36°N', '35°N', '34°N'] : ['41°N', '39°N', '37°N', '35°N'];
+    const isYunnan = dest.id === 'yunnan';
+    const lonLabels = isYunnan
+      ? ['98°E', '100°E', '101°E', '103°E', '105°E']
+      : isJapan
+        ? ['134°E', '136°E', '138°E', '140°E', '142°E']
+        : ['26°E', '29°E', '32°E', '35°E', '38°E'];
+    const latLabels = isYunnan
+      ? ['29°N', '27°N', '25°N', '23°N']
+      : isJapan
+        ? ['37°N', '36°N', '35°N', '34°N']
+        : ['41°N', '39°N', '37°N', '35°N'];
 
     for (let i = 1; i < 6; i++) {
       const gx = mx + (mw / 6) * i;
@@ -272,6 +281,48 @@ window.GuideMapGenerator = {
       ctx.restore();
     }
 
+    // 云南专属：手绘洱海蓝玉湖 + 梅里日照金山顶
+    if (map.erhaiLake) {
+      ctx.save();
+      ctx.fillStyle = '#53B4D4';
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(
+        mx + map.erhaiLake.x * mw,
+        my + map.erhaiLake.y * mh,
+        map.erhaiLake.rx * mw,
+        map.erhaiLake.ry * mh,
+        -0.18,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (map.meiliPeak) {
+      const px = mx + map.meiliPeak.x * mw;
+      const py = my + map.meiliPeak.y * mh;
+      ctx.save();
+      ctx.fillStyle = '#4A556E';
+      ctx.beginPath();
+      ctx.moveTo(px - 36, py + 22);
+      ctx.lineTo(px, py - 24);
+      ctx.lineTo(px + 36, py + 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFB347';
+      ctx.beginPath();
+      ctx.moveTo(px, py - 24);
+      ctx.lineTo(px + 17, py - 2);
+      ctx.lineTo(px, py - 8);
+      ctx.lineTo(px - 17, py - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
     // 优雅海域斜体标注
     ctx.fillStyle = 'rgba(26, 72, 92, 0.52)';
     ctx.font = 'italic bold 20px "Georgia", "PingFang SC", sans-serif';
@@ -303,6 +354,10 @@ window.GuideMapGenerator = {
         'jp_kamakura',
         'jp_kyoto',
         'jp_nara',
+        'yn_dali',
+        'yn_hutiaoxia',
+        'yn_shangri_la',
+        'yn_meili',
       ].includes(a.id);
 
       // 白色底层路线光晕，增强层次感

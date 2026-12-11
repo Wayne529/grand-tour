@@ -737,13 +737,18 @@ window.GAME_DATA = (() => {
     ctx.restore();
   }
 
-  // 日本各实景图对应的主角站位与主题道具（确保日本拍照/明信片/封面中的人物与当前所选旅行主角完全一致）
+  // 日本与云南实景图对应的主角站位与主题道具（确保打卡照/明信片/封面中的人物与当前所选旅行主角完全一致）
   const SCENE_CHAR_SPOTS = {
     scene_jp_kamakura: { x: 0.785, y: 0.80, scale: 1.05, cheer: false, prop: 'camera' },
     scene_jp_fuji: { x: 0.79, y: 0.74, scale: 0.88, cheer: false, prop: 'scarf' },
     scene_jp_kyoto: { x: 0.50, y: 0.82, scale: 0.86, cheer: false, prop: 'umbrella' },
     scene_jp_nara: { x: 0.22, y: 0.78, scale: 0.92, cheer: false, prop: 'cracker' },
     scene_jp_osaka: { x: 0.75, y: 0.56, scale: 0.72, cheer: true, prop: 'glico' },
+    scene_yn_erhai: { x: 0.76, y: 0.79, scale: 0.92, cheer: false, prop: 'camera' },
+    scene_yn_shaxi: { x: 0.50, y: 0.65, scale: 0.74, cheer: false, prop: 'scarf' },
+    scene_yn_lijiang: { x: 0.22, y: 0.81, scale: 0.88, cheer: false, prop: 'camera' },
+    scene_yn_shangrila: { x: 0.77, y: 0.79, scale: 0.88, cheer: true, prop: 'scarf' },
+    scene_yn_meili: { x: 0.76, y: 0.77, scale: 0.90, cheer: true, prop: 'scarf' },
   };
 
   function resolveSceneSpot(imagePath) {
