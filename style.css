@@ -1311,6 +1311,58 @@ html, body {
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 600;
+  text-align: center;
+}
+
+.mg-shutter-flash {
+  position: absolute;
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.mg-shutter-flash.flash {
+  animation: shutterFlash 0.34s ease-out;
+}
+
+@keyframes shutterFlash {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+.mg-triple-btns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 10px;
+}
+
+.mg-action-btn.snap {
+  background: linear-gradient(180deg, #2ECC71 0%, #239B56 100%);
+  box-shadow: 0 5px 14px rgba(46, 204, 113, 0.35);
+}
+
+.mg-action-btn.acro {
+  background: linear-gradient(180deg, #9B59B6 0%, #6C3483 100%);
+  box-shadow: 0 5px 14px rgba(155, 89, 182, 0.38);
+}
+
+.mg-action-btn:disabled {
+  opacity: 0.48;
+  filter: grayscale(0.4);
+  cursor: not-allowed;
+}
+
+.mg-action-btn.ready-glow {
+  animation: btnGlowPulse 0.85s ease-in-out infinite;
+  box-shadow: 0 0 0 4px rgba(255, 224, 102, 0.55), 0 8px 22px rgba(255, 224, 102, 0.45);
+}
+
+@keyframes btnGlowPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
 }
 
 .mg-wrap {

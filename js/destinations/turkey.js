@@ -248,20 +248,12 @@ window.DESTINATIONS.turkey = {
       guideTip: '避开正午暴晒与团客，16:30 从北门进看粉蓝落日最绝！',
       choices: [
         {
-          label: '16:30 错峰落日钙化池大片',
-          chips: ['📸 明信片', '⛽-14', '😊+28'],
-          requireItem: 'camera',
+          label: '📸 16:30 错峰棉花堡落日抓拍！（全屏对焦）',
+          chips: ['🎮 全屏互动', '📸 明信片', '😊+28'],
+          minigame: 'pamukkale_photo',
           isSpecial: true,
           effects: { fuel: -14, energy: -8, mood: 28, score: 260 },
-          photo: {
-            id: 'tr_pamukkale',
-            title: '棉花堡落日钙化池',
-            image: 'assets/scene_pamukkale.svg',
-            palette: ['#AED6F1', '#F5B7B1', '#FFFFFF'],
-            icon: '♨️',
-            caption: '赤脚踩在温热钙化池，晚霞倒映脚下',
-          },
-          scheduleLog: '图兹湖 + 16:30 错峰日落棉花堡',
+          scheduleLog: '图兹湖 + 16:30 错峰棉花堡取景框大片',
           result: '雪白梯田被晚霞染成粉蓝渐变，泡脚彻底解乏！',
         },
         {
@@ -338,21 +330,13 @@ window.DESTINATIONS.turkey = {
       isRoughRoad: true,
       choices: [
         {
-          label: 'AWD 丝滑攻弯 + 悬崖大片',
-          chips: ['AWD', '📸 明信片', '😊+30'],
-          requireItem: 'camera',
+          label: '🛣️ 全屏四驱攻弯 D400 悬崖公路！',
+          chips: ['🎮 全屏驾驶', '⚡ AWD冲刺', '📸 明信片'],
+          minigame: 'd400_drive',
           requireAwdOrAuto: true,
           isSpecial: true,
           effects: { fuel: -12, mood: 30, score: 290 },
-          photo: {
-            id: 'tr_d400',
-            title: 'D400 悬崖果冻海',
-            image: 'assets/hero.jpg',
-            palette: ['#2E86C1', '#48C9B0', '#FDEBD0'],
-            icon: '🌊',
-            caption: '果冻蓝悬崖弯道，风都是自由的味道',
-          },
-          scheduleLog: 'D400 沿海自驾 + 卡普塔什悬崖大片',
+          scheduleLog: 'D400 悬崖公路全屏四驱攻弯',
           result: '低重心四驱丝滑掠过悬崖弯道，定格顶级公路照！',
         },
         {

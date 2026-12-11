@@ -823,7 +823,9 @@
         let locked = false;
         let badge = '';
 
-        if (ch.requireItem) {
+        if (ch.minigame) {
+          badge = '🎮 全屏互动';
+        } else if (ch.requireItem) {
           if (hasItem(ch.requireItem)) badge = '✨ 装备彩蛋';
           else { locked = true; badge = '未携带'; }
         } else if (ch.requireAwdOrAuto) {
@@ -1045,6 +1047,66 @@
   }
 
   function resolveChoice(stop, ch) {
+    // 若选项绑定了全屏互动小游戏（棉花堡取景框拍照 / D400 悬崖公路攻弯），直接进入全屏舞台！
+    if (ch.minigame === 'pamukkale_photo') {
+      SFX.shutter();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runPamukkalePhotoGame(overlay, {
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = Math.round(res.score * (hasItem('camera') ? 1.2 : 1));
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 棉花堡落日取景框抓拍（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, {
+            result: res.summary,
+            fuel: res.fuel || 0,
+            energy: res.energy || 0,
+            mood: res.mood || 0,
+            score: bonusScore,
+            photo: res.photo,
+          });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'd400_drive') {
+      if (!state.awd) { state.awd = true; state.awdUses++; }
+      SFX.awd(true);
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runD400DriveGame(overlay, {
+        car: state.car,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.fuel += res.fuel || 0;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} D400 悬崖公路四驱攻弯（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, {
+            result: res.summary,
+            fuel: res.fuel || 0,
+            energy: res.energy || 0,
+            mood: res.mood || 0,
+            score: bonusScore,
+            photo: res.photo,
+          });
+        },
+      });
+      return;
+    }
+
     if (ch.requireAwdOrAuto && !state.awd) {
       state.awd = true;
       state.awdUses++;
