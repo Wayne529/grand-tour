@@ -150,33 +150,52 @@ window.PosterGenerator = {
       photosToShow.forEach((phItem, idx) => {
         const x = 48 + idx * (cardW + gap);
         const y = 684;
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.08)';
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = '#FFFFFF';
-        this.roundRect(ctx, x, y, cardW, cardH, 12);
-        ctx.fill();
-        ctx.restore();
+        const drawCard = (imgObj = null) => {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.08)';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = '#FFFFFF';
+          this.roundRect(ctx, x, y, cardW, cardH, 12);
+          ctx.fill();
+          ctx.restore();
 
-        const g = ctx.createLinearGradient(x + 12, y + 12, x + cardW - 12, y + 124);
-        g.addColorStop(0, phItem.palette[0]);
-        g.addColorStop(1, phItem.palette[1]);
-        ctx.fillStyle = g;
-        this.roundRect(ctx, x + 12, y + 12, cardW - 24, 114, 8);
-        ctx.fill();
+          ctx.save();
+          this.roundRect(ctx, x + 12, y + 12, cardW - 24, 114, 8);
+          ctx.clip();
+          if (imgObj) {
+            const scale = Math.max((cardW - 24) / imgObj.width, 114 / imgObj.height);
+            const dw = imgObj.width * scale;
+            const dh = imgObj.height * scale;
+            ctx.drawImage(imgObj, x + 12 + (cardW - 24 - dw) / 2, y + 12 + (114 - dh) / 2, dw, dh);
+          } else {
+            const g = ctx.createLinearGradient(x + 12, y + 12, x + cardW - 12, y + 124);
+            g.addColorStop(0, phItem.palette[0]);
+            g.addColorStop(1, phItem.palette[1]);
+            ctx.fillStyle = g;
+            ctx.fillRect(x + 12, y + 12, cardW - 24, 114);
+            ctx.font = '46px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(phItem.icon, x + cardW / 2, y + 84);
+          }
+          ctx.restore();
 
-        ctx.font = '46px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(phItem.icon, x + cardW / 2, y + 84);
+          ctx.fillStyle = '#3C352E';
+          ctx.font = 'bold 16px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(this.fitText(ctx, phItem.title, cardW - 22), x + cardW / 2, y + 154);
 
-        ctx.fillStyle = '#3C352E';
-        ctx.font = 'bold 16px "PingFang SC", sans-serif';
-        ctx.fillText(this.fitText(ctx, phItem.title, cardW - 22), x + cardW / 2, y + 154);
+          ctx.fillStyle = '#8C8175';
+          ctx.font = '13px "PingFang SC", sans-serif';
+          ctx.fillText(this.fitText(ctx, phItem.caption, cardW - 20), x + cardW / 2, y + 178);
+          ctx.textAlign = 'left';
+        };
 
-        ctx.fillStyle = '#8C8175';
-        ctx.font = '13px "PingFang SC", sans-serif';
-        ctx.fillText(this.fitText(ctx, phItem.caption, cardW - 20), x + cardW / 2, y + 178);
-        ctx.textAlign = 'left';
+        drawCard(null);
+        if (phItem.image) {
+          const im = new Image();
+          im.onload = () => drawCard(im);
+          im.src = phItem.image;
+        }
       });
     }
 

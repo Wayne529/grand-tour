@@ -154,7 +154,14 @@
 
     const selectedIds = new Set(plan.itinerary.map((s) => s.id));
     const chipsHtml = (dest.itineraryPool || [])
-      .map((s) => `<button class="stop-chip ${selectedIds.has(s.id) ? 'selected' : ''}" data-stop="${s.id}">${s.emoji} ${s.shortName}</button>`)
+      .map(
+        (s) => `
+        <button class="stop-photo-card ${selectedIds.has(s.id) ? 'selected' : ''}" data-stop="${s.id}" title="${s.shortName} · ${s.tag}">
+          <img src="${s.image}" alt="${s.shortName}" class="stop-photo-img" />
+          <span class="stop-check">✓</span>
+          <div class="stop-photo-label">${s.emoji} ${s.shortName}</div>
+        </button>`
+      )
       .join('');
 
     const stopsHtml = plan.routeStops
@@ -162,10 +169,9 @@
       .join('');
 
     const tagsHtml = [
-      `🚗 约 ${plan.totalKm}km · 车程 ${plan.totalHoursLabel}`,
-      `🗓️ ${dest.bestSeason}`,
+      `🛣️ ${plan.totalKm}km · 约${plan.totalHoursLabel}`,
       `💰 ${plan.budgetLabel}`,
-      `🧭 ${plan.paceLabel}`,
+      `🗓️ ${dest.bestSeason}`,
     ]
       .map((t) => `<span class="rp-tag">${t}</span>`)
       .join('');
@@ -182,7 +188,7 @@
 
       <div class="custom-stops-box">
         <div class="custom-stops-head">
-          <span>⚙️ 自由增删目的地（点击勾选，自动按顺路排线）</span>
+          <span>📸 点图增删景点（自动顺路排线）</span>
           <span>已选 ${plan.days} 站</span>
         </div>
         <div class="stop-chips">${chipsHtml}</div>
@@ -191,8 +197,8 @@
       <div class="rp-stops">${stopsHtml}</div>
       <div class="rp-tags">${tagsHtml}</div>
       <div class="rp-foot">
-        <span style="font-size:10.5px;color:var(--ink-soft);">地图将按你定制的 ${plan.durationLabel} 自动重绘坐标连线</span>
-        <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存定制地图</button>
+        <span style="font-size:10.5px;color:var(--ink-soft);">含实时里程、耗时与避坑地图</span>
+        <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存地图</button>
       </div>
     `;
 
@@ -219,8 +225,8 @@
       renderRoutePreview();
     });
 
-    // 绑定自由勾选/取消景点
-    card.querySelectorAll('.stop-chip').forEach((chip) => {
+    // 绑定自由勾选/取消景点写真卡片
+    card.querySelectorAll('.stop-photo-card').forEach((chip) => {
       chip.addEventListener('click', () => {
         const sid = chip.dataset.stop;
         const nextIds = new Set(plan.itinerary.map((s) => s.id));
@@ -251,7 +257,8 @@
     CARS.forEach((car) => {
       const card = document.createElement('div');
       card.className = `car-card ${car.id === state.selectedCarId ? 'selected' : ''}`;
-      const roofLabel = car.roofCols > 0 ? `+ 1×${car.roofCols} 车顶箱` : '+ 2个 VIP 恒温格';
+      const totalSlots = car.trunkCols * car.trunkRows + car.roofCols;
+      const extraPill = car.roofCols > 0 ? `🧳 车顶+${car.roofCols}格` : '✨ VIP恒温×2';
       card.innerHTML = `
         <div class="car-card-top">
           <div class="car-svg-box">${getCarSVG(car.id, car.roofCols > 0)}</div>
@@ -261,10 +268,13 @@
               <span class="car-tag">${car.tag}</span>
             </div>
             <div class="car-subtitle">${car.subtitle}</div>
-            <div class="car-specs">📦 ${car.trunkCols}×${car.trunkRows} 后备箱 ${roofLabel}</div>
+            <div class="car-specs">
+              <span class="car-spec-pill">📦 ${totalSlots}格</span>
+              <span class="car-spec-pill">${extraPill}</span>
+              <span class="car-spec-pill perk">${car.badge}</span>
+            </div>
           </div>
         </div>
-        <div class="car-perk"><strong>${car.badge} · ${car.perkTitle}：</strong>${car.perkDesc}</div>
       `;
       card.addEventListener('click', () => {
         SFX.click();
@@ -430,6 +440,8 @@
         const cell = document.createElement('div');
         const itemId = state.roofGrid[c];
         cell.className = 'grid-cell' + (itemId ? ' filled' : '');
+        cell.dataset.zone = 'roof';
+        cell.dataset.c = c;
         if (itemId) {
           const item = ITEMS.find((i) => i.id === itemId);
           cell.style.background = item.bg;
@@ -457,7 +469,9 @@
         const cell = document.createElement('div');
         const itemId = state.trunkGrid[r][c];
         const vip = isVipCell(r, c);
-        cell.className = `grid-cell ${vip ? 'vip-cell' : ''} ${itemId ? 'filled' : ''}`;
+        const hintFirst = !itemId && placedCount === 0 && r === 0 && c === 0 && state.activeItemId;
+        cell.className = `grid-cell ${vip ? 'vip-cell' : ''} ${itemId ? 'filled' : ''} ${hintFirst ? 'hint-pulse' : ''}`;
+        cell.dataset.zone = 'trunk';
         cell.dataset.r = r;
         cell.dataset.c = c;
         if (itemId) {
@@ -528,12 +542,76 @@
         </div>
         <div class="tray-name">${item.shortName || item.name}</div>
       `;
-      el.addEventListener('click', () => {
+      // 支持直接按住拖拽进后备箱/车顶箱，也保留轻点选中/旋转！
+      el.addEventListener('pointerdown', (e) => {
         if (isPlaced) return;
-        SFX.click();
-        if (state.activeItemId === item.id) state.activeShape = rotateShape(state.activeShape);
-        else { state.activeItemId = item.id; state.activeShape = cloneShape(item.shape); }
-        renderPackingUI();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+
+        const onMove = (ev) => {
+          const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+          if (!dragging && dist > 8) {
+            dragging = true;
+            if (state.activeItemId !== item.id) {
+              state.activeItemId = item.id;
+              state.activeShape = cloneShape(item.shape);
+            }
+            ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.innerHTML = `<span style="font-size:20px">${item.icon}</span><span>${item.shortName}</span>`;
+            document.body.appendChild(ghost);
+          }
+          if (dragging && ghost) {
+            ghost.style.left = `${ev.clientX}px`;
+            ghost.style.top = `${ev.clientY}px`;
+            clearTrunkPreview();
+            const target = document.elementFromPoint(ev.clientX, ev.clientY);
+            const cell = target && target.closest('.grid-cell');
+            if (cell && cell.dataset.zone === 'trunk') {
+              previewTrunk(Number(cell.dataset.r), Number(cell.dataset.c));
+            } else if (cell && cell.dataset.zone === 'roof') {
+              const ok = canPlaceInRoof(item, state.activeShape, Number(cell.dataset.c));
+              cell.classList.add(ok ? 'preview-ok' : 'preview-bad');
+            }
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          clearTrunkPreview();
+          if (ghost) ghost.remove();
+
+          if (dragging) {
+            const target = document.elementFromPoint(ev.clientX, ev.clientY);
+            const cell = target && target.closest('.grid-cell');
+            if (cell && cell.dataset.zone === 'trunk') {
+              const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+              if (canPlaceInTrunk(state.activeShape, r, c)) {
+                SFX.pack(); placeInTrunk(item, state.activeShape, r, c); selectNextUnplaced(); renderPackingUI();
+                return;
+              }
+            } else if (cell && cell.dataset.zone === 'roof') {
+              const c = Number(cell.dataset.c);
+              if (canPlaceInRoof(item, state.activeShape, c)) {
+                SFX.pack(); placeInRoof(item, state.activeShape, c); selectNextUnplaced(); renderPackingUI();
+                return;
+              }
+            }
+            SFX.tone(180, 0.08, 'sawtooth', 0.05);
+            renderPackingUI();
+          } else {
+            SFX.click();
+            if (state.activeItemId === item.id) state.activeShape = rotateShape(state.activeShape);
+            else { state.activeItemId = item.id; state.activeShape = cloneShape(item.shape); }
+            renderPackingUI();
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
       });
       tray.appendChild(el);
     });
@@ -554,7 +632,7 @@
   }
 
   function clearTrunkPreview() {
-    document.querySelectorAll('#trunk-grid .grid-cell').forEach((c) => c.classList.remove('preview-ok', 'preview-bad'));
+    document.querySelectorAll('.grid-cell').forEach((c) => c.classList.remove('preview-ok', 'preview-bad'));
   }
 
   // ==================== 3. 攻略副本驾驶与景点互动 ====================
@@ -751,28 +829,32 @@
           else { badge = '需先开右侧 AWD'; locked = true; }
         }
 
+        const chipsHtml = (ch.chips || [])
+          .map((t) => `<span class="choice-chip ${t.includes('-') ? 'warn' : ''}">${t}</span>`)
+          .join('');
+
         return `
           <button class="choice-btn ${ch.isSpecial && !locked ? 'special' : ''} ${locked ? 'locked' : ''}" data-idx="${idx}" ${locked ? 'disabled' : ''}>
             <div class="choice-main">
               <span>${ch.label}</span>
               ${badge ? `<span class="choice-tag">${badge}</span>` : ''}
             </div>
-            <div class="choice-sub">${ch.sub}</div>
+            ${chipsHtml ? `<div class="choice-chips-row">${chipsHtml}</div>` : `<div class="choice-sub">${ch.sub || ''}</div>`}
           </button>
         `;
       })
       .join('');
 
     card.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <div class="event-banner" style="background:${stop.artBg};">
-          <div class="event-emoji">${stop.emoji}</div>
-          <div>
-            <h3 class="event-title">${stop.title}</h3>
-            <p class="event-desc">${stop.desc}</p>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div class="scene-hero-card">
+          <img src="${stop.image}" alt="${stop.shortName}" class="scene-cover-img" />
+          <div class="scene-hero-overlay">
+            <h3 class="scene-hero-title">${stop.emoji} ${stop.title}</h3>
+            <p class="scene-hero-desc">${stop.desc}</p>
           </div>
         </div>
-        ${stop.guideTip ? `<div class="real-guide-tip">${stop.guideTip}</div>` : ''}
+        ${stop.guideTip ? `<div class="real-guide-tip">💡 ${stop.guideTip}</div>` : ''}
       </div>
       <div class="choice-list">${choicesHtml}</div>
     `;
@@ -790,32 +872,38 @@
     const hasCamera = hasItem('camera');
     const card = document.getElementById('event-card');
     card.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <div class="event-banner" style="background:${stop.artBg};">
-          <div class="event-emoji">${stop.emoji}</div>
-          <div>
-            <h3 class="event-title">${stop.title}</h3>
-            <p class="event-desc">${stop.desc}</p>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div class="scene-hero-card">
+          <img src="${stop.image}" alt="${stop.shortName}" class="scene-cover-img" />
+          <div class="scene-hero-overlay">
+            <h3 class="scene-hero-title">${stop.emoji} ${stop.title}</h3>
+            <p class="scene-hero-desc">${stop.desc}</p>
           </div>
         </div>
-        <div class="real-guide-tip">${stop.guideTip}</div>
+        <div class="real-guide-tip">💡 ${stop.guideTip}</div>
       </div>
       <div class="choice-list">
         <button id="btn-play-balloon" class="choice-btn special">
           <div class="choice-main">
-            <span>🔥 05:15 登篮升空！（进入热气球控火体验）</span>
-            <span class="choice-tag">核心玩法</span>
+            <span>🔥 05:15 登篮升空！（控火互动）</span>
+            <span class="choice-tag">核心体验</span>
           </div>
-          <div class="choice-sub">
-            ${hasJacket ? '🧥 冲锋衣已生效(更稳) · ' : ''}${hasCamera ? '📸 相机已生效(+25%分)' : '掌控火焰高度，抓拍卡帕日出大片！'}
+          <div class="choice-chips-row">
+            ${hasJacket ? '<span class="choice-chip">🧥 防风稳态</span>' : ''}
+            ${hasCamera ? '<span class="choice-chip">📸 相机+25%</span>' : ''}
+            <span class="choice-chip">🎈 SSR日出大片</span>
           </div>
         </button>
         <button id="btn-chase-balloon" class="choice-btn">
           <div class="choice-main">
-            <span>🚐 不坐热气球，开瓦罐车去爱情谷「地面追球」</span>
-            <span class="choice-tag">省预算玩法</span>
+            <span>🚐 爱情谷「地面追球」打卡</span>
+            <span class="choice-tag">省预算</span>
           </div>
-          <div class="choice-sub">真实平替攻略：免高空费用，零距离拍人车与百球同框！</div>
+          <div class="choice-chips-row">
+            <span class="choice-chip warn">⛽-6</span>
+            <span class="choice-chip">😊+24</span>
+            <span class="choice-chip">📸 追球明信片</span>
+          </div>
         </button>
       </div>
     `;
@@ -852,10 +940,11 @@
       SFX.shutter();
       const photo = {
         id: 'tr_balloon_ground',
-        title: '爱情谷瓦罐追球',
+        title: '爱情谷追球大片',
+        image: 'assets/scene_cappadocia.svg',
         palette: ['#F5CBA7', '#E05A47', '#5E548E'],
         icon: '🎈',
-        caption: '坐在瓦罐车顶看上百只热气球从头顶飘过',
+        caption: '坐在车顶看百只热气球从头顶飘过',
       };
       state.fuel -= 6;
       state.mood += 24;
@@ -880,30 +969,38 @@
     const hasCamera = hasItem('camera');
     const card = document.getElementById('event-card');
     card.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <div class="event-banner" style="background:${stop.artBg};">
-          <div class="event-emoji">${stop.emoji}</div>
-          <div>
-            <h3 class="event-title">${stop.title}</h3>
-            <p class="event-desc">${stop.desc}</p>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div class="scene-hero-card">
+          <img src="${stop.image}" alt="${stop.shortName}" class="scene-cover-img" />
+          <div class="scene-hero-overlay">
+            <h3 class="scene-hero-title">${stop.emoji} ${stop.title}</h3>
+            <p class="scene-hero-desc">${stop.desc}</p>
           </div>
         </div>
-        <div class="real-guide-tip">${stop.guideTip}</div>
+        <div class="real-guide-tip">💡 ${stop.guideTip}</div>
       </div>
       <div class="choice-list">
         <button id="btn-fly-noon" class="choice-btn special">
           <div class="choice-main">
-            <span>☀️ 预约 11:30 果冻蓝黄金场次起飞！</span>
-            <span class="choice-tag">核心玩法</span>
+            <span>☀️ 11:30 果冻蓝黄金场起飞！</span>
+            <span class="choice-tag">核心体验</span>
           </div>
-          <div class="choice-sub">太阳直射死海最透亮 · 迎风滑翔穿环 + 航拍打卡</div>
+          <div class="choice-chips-row">
+            <span class="choice-chip">🌊 海水最蓝</span>
+            ${hasCamera ? '<span class="choice-chip">📸 相机+25%</span>' : ''}
+            <span class="choice-chip">🪂 滑翔互动</span>
+          </div>
         </button>
         <button id="btn-fly-sunset" class="choice-btn special">
           <div class="choice-main">
-            <span>🌅 预约 16:30 海上落日浪漫场次起飞！</span>
-            <span class="choice-tag">浪漫加分</span>
+            <span>🌅 16:30 海上落日浪漫场起飞！</span>
+            <span class="choice-tag">浪漫+8😊</span>
           </div>
-          <div class="choice-sub">避开正午暴晒 · 晚霞映海面，心情额外 +8</div>
+          <div class="choice-chips-row">
+            <span class="choice-chip">🌅 晚霞海面</span>
+            <span class="choice-chip">😊+8 额外心情</span>
+            <span class="choice-chip">🪂 滑翔互动</span>
+          </div>
         </button>
       </div>
     `;

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+  <defs>
+    <linearGradient id="psky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ECAE6"/>
+      <stop offset="52%" stop-color="#FADBD8"/>
+      <stop offset="100%" stop-color="#FFF6E8"/>
+    </linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#76D7EA"/>
+      <stop offset="55%" stop-color="#B3ECFA"/>
+      <stop offset="100%" stop-color="#F7C5CC"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#psky)"/>
+  <circle cx="492" cy="78" r="24" fill="#FFFDF5" opacity="0.95"/>
+  <circle cx="492" cy="78" r="42" fill="#FFFDF5" opacity="0.24"/>
+
+  <!-- Distant hills -->
+  <path d="M0 156 Q140 108 290 144 T640 132 L640 280 L0 280 Z" fill="#A5C0CF" opacity="0.72"/>
+  <path d="M0 176 Q170 136 360 168 T640 154 L640 280 L0 280 Z" fill="#E9EFF2"/>
+
+  <!-- Cascading snow-white travertine terraces & turquoise sunset pools -->
+  <g stroke="#D5E3E8" stroke-width="2">
+    <path d="M-10 184 Q120 156 260 184 T540 176 L650 184 L650 280 L-10 280 Z" fill="#FFFFFF"/>
+    <ellipse cx="148" cy="192" rx="88" ry="18" fill="url(#pool)" stroke="#FFFFFF" stroke-width="4"/>
+    <ellipse cx="428" cy="196" rx="108" ry="20" fill="url(#pool)" stroke="#FFFFFF" stroke-width="4"/>
+
+    <path d="M-10 218 Q160 198 330 222 T650 214 L650 280 L-10 280 Z" fill="#F9FCFD"/>
+    <ellipse cx="268" cy="232" rx="116" ry="22" fill="url(#pool)" stroke="#FFFFFF" stroke-width="5"/>
+    <ellipse cx="545" cy="236" rx="84" ry="18" fill="url(#pool)" stroke="#FFFFFF" stroke-width="4"/>
+    <ellipse cx="72" cy="242" rx="76" ry="17" fill="url(#pool)" stroke="#FFFFFF" stroke-width="4"/>
+
+    <path d="M-10 256 Q190 242 380 260 T650 252 L650 280 L-10 280 Z" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Gentle thermal steam wisps -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
+    <path d="M138 178 Q132 162 142 148"/>
+    <path d="M275 212 Q284 196 274 180"/>
+    <path d="M440 180 Q434 166 444 152"/>
+  </g>
+</svg>

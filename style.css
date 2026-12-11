@@ -372,27 +372,73 @@ html, body {
 }
 
 .stop-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
 }
 
-.stop-chip {
-  padding: 4px 9px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border);
-  background: #F6F1E7;
-  color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 700;
+.stop-photo-card {
+  position: relative;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: var(--paper);
   cursor: pointer;
-  transition: all 0.13s ease;
+  padding: 0;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.14s ease, opacity 0.14s ease;
+  opacity: 0.52;
+  filter: grayscale(0.45);
 }
 
-.stop-chip.selected {
-  border-color: var(--pine-light);
-  background: #EAF6F0;
-  color: var(--pine);
+.stop-photo-card.selected {
+  border-color: var(--pine);
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 4px 10px rgba(47, 93, 80, 0.18);
+}
+
+.stop-photo-card:active { transform: scale(0.96); }
+
+.stop-photo-img {
+  width: 100%;
+  height: 52px;
+  object-fit: cover;
+  display: block;
+}
+
+.stop-photo-label {
+  padding: 3px 5px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.stop-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.85);
+  color: transparent;
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(47, 93, 80, 0.35);
+}
+
+.stop-photo-card.selected .stop-check {
+  background: var(--pine);
+  color: #FFFDF8;
+  border-color: #FFFDF8;
 }
 
 .rp-stops {
@@ -466,9 +512,9 @@ html, body {
 .car-name { font-size: 14px; font-weight: 800; }
 .car-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: var(--cream-deep); color: var(--pine); }
 .car-subtitle { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
-.car-specs { margin-top: 5px; font-size: 11px; color: var(--pine); font-weight: 600; }
-.car-perk { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 11px; color: var(--ink-soft); line-height: 1.38; }
-.car-perk strong { color: var(--coral); }
+.car-specs { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+.car-spec-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--cream-deep); color: var(--pine); }
+.car-spec-pill.perk { background: #FFF2ED; color: var(--coral); }
 
 /* ==================== 2. 后备箱收纳界面 ==================== */
 .pack-topbar {
@@ -569,9 +615,44 @@ html, body {
   color: #B8860B;
 }
 .grid-cell.filled { border-width: 2px; }
-.grid-cell.preview-ok { background: #C7EAD9 !important; border-color: var(--pine) !important; transform: scale(0.96); }
+.grid-cell.preview-ok { background: #C7EAD9 !important; border-color: var(--pine) !important; transform: scale(0.95); }
 .grid-cell.preview-bad { background: #FCD5CE !important; border-color: var(--coral) !important; }
+.grid-cell.hint-pulse { animation: cellPulse 1.5s ease-in-out infinite; }
+@keyframes cellPulse {
+  0%, 100% { box-shadow: inset 0 0 0 0 rgba(47, 93, 80, 0); }
+  50% { box-shadow: inset 0 0 0 2.5px rgba(47, 93, 80, 0.45); }
+}
 .cell-badge { position: absolute; top: 2px; left: 4px; font-size: 8px; color: rgba(53, 47, 41, 0.55); font-weight: 700; }
+
+.drag-ghost {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.95);
+  border: 2px solid var(--pine);
+  box-shadow: 0 10px 24px rgba(45, 38, 30, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -65%) scale(1.06);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pine);
+}
+
+.pack-steps-pill {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--pine);
+  background: #EEF7F2;
+  border-radius: 10px;
+  padding: 5px 10px;
+}
 
 .selected-bar {
   background: var(--paper);
@@ -846,37 +927,79 @@ html, body {
   gap: 8px;
 }
 
-.event-banner {
-  border-radius: 13px;
-  padding: 9px 11px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.event-emoji {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(255, 253, 248, 0.86);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 25px;
+/* 全幅手绘插画场景卡头 */
+.scene-hero-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  height: 124px;
   flex-shrink: 0;
+  border: 1.5px solid var(--border);
 }
 
-.event-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); }
-.event-desc { margin: 3px 0 0; font-size: 11.5px; line-height: 1.46; color: #4A423A; }
+.scene-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scene-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 32, 30, 0.08) 0%, rgba(28, 32, 30, 0.78) 100%);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #FFFDF8;
+}
+
+.scene-hero-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.scene-hero-desc {
+  margin: 2px 0 0;
+  font-size: 11px;
+  opacity: 0.94;
+  line-height: 1.35;
+}
+
+.choice-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.choice-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid var(--border);
+  color: var(--pine);
+}
+
+.choice-chip.warn {
+  color: var(--coral);
+  background: #FFF2ED;
+  border-color: #F5C6BA;
+}
 
 /* 真实旅游攻略避坑贴士框 */
 .real-guide-tip {
   background: #F1F8F5;
   border-left: 3.5px solid var(--pine);
   border-radius: 8px;
-  padding: 6px 9px;
+  padding: 5px 9px;
   font-size: 11px;
-  line-height: 1.42;
+  line-height: 1.38;
   color: #315447;
 }
 
@@ -1322,6 +1445,15 @@ html, body {
   }
   .event-stage {
     padding: 56px 18px 12px;
+  }
+  .scene-hero-card {
+    height: 156px;
+  }
+  .stop-chips {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .stop-photo-img {
+    height: 58px;
   }
   .event-card {
     padding: 18px;

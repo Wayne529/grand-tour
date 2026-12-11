@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+  <defs>
+    <linearGradient id="asky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E547A"/>
+      <stop offset="48%" stop-color="#E88D82"/>
+      <stop offset="100%" stop-color="#FCE0A8"/>
+    </linearGradient>
+    <linearGradient id="asea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A6B8A"/>
+      <stop offset="100%" stop-color="#294863"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#asky)"/>
+  <circle cx="192" cy="148" r="28" fill="#FFF0B3"/>
+
+  <!-- Distant Taurus mountains -->
+  <path d="M0 166 L90 124 L190 148 L300 118 L420 156 L540 132 L640 162 L640 185 L0 185 Z" fill="#646C8A" opacity="0.72"/>
+
+  <!-- Mediterranean Roman Harbor -->
+  <rect x="0" y="172" width="640" height="108" fill="url(#asea)"/>
+  <g fill="#FFD166" opacity="0.45">
+    <rect x="162" y="186" width="60" height="4" rx="2"/>
+    <rect x="172" y="198" width="42" height="3.5" rx="2"/>
+    <rect x="180" y="210" width="28" height="3" rx="1.5"/>
+  </g>
+
+  <!-- Right Kaleici Old Town cliff & terracotta roofs -->
+  <path d="M350 280 L368 188 L412 162 L640 156 L640 280 Z" fill="#9E7E63"/>
+  <g stroke="#4E3828" stroke-width="1.5">
+    <rect x="424" y="128" width="44" height="36" fill="#FFF7EA"/>
+    <polygon points="420,128 446,112 472,128" fill="#C95942"/>
+    <rect x="478" y="116" width="52" height="48" fill="#FFF1DC"/>
+    <polygon points="474,116 504,98 534,116" fill="#D9684E"/>
+    <rect x="542" y="124" width="48" height="40" fill="#FFF7EA"/>
+    <polygon points="538,124 566,108 594,124" fill="#C95942"/>
+    <!-- Warm glowing windows -->
+    <rect x="438" y="138" width="8" height="10" fill="#FFE082" stroke="none"/>
+    <rect x="494" y="128" width="9" height="12" fill="#FFE082" stroke="none"/>
+    <rect x="510" y="128" width="9" height="12" fill="#FFE082" stroke="none"/>
+    <rect x="558" y="136" width="8" height="10" fill="#FFE082" stroke="none"/>
+  </g>
+
+  <!-- Harbor wall & moored boats -->
+  <path d="M270 232 L386 232 L386 250 L262 250 Z" fill="#D5C1A5"/>
+  <g transform="translate(216,226)">
+    <path d="M-24 0 L24 0 L18 10 L-18 10 Z" fill="#FFFDF8"/>
+    <line x1="0" y1="-26" x2="0" y2="0" stroke="#FFFDF8" stroke-width="2"/>
+  </g>
+  <g transform="translate(136,242)">
+    <path d="M-28 0 L28 0 L22 11 L-22 11 Z" fill="#FFFDF8"/>
+    <line x1="0" y1="-30" x2="0" y2="0" stroke="#FFFDF8" stroke-width="2"/>
+  </g>
+</svg>

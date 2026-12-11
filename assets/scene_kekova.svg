@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+  <defs>
+    <linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60B6E8"/>
+      <stop offset="100%" stop-color="#D8F5F0"/>
+    </linearGradient>
+    <linearGradient id="ksea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E8BC3"/>
+      <stop offset="55%" stop-color="#29C1B6"/>
+      <stop offset="100%" stop-color="#76E3D6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#ksky)"/>
+  <circle cx="540" cy="56" r="22" fill="#FFF7C2"/>
+
+  <!-- Simena castle island & limestone hills -->
+  <path d="M0 150 Q110 86 245 138 T490 124 L640 144 L640 165 L0 165 Z" fill="#6F9A7E"/>
+  <!-- Tiny Simena Castle on hilltop -->
+  <path d="M108 104 L108 86 L116 86 L116 90 L124 90 L124 86 L134 86 L134 90 L142 90 L142 86 L150 86 L150 104 Z" fill="#E6D5B8" stroke="#7A6548" stroke-width="1.5"/>
+
+  <!-- Crystal-clear sapphire Mediterranean bay -->
+  <rect x="0" y="152" width="640" height="128" fill="url(#ksea)"/>
+
+  <!-- Sunken Lycian underwater stone steps visible through clear water -->
+  <g fill="#E8D8B9" opacity="0.45">
+    <rect x="76" y="214" width="68" height="12" rx="3"/>
+    <rect x="92" y="232" width="54" height="10" rx="3"/>
+    <rect x="448" y="220" width="76" height="12" rx="3"/>
+    <rect x="466" y="238" width="52" height="10" rx="3"/>
+  </g>
+
+  <!-- Traditional Turkish wooden Gulet sailboat -->
+  <g transform="translate(328,176)">
+    <!-- Mast & creamy sails -->
+    <line x1="-10" y1="-92" x2="-10" y2="4" stroke="#6E472B" stroke-width="3.5"/>
+    <path d="M-8 -88 Q42 -54 56 -6 L-8 -6 Z" fill="#FFFDF6" stroke="#C9BCA8" stroke-width="1.5"/>
+    <path d="M-12 -82 Q-52 -46 -62 -6 L-12 -6 Z" fill="#FDEBD0" stroke="#C9BCA8" stroke-width="1.5"/>
+    <!-- Wooden hull -->
+    <path d="M-84 4 L88 4 L68 28 L-68 28 Z" fill="#8C5332" stroke="#4D2B18" stroke-width="2"/>
+    <line x1="-76" y1="12" x2="78" y2="12" stroke="#F6C85F" stroke-width="2.5"/>
+    <!-- Reflection ripple -->
+    <ellipse cx="0" cy="34" rx="72" ry="5" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- Shimmering water highlights -->
+  <g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.5">
+    <line x1="42" y1="184" x2="96" y2="184"/>
+    <line x1="490" y1="194" x2="562" y2="194"/>
+    <line x1="186" y1="248" x2="254" y2="248"/>
+  </g>
+</svg>
