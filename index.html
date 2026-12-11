@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>漫游 · Grand Tour｜可玩的旅行攻略副本 H5</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 全局音效开关 -->
+    <button id="btn-mute" class="mute-btn" title="音效开关" aria-label="音效开关">🔊</button>
+
+    <!-- ==================== 1. 攻略副本与选车界面 ==================== -->
+    <section id="screen-select" class="screen active">
+      <div class="hero-banner">
+        <img src="assets/hero.jpg" alt="漫游 · 旅行攻略副本" class="hero-img" />
+        <div class="hero-overlay">
+          <span id="hero-route-pill" class="route-pill">🇹🇷 土耳其攻略副本 · 6 日 980km</span>
+          <h1 class="game-title">漫游 · Grand Tour</h1>
+          <p id="hero-route-sub" class="game-sub">卡帕热气球 · 棉花堡 · 死海滑翔伞 · D400 沿海公路</p>
+        </div>
+      </div>
+
+      <div class="select-scroll">
+        <!-- 全球攻略副本切换区（可扩展更多地点） -->
+        <div class="section-header">
+          <h2>选择旅行攻略副本</h2>
+          <span class="hint-text">真实自驾路线 · 持续上新</span>
+        </div>
+        <div id="dest-strip" class="dest-strip"></div>
+
+        <!-- 当前副本真实路线预览卡片 -->
+        <div id="route-preview-card" class="route-preview-card"></div>
+
+        <!-- 4 款四驱旅行车选择 -->
+        <div class="section-header" style="padding-top:8px;">
+          <h2>选择你的四驱旅行车</h2>
+          <span class="hint-text">专属后备箱 + 四驱特性</span>
+        </div>
+        <div id="car-list" class="car-list"></div>
+      </div>
+
+      <div class="sticky-footer">
+        <button id="btn-to-pack" class="btn-primary">开启土耳其攻略，整理后备箱 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 后备箱与车顶箱收纳界面 ==================== -->
+    <section id="screen-pack" class="screen">
+      <div class="pack-topbar">
+        <button id="btn-back-select" class="btn-ghost">← 换车</button>
+        <div class="pack-title-wrap">
+          <div id="pack-car-name" class="pack-car-name">北欧极光</div>
+          <div id="pack-slot-info" class="pack-slot-info">已装 0 件装备</div>
+        </div>
+        <button id="btn-autopack" class="btn-soft">✨ 一键装箱</button>
+      </div>
+
+      <div class="pack-workspace">
+        <div class="guide-banner">
+          <span>🇹🇷 <strong>土耳其装箱攻略：</strong>热气球与滑翔伞高空风大，建议带上 <strong>🧥 防风冲锋衣</strong> 和 <strong>📸 相机</strong>！</span>
+        </div>
+
+        <!-- 车顶行李箱区 -->
+        <div id="roof-box-wrap" class="storage-card roof-card">
+          <div class="storage-label">
+            <span>🧳 车顶行李箱</span>
+            <span class="storage-tip">可放冲锋衣/油桶/帐篷/吉他</span>
+          </div>
+          <div id="roof-grid" class="pack-grid roof-grid"></div>
+        </div>
+
+        <!-- 瓦罐大后备箱区 -->
+        <div class="storage-card trunk-card">
+          <div class="storage-label">
+            <span>🚐 瓦罐车后备箱</span>
+            <span class="storage-tip">点格放置 · 点已放物品取出</span>
+          </div>
+          <div id="trunk-grid" class="pack-grid"></div>
+        </div>
+
+        <!-- 当前选中装备提示条 -->
+        <div id="selected-item-bar" class="selected-bar">
+          <div class="selected-info">
+            <span id="sel-icon" class="sel-icon">👆</span>
+            <div>
+              <div id="sel-name" class="sel-name">请从下方挑选一件装备</div>
+              <div id="sel-desc" class="sel-desc">点选装备后，点击上方格子即可放入</div>
+            </div>
+          </div>
+          <div class="selected-actions">
+            <button id="btn-rotate" class="btn-icon" title="旋转装备 (R)">↻ 旋转</button>
+            <button id="btn-clear-pack" class="btn-icon danger" title="清空">清空</button>
+          </div>
+        </div>
+
+        <!-- 待选装备托盘 -->
+        <div id="item-tray" class="item-tray"></div>
+      </div>
+
+      <div class="sticky-footer">
+        <button id="btn-start-drive" class="btn-primary" disabled>关上尾门，飞赴卡帕多奇亚！🚐</button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 土耳其攻略自驾与景点互动界面 ==================== -->
+    <section id="screen-drive" class="screen">
+      <div class="road-stage">
+        <canvas id="road-canvas"></canvas>
+        <div class="road-hud">
+          <div class="hud-route">
+            <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
+              <span id="hud-km" class="hud-km">0 / 980 km</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="hud-progress" class="progress-fill"></div>
+          </div>
+        </div>
+        <div id="toast-float" class="toast-float"></div>
+      </div>
+
+      <!-- 状态栏 + AWD 机械切换按钮 -->
+      <div class="status-strip">
+        <div class="bars-col">
+          <div class="stat-row">
+            <span class="stat-icon">⛽</span>
+            <div class="stat-track"><div id="bar-fuel" class="stat-fill fuel"></div></div>
+            <span id="val-fuel" class="stat-num">100</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-icon">🔋</span>
+            <div class="stat-track"><div id="bar-energy" class="stat-fill energy"></div></div>
+            <span id="val-energy" class="stat-num">100</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-icon">😊</span>
+            <div class="stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
+            <span id="val-mood" class="stat-num">100</span>
+          </div>
+        </div>
+
+        <button id="btn-awd" class="awd-dial" aria-pressed="false">
+          <span class="awd-led"></span>
+          <span class="awd-text">AWD</span>
+          <span id="awd-sub" class="awd-sub">标准两驱</span>
+        </button>
+      </div>
+
+      <!-- 行程事件 / 景点互动小游戏卡片区 -->
+      <div class="event-stage">
+        <div id="event-card" class="event-card"></div>
+      </div>
+
+      <!-- 底部后备箱快捷栏 -->
+      <div class="dock-wrap">
+        <div class="dock-header">
+          <span>后备箱装备（点饮品/油桶可随时使用）</span>
+          <span id="dock-photo-count">📸 0 张明信片</span>
+        </div>
+        <div id="drive-dock" class="drive-dock"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 攻略手账结算界面 ==================== -->
+    <section id="screen-result" class="screen">
+      <div class="result-scroll">
+        <div class="result-header">
+          <h2 id="result-heading">🎉 顺利通关土耳其 6 日攻略！</h2>
+          <p id="result-sub" class="result-sub">你的专属自驾行程单与拍立得手账已生成</p>
+        </div>
+
+        <div class="poster-frame">
+          <canvas id="poster-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="sticky-footer result-footer">
+        <button id="btn-open-map-result" class="btn-soft map-highlight">🗺️ 存攻略地图</button>
+        <button id="btn-download-poster" class="btn-soft">📥 存手账海报</button>
+        <button id="btn-restart" class="btn-primary">🔄 再刷一趟</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 手机攻略地图预览与保存弹窗 ==================== -->
+    <div id="map-modal" class="map-modal" aria-hidden="true">
+      <div class="map-sheet">
+        <div class="map-sheet-head">
+          <div>
+            <div class="map-sheet-title">🗺️ 手机高清旅行攻略地图</div>
+            <div class="map-sheet-sub">手机端可长按下方图片直接「保存到相册」</div>
+          </div>
+          <button id="btn-close-map" class="map-close-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="map-img-scroll">
+          <img id="map-preview-img" class="map-preview-img" alt="土耳其6日自驾攻略地图" />
+        </div>
+        <div class="map-sheet-foot">
+          <button id="btn-download-map" class="btn-primary">📥 一键保存攻略地图到手机 (PNG)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块脚本（先加载目的地副本，再加载核心引擎） -->
+  <script src="js/destinations/turkey.js"></script>
+  <script src="js/destinations/index.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/roadCanvas.js"></script>
+  <script src="js/minigames.js"></script>
+  <script src="js/guideMap.js"></script>
+  <script src="js/poster.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

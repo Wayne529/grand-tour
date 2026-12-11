@@ -1,0 +1,528 @@
+// ============================================================
+// 多地貌公路视差滚动 Canvas 渲染引擎
+// 支持土耳其三大真实地貌：卡帕多奇亚(精灵烟囱+热气球)、棉花堡(粉蓝盐湖+钙化梯田)、费特希耶/D400(果冻蓝地中海+滑翔伞)
+// ============================================================
+
+window.RoadCanvas = class RoadCanvas {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.running = false;
+    this.paused = false;
+    this.speed = 1;
+    this.progress = 0;
+    this.biome = 'cappadocia'; // cappadocia | cappadocia_dawn | pamukkale | fethiye | d400 | antalya_dusk
+    this.awd = false;
+    this.car = null;
+    this.hasRoofLoad = false;
+
+    this.offset = 0;
+    this.time = 0;
+    this.balloons = [
+      { x: 0.18, y: 0.28, r: 13, c1: '#E05A47', c2: '#F6C85F', phase: 0.2 },
+      { x: 0.37, y: 0.20, r: 10, c1: '#3D85C6', c2: '#FFF8E7', phase: 1.4 },
+      { x: 0.56, y: 0.30, r: 15, c1: '#F2994A', c2: '#E74C3C', phase: 2.3 },
+      { x: 0.72, y: 0.22, r: 9, c1: '#48C9B0', c2: '#FFF8E7', phase: 3.1 },
+      { x: 0.88, y: 0.32, r: 11, c1: '#9B59B6', c2: '#F8C471', phase: 4.5 },
+    ];
+    this.gliders = [
+      { x: 0.25, y: 0.24, c: '#E05A47', phase: 0.5 },
+      { x: 0.62, y: 0.18, c: '#F6C85F', phase: 2.1 },
+      { x: 0.82, y: 0.29, c: '#FFFDF8', phase: 3.8 },
+    ];
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = rect.width || 390;
+    this.h = rect.height || 220;
+    this.canvas.width = Math.round(this.w * dpr);
+    this.canvas.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  configure({ car, hasRoofLoad, progress, biome, awd, speed }) {
+    if (car !== undefined) this.car = car;
+    if (hasRoofLoad !== undefined) this.hasRoofLoad = hasRoofLoad;
+    if (progress !== undefined) this.progress = progress;
+    if (biome !== undefined) this.biome = biome;
+    if (awd !== undefined) this.awd = awd;
+    if (speed !== undefined) this.speed = speed;
+  }
+
+  start() {
+    if (this.running) return;
+    this.running = true;
+    const loop = () => {
+      if (!this.running) return;
+      this.update();
+      this.draw();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  stop() {
+    this.running = false;
+  }
+
+  update() {
+    this.time += 0.016;
+    const moveSpeed = this.paused ? 0.14 : this.speed * (this.awd ? 1.25 : 1);
+    this.offset += moveSpeed * 2.1;
+  }
+
+  draw() {
+    const ctx = this.ctx;
+    const w = this.w;
+    const h = this.h;
+    const b = this.biome;
+
+    // 1. 按土耳其地貌切换天空与主色调
+    let skyTop = '#89C4E1', skyBot = '#FDEBD0', sunColor = '#FFF3B0', isDusk = false;
+    if (b === 'cappadocia') {
+      skyTop = '#99C2DC'; skyBot = '#FAD7A0'; sunColor = '#FFE599';
+    } else if (b === 'cappadocia_dawn') {
+      skyTop = '#7B6D8D'; skyBot = '#F8B195'; sunColor = '#FFD166';
+    } else if (b === 'pamukkale') {
+      skyTop = '#8ECAE6'; skyBot = '#FBE8EB'; sunColor = '#FFFDF5';
+    } else if (b === 'fethiye' || b === 'd400') {
+      skyTop = '#56B4E9'; skyBot = '#D6F4F0'; sunColor = '#FFF5B8';
+    } else if (b === 'antalya_dusk') {
+      skyTop = '#3B4D71'; skyBot = '#F1948A'; sunColor = '#FFD166'; isDusk = true;
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h * 0.7);
+    grad.addColorStop(0, skyTop);
+    grad.addColorStop(1, skyBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 太阳 / 朝霞
+    const sunX = w * 0.78;
+    const sunY = b === 'cappadocia_dawn' ? h * 0.42 : isDusk ? h * 0.46 : h * 0.22;
+    ctx.save();
+    ctx.fillStyle = sunColor;
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 漂浮云朵
+    ctx.fillStyle = isDusk ? 'rgba(255,215,205,0.34)' : 'rgba(255,253,248,0.68)';
+    for (let i = 0; i < 4; i++) {
+      const cx = ((w + 140) - ((this.offset * 0.16 + i * 130) % (w + 140))) - 50;
+      const cy = 24 + (i % 2) * 20;
+      this.drawCloud(ctx, cx, cy, 22 + (i % 3) * 5);
+    }
+
+    const horizonY = h * 0.56;
+    const roadTop = h * 0.69;
+
+    // 2. 地貌特色中景层
+    if (b === 'cappadocia' || b === 'cappadocia_dawn') {
+      // 满天彩色热气球
+      this.balloons.forEach((bl) => {
+        const bx = ((bl.x * w - this.offset * 0.08) % (w + 60) + (w + 60)) % (w + 60) - 30;
+        const by = bl.y * h + Math.sin(this.time * 1.4 + bl.phase) * 5;
+        this.drawBalloon(ctx, bx, by, bl.r, bl.c1, bl.c2);
+      });
+
+      // 红岩平顶峡谷远山
+      ctx.fillStyle = b === 'cappadocia_dawn' ? '#C07A5B' : '#D49A73';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY + 26);
+      for (let x = 0; x <= w + 24; x += 24) {
+        const ridge = Math.sin((x + this.offset * 0.25) * 0.015) * 14 + Math.cos((x + this.offset * 0.25) * 0.04) * 6;
+        ctx.lineTo(x, horizonY - 10 - ridge);
+      }
+      ctx.lineTo(w, horizonY + 26);
+      ctx.closePath();
+      ctx.fill();
+
+      // 精灵烟囱（Fairy Chimneys）
+      ctx.fillStyle = '#E5B48C';
+      ctx.fillRect(0, horizonY + 6, w, roadTop - horizonY);
+      for (let i = 0; i < 7; i++) {
+        const fx = ((w + 100) - ((this.offset * 0.72 + i * 82) % (w + 100))) - 30;
+        this.drawFairyChimney(ctx, fx, roadTop - 6, 18 + (i % 3) * 7);
+      }
+    } else if (b === 'pamukkale') {
+      // 棉花堡雪白钙化梯田 + 粉蓝盐湖反光
+      ctx.fillStyle = '#C9DCE8';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      for (let x = 0; x <= w + 20; x += 20) {
+        const m = Math.sin((x + this.offset * 0.22) * 0.012) * 16;
+        ctx.lineTo(x, horizonY - 18 - m);
+      }
+      ctx.lineTo(w, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 雪白梯田温泉池
+      ctx.fillStyle = '#F7FBFC';
+      ctx.fillRect(0, horizonY - 4, w, roadTop - horizonY + 6);
+      for (let i = 0; i < 8; i++) {
+        const tx = ((w + 120) - ((this.offset * 0.55 + i * 74) % (w + 120))) - 40;
+        const ty = horizonY + 6 + (i % 3) * 8;
+        ctx.fillStyle = '#85D1E8';
+        ctx.beginPath();
+        ctx.ellipse(tx, ty, 24, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    } else {
+      // 费特希耶 / D400 / 安塔利亚：土耳其果冻蓝地中海 + 空中滑翔伞！
+      if (b === 'fethiye' || b === 'd400') {
+        this.gliders.forEach((g) => {
+          const gx = ((g.x * w - this.offset * 0.14) % (w + 70) + (w + 70)) % (w + 70) - 35;
+          const gy = g.y * h + Math.sin(this.time * 1.8 + g.phase) * 4;
+          this.drawParaglider(ctx, gx, gy, g.c);
+        });
+      }
+
+      // 地中海白岩山脉
+      ctx.fillStyle = isDusk ? '#555E7B' : '#7CA3A8';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      for (let x = 0; x <= w + 20; x += 20) {
+        const m = Math.sin((x + this.offset * 0.24) * 0.013) * 18 + Math.cos((x + this.offset * 0.24) * 0.03) * 8;
+        ctx.lineTo(x, horizonY - 18 - m);
+      }
+      ctx.lineTo(w, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 果冻蓝地中海
+      const seaGrad = ctx.createLinearGradient(0, horizonY, 0, roadTop);
+      if (isDusk) {
+        seaGrad.addColorStop(0, '#3C5A78');
+        seaGrad.addColorStop(1, '#2D7B8E');
+      } else {
+        seaGrad.addColorStop(0, '#1F8AC0');
+        seaGrad.addColorStop(1, '#3CC4B5');
+      }
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, horizonY, w, roadTop - horizonY);
+
+      // 海面波光
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.45)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 9; i++) {
+        const wx = ((w + 80) - ((this.offset * 0.5 + i * 66) % (w + 80))) - 30;
+        const wy = horizonY + 7 + (i % 3) * 8;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + 22, wy);
+        ctx.stroke();
+      }
+
+      // 沿海地中海松柏与悬崖护栏
+      ctx.fillStyle = isDusk ? '#3D5248' : '#6A9A78';
+      ctx.fillRect(0, roadTop - 8, w, 10);
+      for (let i = 0; i < 6; i++) {
+        const tx = ((w + 100) - ((this.offset * 0.9 + i * 95) % (w + 100))) - 40;
+        this.drawPine(ctx, tx, roadTop - 5, 14 + (i % 3) * 4, isDusk);
+      }
+    }
+
+    // 路边白护栏
+    ctx.strokeStyle = '#F2ECE1';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, roadTop - 3);
+    ctx.lineTo(w, roadTop - 3);
+    ctx.stroke();
+
+    // 3. 公路路面
+    ctx.fillStyle = b === 'cappadocia' ? '#6D655E' : '#555A60';
+    ctx.fillRect(0, roadTop, w, h - roadTop);
+    ctx.fillStyle = '#F6C85F';
+    ctx.fillRect(0, roadTop + 3, w, 2);
+
+    ctx.fillStyle = 'rgba(255, 248, 231, 0.8)';
+    const dashY = roadTop + (h - roadTop) * 0.46;
+    for (let i = 0; i < 10; i++) {
+      const dx = ((w + 80) - ((this.offset * 1.9 + i * 62) % (w + 80))) - 30;
+      ctx.fillRect(dx, dashY, 26, 3);
+    }
+
+    // 4. 绘制四驱旅行车
+    this.drawWagon(ctx, w * 0.34, roadTop + (h - roadTop) * 0.36, isDusk || b === 'cappadocia_dawn');
+  }
+
+  drawBalloon(ctx, x, y, r, c1, c2) {
+    ctx.save();
+    ctx.fillStyle = c1;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c2;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * 0.42, r, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 吊篮
+    ctx.strokeStyle = '#5C4B3B';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y + r - 1);
+    ctx.lineTo(x - 2, y + r + 5);
+    ctx.moveTo(x + 3, y + r - 1);
+    ctx.lineTo(x + 2, y + r + 5);
+    ctx.stroke();
+    ctx.fillStyle = '#7D5A3C';
+    ctx.fillRect(x - 3, y + r + 5, 6, 4);
+    ctx.restore();
+  }
+
+  drawFairyChimney(ctx, x, y, hSize) {
+    ctx.fillStyle = '#D5A27C';
+    ctx.beginPath();
+    ctx.moveTo(x - hSize * 0.42, y);
+    ctx.lineTo(x - hSize * 0.18, y - hSize);
+    ctx.lineTo(x + hSize * 0.18, y - hSize);
+    ctx.lineTo(x + hSize * 0.42, y);
+    ctx.closePath();
+    ctx.fill();
+    // 顶部岩帽
+    ctx.fillStyle = '#A66E4E';
+    ctx.beginPath();
+    ctx.ellipse(x, y - hSize, hSize * 0.28, hSize * 0.15, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawParaglider(ctx, x, y, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 11, Math.PI, 0, false);
+    ctx.quadraticCurveTo(x, y - 4, x - 11, y);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(45,42,38,0.45)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y);
+    ctx.lineTo(x, y + 10);
+    ctx.moveTo(x + 8, y);
+    ctx.lineTo(x, y + 10);
+    ctx.stroke();
+    ctx.fillStyle = '#2D3136';
+    ctx.beginPath();
+    ctx.arc(x, y + 11, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawCloud(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.6, 0, Math.PI * 2);
+    ctx.arc(x + r * 0.55, y - r * 0.15, r * 0.72, 0, Math.PI * 2);
+    ctx.arc(x + r * 1.2, y, r * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawPine(ctx, x, y, size, isNight) {
+    ctx.fillStyle = isNight ? '#243B32' : '#3C6E58';
+    ctx.beginPath();
+    ctx.moveTo(x, y - size * 1.5);
+    ctx.lineTo(x - size * 0.52, y);
+    ctx.lineTo(x + size * 0.52, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  drawWagon(ctx, cx, cy, lightsOn) {
+    const car = this.car || window.GAME_DATA.CARS[0];
+    const bounce = Math.sin(this.time * (this.awd ? 16 : 11)) * (this.paused ? 0.3 : 1.3);
+    const wheelAngle = this.offset * 0.14;
+    const isWilderness = car.id === 'wilderness';
+    const isLuxury = car.id === 'shootingbrake';
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    ctx.fillStyle = 'rgba(24, 24, 24, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 22, 54, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (this.awd && !this.paused) {
+      ctx.fillStyle = 'rgba(246, 200, 95, 0.35)';
+      for (let i = 0; i < 3; i++) {
+        const px = -56 - ((this.offset * 1.8 + i * 16) % 36);
+        const py = 17 + Math.sin(this.time * 10 + i) * 2.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2 - i * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (lightsOn) {
+      const beam = ctx.createLinearGradient(58, 0, 175, 16);
+      beam.addColorStop(0, 'rgba(255, 245, 200, 0.45)');
+      beam.addColorStop(1, 'rgba(255, 245, 200, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(58, 1 + bounce);
+      ctx.lineTo(175, -10);
+      ctx.lineTo(175, 24);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.translate(0, bounce + (isWilderness ? -2.5 : 0));
+
+    if (car.roofType === 'box') {
+      ctx.fillStyle = '#262B2E';
+      ctx.strokeStyle = '#181C1E';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-34, -22);
+      ctx.quadraticCurveTo(0, -33, 28, -23);
+      ctx.lineTo(24, -18);
+      ctx.lineTo(-32, -18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (car.roofType === 'aero') {
+      ctx.strokeStyle = '#262B2E';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-28, -20);
+      ctx.lineTo(22, -20);
+      ctx.stroke();
+      if (this.hasRoofLoad) {
+        ctx.strokeStyle = '#E05A47';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-18, -23);
+        ctx.lineTo(16, -23);
+        ctx.stroke();
+      }
+    } else if (car.roofType === 'basket') {
+      ctx.strokeStyle = '#262B2E';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-30, -26, 48, 8);
+      ctx.fillStyle = '#6F8C72';
+      ctx.fillRect(-26, -30, 24, 8);
+      ctx.fillStyle = '#E05A47';
+      ctx.fillRect(2, -31, 12, 9);
+    }
+
+    ctx.fillStyle = car.color;
+    ctx.strokeStyle = car.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (isLuxury) {
+      ctx.moveTo(-54, 12);
+      ctx.lineTo(-52, -2);
+      ctx.quadraticCurveTo(-44, -17, -20, -18);
+      ctx.lineTo(18, -18);
+      ctx.quadraticCurveTo(32, -17, 42, -5);
+      ctx.lineTo(58, -1);
+      ctx.quadraticCurveTo(63, 2, 62, 13);
+      ctx.lineTo(56, 17);
+      ctx.lineTo(-54, 17);
+    } else {
+      ctx.moveTo(-56, 12);
+      ctx.lineTo(-52, -8);
+      ctx.quadraticCurveTo(-48, -18, -32, -18);
+      ctx.lineTo(20, -18);
+      ctx.quadraticCurveTo(31, -17, 40, -5);
+      ctx.lineTo(58, -2);
+      ctx.quadraticCurveTo(63, 1, 62, 13);
+      ctx.lineTo(56, 17);
+      ctx.lineTo(-56, 17);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#DCEEF2';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-44, -5);
+    ctx.lineTo(-40, -14);
+    ctx.lineTo(17, -14);
+    ctx.lineTo(34, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = car.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-18, -14);
+    ctx.lineTo(-20, -5);
+    ctx.moveTo(6, -14);
+    ctx.lineTo(5, -5);
+    ctx.stroke();
+
+    ctx.fillStyle = '#B57C4C';
+    ctx.beginPath();
+    ctx.ellipse(16, -8, 6.5, 5.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.fillRect(16, -10.5, 4.5, 2.5);
+    ctx.fillStyle = '#F2994A';
+    ctx.beginPath();
+    ctx.arc(15, -13.5, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#F2994A';
+    ctx.beginPath();
+    ctx.arc(-8, -8, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFDF5';
+    ctx.fillRect(53, 1, 8, 4.5);
+    ctx.fillStyle = '#F6C85F';
+    ctx.fillRect(54, 2.6, 6, 1.5);
+
+    ctx.fillStyle = '#E05A47';
+    ctx.fillRect(-55, -2, 5, 8);
+
+    ctx.fillStyle = car.accent;
+    ctx.fillRect(-54, 14, 110, 3.5);
+
+    this.drawWheel(ctx, -32, 17, wheelAngle);
+    this.drawWheel(ctx, 35, 17, wheelAngle);
+
+    ctx.restore();
+  }
+
+  drawWheel(ctx, x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = '#25292C';
+    ctx.beginPath();
+    ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#D5DCE0';
+    ctx.beginPath();
+    ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#5B636A';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos((i * Math.PI) / 2) * 5.5, Math.sin((i * Math.PI) / 2) * 5.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+};

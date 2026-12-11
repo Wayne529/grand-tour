@@ -1,0 +1,1030 @@
+// ============================================================
+// 《慢行！阿豚环游记》攻略副本版主控制器（首发：土耳其 6 日自驾攻略）
+// ============================================================
+
+(() => {
+  const { CARS, ITEMS, getCarSVG } = window.GAME_DATA;
+  const REGISTRY = window.DESTINATION_REGISTRY;
+  const MINIGAMES = window.AttractionMiniGames;
+
+  const SFX = {
+    muted: false,
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, dur = 0.08, type = 'sine', vol = 0.07) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    },
+    click() { this.tone(520, 0.05, 'triangle', 0.06); },
+    pack() { this.tone(360, 0.06, 'sine', 0.07); setTimeout(() => this.tone(540, 0.07, 'sine', 0.06), 45); },
+    awd(on) { this.tone(on ? 280 : 210, 0.08, 'square', 0.045); setTimeout(() => this.tone(on ? 440 : 170, 0.1, 'triangle', 0.055), 60); },
+    shutter() { this.tone(920, 0.03, 'square', 0.045); setTimeout(() => this.tone(620, 0.05, 'triangle', 0.055), 50); },
+    win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.14, 'triangle', 0.07), i * 95)); },
+  };
+
+  const state = {
+    destinationId: 'turkey',
+    destination: REGISTRY.getById('turkey'),
+    selectedCarId: CARS[0].id,
+    car: CARS[0],
+
+    trunkGrid: [],
+    roofGrid: [],
+    placedItems: new Map(),
+    activeItemId: null,
+    activeShape: null,
+
+    fuel: 100,
+    energy: 100,
+    mood: 100,
+    awd: false,
+    km: 0,
+    score: 0,
+    stopIndex: 0,
+    photos: [],
+    scheduleLogs: [],
+    flags: {},
+    usedConsumables: new Set(),
+    awdUses: 0,
+    victory: false,
+    title: '',
+  };
+
+  const screens = {
+    select: document.getElementById('screen-select'),
+    pack: document.getElementById('screen-pack'),
+    drive: document.getElementById('screen-drive'),
+    result: document.getElementById('screen-result'),
+  };
+
+  let roadCanvas = null;
+  let cruiseTimer = null;
+  let activeMiniGameCleanup = null;
+
+  function switchScreen(name) {
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    Object.values(screens).forEach((el) => el.classList.remove('active'));
+    screens[name].classList.add('active');
+    if (name === 'drive') {
+      if (!roadCanvas) {
+        roadCanvas = new window.RoadCanvas(document.getElementById('road-canvas'));
+      }
+      setTimeout(() => {
+        roadCanvas.resize();
+        roadCanvas.start();
+      }, 30);
+    } else if (roadCanvas) {
+      roadCanvas.stop();
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast-float');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ==================== 1. 攻略副本选择 + 选车 ====================
+  function renderDestinations() {
+    const strip = document.getElementById('dest-strip');
+    strip.innerHTML = '';
+    REGISTRY.getAll().forEach((dest) => {
+      const isPlayable = dest.status === 'playable';
+      const isActive = dest.id === state.destinationId;
+      const pill = document.createElement('button');
+      pill.className = `dest-pill ${isActive ? 'active' : ''} ${!isPlayable ? 'locked' : ''}`;
+      pill.innerHTML = `
+        <span>${dest.flag} ${dest.shortName}</span>
+        <span class="dest-status">${isPlayable ? `${dest.days}日攻略` : '即将上新'}</span>
+      `;
+      pill.addEventListener('click', () => {
+        SFX.click();
+        if (!isPlayable) {
+          alert(`${dest.flag} ${dest.name}\n\n亮点预告：${dest.highlights.join(' · ')}\n该目的地副本已在路线规划中，敬请期待！`);
+          return;
+        }
+        state.destinationId = dest.id;
+        state.destination = REGISTRY.getById(dest.id);
+        renderDestinations();
+        renderRoutePreview();
+      });
+      strip.appendChild(pill);
+    });
+  }
+
+  function renderRoutePreview() {
+    const dest = state.destination;
+    document.getElementById('hero-route-pill').textContent = `${dest.flag} ${dest.country}攻略副本 · ${dest.days} 日 ${dest.totalKm}km`;
+    document.getElementById('hero-route-sub').textContent = dest.subtitle;
+
+    const card = document.getElementById('route-preview-card');
+    const stopsHtml = dest.routeStops
+      .map((s, i) => `<span>${s}</span>${i < dest.routeStops.length - 1 ? '<span class="rp-arrow">→</span>' : ''}`)
+      .join('');
+    const tagsHtml = [...dest.highlights, `🗓️ ${dest.bestSeason}`, `💰 ${dest.budgetLabel}`]
+      .map((t) => `<span class="rp-tag">${t}</span>`)
+      .join('');
+
+    card.innerHTML = `
+      <div class="rp-stops">${stopsHtml}</div>
+      <div class="rp-tags">${tagsHtml}</div>
+      <div class="rp-foot">
+        <span style="font-size:10.5px;color:var(--ink-soft);">含真实坐标、里程与避坑小抄</span>
+        <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存攻略地图</button>
+      </div>
+    `;
+    card.querySelector('#btn-home-map').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openGuideMapModal();
+    });
+  }
+
+  function renderCarList() {
+    const list = document.getElementById('car-list');
+    list.innerHTML = '';
+    CARS.forEach((car) => {
+      const card = document.createElement('div');
+      card.className = `car-card ${car.id === state.selectedCarId ? 'selected' : ''}`;
+      const roofLabel = car.roofCols > 0 ? `+ 1×${car.roofCols} 车顶箱` : '+ 2个 VIP 恒温格';
+      card.innerHTML = `
+        <div class="car-card-top">
+          <div class="car-svg-box">${getCarSVG(car.id, car.roofCols > 0)}</div>
+          <div class="car-meta">
+            <div class="car-name-row">
+              <span class="car-name">${car.name}</span>
+              <span class="car-tag">${car.tag}</span>
+            </div>
+            <div class="car-subtitle">${car.subtitle}</div>
+            <div class="car-specs">📦 ${car.trunkCols}×${car.trunkRows} 后备箱 ${roofLabel}</div>
+          </div>
+        </div>
+        <div class="car-perk"><strong>${car.badge} · ${car.perkTitle}：</strong>${car.perkDesc}</div>
+      `;
+      card.addEventListener('click', () => {
+        SFX.click();
+        state.selectedCarId = car.id;
+        state.car = car;
+        renderCarList();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  // ==================== 2. 后备箱与车顶箱收纳 ====================
+  function initPacking() {
+    const car = state.car;
+    state.trunkGrid = Array.from({ length: car.trunkRows }, () => Array(car.trunkCols).fill(null));
+    state.roofGrid = Array(car.roofCols).fill(null);
+    state.placedItems.clear();
+    state.activeItemId = ITEMS[0].id;
+    state.activeShape = cloneShape(ITEMS[0].shape);
+
+    document.getElementById('pack-car-name').textContent = `${car.name} · ${state.destination.country}行囊`;
+    document.getElementById('roof-box-wrap').style.display = car.roofCols > 0 ? 'block' : 'none';
+    renderPackingUI();
+  }
+
+  function cloneShape(shape) { return shape.map((r) => [...r]); }
+
+  function rotateShape(shape) {
+    const rows = shape.length, cols = shape[0].length;
+    const res = Array.from({ length: cols }, () => Array(rows).fill(0));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) res[c][rows - 1 - r] = shape[r][c];
+    return res;
+  }
+
+  function isVipCell(r, c) {
+    return state.car.vipCells.some(([vr, vc]) => vr === r && vc === c);
+  }
+
+  function canPlaceInTrunk(shape, startR, startC) {
+    for (let r = 0; r < shape.length; r++) {
+      for (let c = 0; c < shape[0].length; c++) {
+        if (!shape[r][c]) continue;
+        const nr = startR + r, nc = startC + c;
+        if (nr < 0 || nc < 0 || nr >= state.car.trunkRows || nc >= state.car.trunkCols) return false;
+        if (state.trunkGrid[nr][nc] !== null) return false;
+      }
+    }
+    return true;
+  }
+
+  function canPlaceInRoof(item, shape, startC) {
+    if (!item.roofAllowed || state.car.roofCols === 0) return false;
+    const len = item.id === 'tent' ? 2 : Math.max(shape.length, shape[0].length);
+    if (startC + len > state.car.roofCols) return false;
+    for (let c = startC; c < startC + len; c++) if (state.roofGrid[c] !== null) return false;
+    return true;
+  }
+
+  function placeInTrunk(item, shape, startR, startC) {
+    const cells = [];
+    let inVip = false;
+    for (let r = 0; r < shape.length; r++) {
+      for (let c = 0; c < shape[0].length; c++) {
+        if (!shape[r][c]) continue;
+        const nr = startR + r, nc = startC + c;
+        state.trunkGrid[nr][nc] = item.id;
+        cells.push([nr, nc]);
+        if (isVipCell(nr, nc)) inVip = true;
+      }
+    }
+    state.placedItems.set(item.id, { zone: 'trunk', cells, inVip });
+  }
+
+  function placeInRoof(item, shape, startC) {
+    const len = item.id === 'tent' ? 2 : Math.max(shape.length, shape[0].length);
+    const cells = [];
+    for (let c = startC; c < startC + len; c++) {
+      state.roofGrid[c] = item.id;
+      cells.push([0, c]);
+    }
+    state.placedItems.set(item.id, { zone: 'roof', cells, inVip: false });
+  }
+
+  function removePlacedItem(itemId) {
+    const info = state.placedItems.get(itemId);
+    if (!info) return;
+    if (info.zone === 'trunk') info.cells.forEach(([r, c]) => { state.trunkGrid[r][c] = null; });
+    else info.cells.forEach(([, c]) => { state.roofGrid[c] = null; });
+    state.placedItems.delete(itemId);
+    const item = ITEMS.find((i) => i.id === itemId);
+    state.activeItemId = item.id;
+    state.activeShape = cloneShape(item.shape);
+  }
+
+  function selectNextUnplaced() {
+    const next = ITEMS.find((i) => !state.placedItems.has(i.id));
+    if (next) {
+      state.activeItemId = next.id;
+      state.activeShape = cloneShape(next.shape);
+    } else {
+      state.activeItemId = null;
+      state.activeShape = null;
+    }
+  }
+
+  function autoPack() {
+    SFX.pack();
+    initPacking();
+    const priority = ['guitar', 'jacket', 'camera', 'fuel', 'tea', 'snacks', 'tent', 'soda', 'wrench'];
+    for (const id of priority) {
+      const item = ITEMS.find((i) => i.id === id);
+      if (!item) continue;
+      let placed = false;
+      if (item.roofAllowed && state.car.roofCols > 0 && ['guitar', 'jacket', 'fuel', 'tent'].includes(id)) {
+        for (let c = 0; c < state.car.roofCols; c++) {
+          if (canPlaceInRoof(item, item.shape, c)) {
+            placeInRoof(item, item.shape, c);
+            placed = true;
+            break;
+          }
+        }
+      }
+      if (placed) continue;
+      let sh = cloneShape(item.shape);
+      outer: for (let rot = 0; rot < 4; rot++) {
+        for (let r = 0; r < state.car.trunkRows; r++) {
+          for (let c = 0; c < state.car.trunkCols; c++) {
+            if (canPlaceInTrunk(sh, r, c)) {
+              placeInTrunk(item, sh, r, c);
+              placed = true;
+              break outer;
+            }
+          }
+        }
+        sh = rotateShape(sh);
+      }
+    }
+    selectNextUnplaced();
+    renderPackingUI();
+  }
+
+  function renderPackingUI() {
+    const car = state.car;
+    const placedCount = state.placedItems.size;
+    document.getElementById('pack-slot-info').textContent = `已装 ${placedCount} 件装备 · 车顶 ${state.roofGrid.filter(Boolean).length}/${car.roofCols}`;
+    document.getElementById('btn-start-drive').disabled = placedCount === 0;
+
+    if (car.roofCols > 0) {
+      const roofEl = document.getElementById('roof-grid');
+      roofEl.style.gridTemplateColumns = `repeat(${car.roofCols}, 48px)`;
+      roofEl.innerHTML = '';
+      for (let c = 0; c < car.roofCols; c++) {
+        const cell = document.createElement('div');
+        const itemId = state.roofGrid[c];
+        cell.className = 'grid-cell' + (itemId ? ' filled' : '');
+        if (itemId) {
+          const item = ITEMS.find((i) => i.id === itemId);
+          cell.style.background = item.bg;
+          cell.style.borderColor = item.color;
+          cell.innerHTML = `${item.icon}<span class="cell-badge">顶</span>`;
+        }
+        cell.addEventListener('click', () => {
+          if (itemId) { SFX.click(); removePlacedItem(itemId); renderPackingUI(); return; }
+          if (!state.activeItemId) return;
+          const activeItem = ITEMS.find((i) => i.id === state.activeItemId);
+          if (canPlaceInRoof(activeItem, state.activeShape, c)) {
+            SFX.pack(); placeInRoof(activeItem, state.activeShape, c); selectNextUnplaced(); renderPackingUI();
+          } else SFX.tone(180, 0.08, 'sawtooth', 0.05);
+        });
+        roofEl.appendChild(cell);
+      }
+    }
+
+    const trunkEl = document.getElementById('trunk-grid');
+    trunkEl.style.gridTemplateColumns = `repeat(${car.trunkCols}, 48px)`;
+    trunkEl.innerHTML = '';
+    for (let r = 0; r < car.trunkRows; r++) {
+      for (let c = 0; c < car.trunkCols; c++) {
+        const cell = document.createElement('div');
+        const itemId = state.trunkGrid[r][c];
+        const vip = isVipCell(r, c);
+        cell.className = `grid-cell ${vip ? 'vip-cell' : ''} ${itemId ? 'filled' : ''}`;
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        if (itemId) {
+          const item = ITEMS.find((i) => i.id === itemId);
+          cell.style.background = item.bg;
+          cell.style.borderColor = item.color;
+          cell.textContent = item.icon;
+        }
+        cell.addEventListener('mouseenter', () => previewTrunk(r, c));
+        cell.addEventListener('mouseleave', clearTrunkPreview);
+        cell.addEventListener('click', () => {
+          if (itemId) { SFX.click(); removePlacedItem(itemId); renderPackingUI(); return; }
+          if (!state.activeItemId) return;
+          const activeItem = ITEMS.find((i) => i.id === state.activeItemId);
+          if (canPlaceInTrunk(state.activeShape, r, c)) {
+            SFX.pack(); placeInTrunk(activeItem, state.activeShape, r, c); selectNextUnplaced(); renderPackingUI();
+          } else SFX.tone(180, 0.08, 'sawtooth', 0.05);
+        });
+        trunkEl.appendChild(cell);
+      }
+    }
+
+    const activeItem = ITEMS.find((i) => i.id === state.activeItemId);
+    if (activeItem) {
+      document.getElementById('sel-icon').textContent = activeItem.icon;
+      document.getElementById('sel-name').textContent = `${activeItem.name}${activeItem.roofAllowed ? '（可放车顶箱）' : ''}`;
+      document.getElementById('sel-desc').textContent = activeItem.desc;
+    } else {
+      document.getElementById('sel-icon').textContent = '✅';
+      document.getElementById('sel-name').textContent = '全部装备已装妥！';
+      document.getElementById('sel-desc').textContent = '点击下方按钮关上尾门，立刻出发';
+    }
+
+    const tray = document.getElementById('item-tray');
+    tray.innerHTML = '';
+    ITEMS.forEach((item) => {
+      const isPlaced = state.placedItems.has(item.id);
+      const isActive = state.activeItemId === item.id;
+      const shapeToDraw = isActive && state.activeShape ? state.activeShape : item.shape;
+      const el = document.createElement('div');
+      el.className = `tray-item ${isActive ? 'active' : ''} ${isPlaced ? 'placed' : ''}`;
+      const cols = shapeToDraw[0].length;
+      const cellsHtml = shapeToDraw.flat().map((v) => `<span class="mini-cell ${v ? 'on' : 'off'}"></span>`).join('');
+      el.innerHTML = `
+        ${item.roofAllowed && car.roofCols > 0 ? '<span class="roof-pill">可上顶</span>' : ''}
+        <div class="tray-top">
+          <span class="tray-emoji">${item.icon}</span>
+          <div class="mini-shape" style="grid-template-columns: repeat(${cols}, 7px);">${cellsHtml}</div>
+        </div>
+        <div class="tray-name">${item.name}</div>
+      `;
+      el.addEventListener('click', () => {
+        if (isPlaced) return;
+        SFX.click();
+        if (state.activeItemId === item.id) state.activeShape = rotateShape(state.activeShape);
+        else { state.activeItemId = item.id; state.activeShape = cloneShape(item.shape); }
+        renderPackingUI();
+      });
+      tray.appendChild(el);
+    });
+  }
+
+  function previewTrunk(startR, startC) {
+    clearTrunkPreview();
+    if (!state.activeItemId || !state.activeShape) return;
+    const ok = canPlaceInTrunk(state.activeShape, startR, startC);
+    const trunkEl = document.getElementById('trunk-grid');
+    for (let r = 0; r < state.activeShape.length; r++) {
+      for (let c = 0; c < state.activeShape[0].length; c++) {
+        if (!state.activeShape[r][c]) continue;
+        const cell = trunkEl.querySelector(`.grid-cell[data-r="${startR + r}"][data-c="${startC + c}"]`);
+        if (cell) cell.classList.add(ok ? 'preview-ok' : 'preview-bad');
+      }
+    }
+  }
+
+  function clearTrunkPreview() {
+    document.querySelectorAll('#trunk-grid .grid-cell').forEach((c) => c.classList.remove('preview-ok', 'preview-bad'));
+  }
+
+  // ==================== 3. 攻略副本驾驶与景点互动 ====================
+  function startRoadTrip() {
+    const car = state.car;
+    const dest = state.destination;
+    state.fuel = car.stats.fuelMax;
+    state.energy = car.stats.energyMax;
+    state.mood = car.stats.moodMax;
+    state.awd = false;
+    state.km = 0;
+    state.score = state.placedItems.size * 35 + (hasItem('wrench') ? 60 : 0);
+    state.photos = [];
+    state.scheduleLogs = [];
+    state.flags = {};
+    state.usedConsumables.clear();
+    state.awdUses = 0;
+    state.stopIndex = 0;
+    state.victory = false;
+
+    switchScreen('drive');
+    updateDriveHUD();
+    renderDriveDock();
+
+    if (roadCanvas) {
+      roadCanvas.configure({
+        car,
+        hasRoofLoad: state.roofGrid.some(Boolean),
+        progress: 0,
+        biome: dest.itinerary[0].biome,
+        awd: false,
+        speed: 1.15,
+      });
+    }
+
+    beginLegToNextStop();
+  }
+
+  function hasItem(itemId) {
+    return state.placedItems.has(itemId) && !state.usedConsumables.has(itemId);
+  }
+
+  function updateDriveHUD() {
+    const car = state.car;
+    const dest = state.destination;
+    const stop = dest.itinerary[Math.min(state.stopIndex, dest.itinerary.length - 1)];
+    const pct = Math.min(100, Math.round((state.km / dest.totalKm) * 100));
+
+    document.getElementById('hud-day-badge').textContent = `Day ${stop.day} · ${stop.location.split('·')[0].trim()}`;
+    document.getElementById('hud-km').textContent = `${state.km} / ${dest.totalKm} km`;
+    document.getElementById('hud-progress').style.width = `${pct}%`;
+
+    const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(v)));
+    state.fuel = clamp(state.fuel, car.stats.fuelMax);
+    state.energy = clamp(state.energy, car.stats.energyMax);
+    state.mood = clamp(state.mood, car.stats.moodMax);
+
+    document.getElementById('bar-fuel').style.width = `${(state.fuel / car.stats.fuelMax) * 100}%`;
+    document.getElementById('val-fuel').textContent = state.fuel;
+    document.getElementById('bar-energy').style.width = `${(state.energy / car.stats.energyMax) * 100}%`;
+    document.getElementById('val-energy').textContent = state.energy;
+    document.getElementById('bar-mood').style.width = `${(state.mood / car.stats.moodMax) * 100}%`;
+    document.getElementById('val-mood').textContent = state.mood;
+
+    const awdBtn = document.getElementById('btn-awd');
+    awdBtn.classList.toggle('active', state.awd);
+    awdBtn.setAttribute('aria-pressed', String(state.awd));
+    document.getElementById('awd-sub').textContent = state.awd ? '四驱已开启' : '标准两驱';
+    document.getElementById('dock-photo-count').textContent = `📸 ${state.photos.length} 张明信片`;
+
+    if (roadCanvas) {
+      roadCanvas.configure({ progress: state.km / dest.totalKm, awd: state.awd });
+    }
+  }
+
+  function renderDriveDock() {
+    const dock = document.getElementById('drive-dock');
+    dock.innerHTML = '';
+    for (const [itemId, info] of state.placedItems.entries()) {
+      const item = ITEMS.find((i) => i.id === itemId);
+      const used = state.usedConsumables.has(itemId);
+      const usable = item.consumable && !used;
+      const slot = document.createElement('button');
+      slot.className = `dock-slot ${usable ? 'usable' : ''} ${used ? 'used' : ''}`;
+      const shortNames = {
+        jacket: '冲锋衣',
+        camera: '相机',
+        fuel: '油桶',
+        tea: '红茶杯',
+        soda: '石榴汁',
+        snacks: '小鱼干',
+        tent: '露营帐',
+        guitar: '小吉他',
+        wrench: '工具包',
+      };
+      slot.innerHTML = `
+        ${info.inVip ? '<span class="vip-dot">VIP×2</span>' : ''}
+        <span class="dock-slot-icon">${item.icon}</span>
+        <span class="dock-slot-name">${shortNames[itemId] || item.name.slice(0, 3)}</span>
+      `;
+      slot.addEventListener('click', () => {
+        if (!usable) {
+          showToast(used ? `${item.name} 已使用完` : `${item.name}：在对应景点或互动中自动生效`);
+          return;
+        }
+        SFX.pack();
+        state.usedConsumables.add(itemId);
+        const mult = info.inVip ? 2 : 1;
+        if (item.useEffect.fuel) state.fuel += item.useEffect.fuel * mult;
+        if (item.useEffect.energy) state.energy += item.useEffect.energy * mult;
+        if (item.useEffect.mood) state.mood += item.useEffect.mood * mult;
+        updateDriveHUD();
+        renderDriveDock();
+        showToast(`使用了 ${item.icon} ${item.name}${mult > 1 ? '（VIP恒温翻倍！）' : ''}`);
+      });
+      dock.appendChild(slot);
+    }
+  }
+
+  function beginLegToNextStop() {
+    clearTimeout(cruiseTimer);
+    const dest = state.destination;
+
+    if (state.fuel <= 0 || state.energy <= 0) {
+      finishTrip(false);
+      return;
+    }
+    if (state.stopIndex >= dest.itinerary.length) {
+      state.km = dest.totalKm;
+      updateDriveHUD();
+      finishTrip(true);
+      return;
+    }
+
+    const nextStop = dest.itinerary[state.stopIndex];
+    if (roadCanvas) {
+      roadCanvas.paused = false;
+      roadCanvas.configure({ biome: nextStop.biome, speed: 1.35 });
+    }
+
+    const card = document.getElementById('event-card');
+    card.innerHTML = `
+      <div class="cruise-box">
+        <div class="cruise-emoji">${nextStop.emoji}</div>
+        <div style="font-size:15px;font-weight:800;color:var(--pine);">驶向 Day ${nextStop.day} · ${nextStop.location}</div>
+        <div style="font-size:12px;color:var(--ink-soft);">阿豚开着「${state.car.name}」穿越土耳其风光，请留意右侧 AWD 四驱模式…</div>
+      </div>
+    `;
+
+    cruiseTimer = setTimeout(() => {
+      state.km = nextStop.kmTarget;
+      const fuelCost = state.stopIndex === 0 ? 6 : 10 + (state.awd ? Math.round(state.car.stats.awdFuelCost * 0.4) : 0);
+      state.fuel -= fuelCost;
+      state.energy -= 6;
+      updateDriveHUD();
+
+      if (state.fuel <= 0 || state.energy <= 0) {
+        finishTrip(false);
+        return;
+      }
+      renderStopCard(nextStop);
+    }, 1050);
+  }
+
+  function renderStopCard(stop) {
+    if (roadCanvas) {
+      roadCanvas.paused = true;
+      roadCanvas.configure({ biome: stop.biome });
+    }
+
+    // 热气球 / 滑翔伞专属入口卡
+    if (stop.type === 'minigame_balloon') {
+      renderBalloonBriefing(stop);
+      return;
+    }
+    if (stop.type === 'minigame_paraglide') {
+      renderParaglideBriefing(stop);
+      return;
+    }
+
+    // 普通行程安排 / 景点事件卡
+    const card = document.getElementById('event-card');
+    const choicesHtml = stop.choices
+      .map((ch, idx) => {
+        let locked = false;
+        let badge = '';
+
+        if (ch.requireItem) {
+          if (hasItem(ch.requireItem)) badge = '✨ 装备彩蛋';
+          else { locked = true; badge = '未携带'; }
+        } else if (ch.requireAwdOrAuto) {
+          badge = state.awd ? 'AWD 已就绪' : '点击自动开 AWD';
+        } else if (ch.requireAwdOrCar) {
+          const isCarMatch = ch.requireAwdOrCar.includes(state.car.id);
+          if (isCarMatch || state.awd) badge = isCarMatch ? `${state.car.name} 专属` : 'AWD 已就绪';
+          else { badge = '需先开右侧 AWD'; locked = true; }
+        }
+
+        return `
+          <button class="choice-btn ${ch.isSpecial && !locked ? 'special' : ''} ${locked ? 'locked' : ''}" data-idx="${idx}" ${locked ? 'disabled' : ''}>
+            <div class="choice-main">
+              <span>${ch.label}</span>
+              ${badge ? `<span class="choice-tag">${badge}</span>` : ''}
+            </div>
+            <div class="choice-sub">${ch.sub}</div>
+          </button>
+        `;
+      })
+      .join('');
+
+    card.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="event-banner" style="background:${stop.artBg};">
+          <div class="event-emoji">${stop.emoji}</div>
+          <div>
+            <h3 class="event-title">${stop.title}</h3>
+            <p class="event-desc">${stop.desc}</p>
+          </div>
+        </div>
+        ${stop.guideTip ? `<div class="real-guide-tip">${stop.guideTip}</div>` : ''}
+      </div>
+      <div class="choice-list">${choicesHtml}</div>
+    `;
+
+    card.querySelectorAll('.choice-btn:not([disabled])').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        resolveChoice(stop, stop.choices[Number(btn.dataset.idx)]);
+      });
+    });
+  }
+
+  // ---------------- 热气球赛前行程选择 -> 启动小游戏 ----------------
+  function renderBalloonBriefing(stop) {
+    const hasJacket = hasItem('jacket');
+    const hasCamera = hasItem('camera');
+    const card = document.getElementById('event-card');
+    card.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="event-banner" style="background:${stop.artBg};">
+          <div class="event-emoji">${stop.emoji}</div>
+          <div>
+            <h3 class="event-title">${stop.title}</h3>
+            <p class="event-desc">${stop.desc}</p>
+          </div>
+        </div>
+        <div class="real-guide-tip">${stop.guideTip}</div>
+      </div>
+      <div class="choice-list">
+        <button id="btn-play-balloon" class="choice-btn special">
+          <div class="choice-main">
+            <span>🔥 05:15 登篮升空！（进入热气球控火体验）</span>
+            <span class="choice-tag">核心玩法</span>
+          </div>
+          <div class="choice-sub">
+            ${hasJacket ? '🧥 冲锋衣已生效(更稳) · ' : ''}${hasCamera ? '📸 相机已生效(+25%分)' : '掌控火焰高度，抓拍卡帕日出大片！'}
+          </div>
+        </button>
+        <button id="btn-chase-balloon" class="choice-btn">
+          <div class="choice-main">
+            <span>🚐 不坐热气球，开瓦罐车去爱情谷「地面追球」</span>
+            <span class="choice-tag">省预算玩法</span>
+          </div>
+          <div class="choice-sub">真实平替攻略：免高空费用，零距离拍人车与百球同框！</div>
+        </button>
+      </div>
+    `;
+
+    card.querySelector('#btn-play-balloon').addEventListener('click', () => {
+      SFX.awd(true);
+      activeMiniGameCleanup = MINIGAMES.runBalloonGame(card, {
+        hasJacket,
+        hasCamera,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.mood += res.mood;
+          state.energy += res.energy;
+          state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day 2 卡帕多奇亚热气球日出飞行（${res.grade}级出片）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, {
+            result: res.summary,
+            fuel: 0,
+            energy: res.energy,
+            mood: res.mood,
+            score: bonusScore,
+            photo: res.photo,
+          });
+        },
+      });
+    });
+
+    card.querySelector('#btn-chase-balloon').addEventListener('click', () => {
+      SFX.shutter();
+      const photo = {
+        id: 'tr_balloon_ground',
+        title: '爱情谷瓦罐追球',
+        palette: ['#F5CBA7', '#E05A47', '#5E548E'],
+        icon: '🎈',
+        caption: '坐在瓦罐车顶看上百只热气球从头顶飘过',
+      };
+      state.fuel -= 6;
+      state.mood += 24;
+      state.score += 200;
+      state.photos.push(photo);
+      state.scheduleLogs.push('Day 2 清晨开瓦罐车赴爱情谷「地面追热气球」');
+      updateDriveHUD();
+      renderOutcomeCard(stop, {
+        result: '真实平替神操作！你把四驱瓦罐停在爱情谷山坡上，坐在车顶喝着热茶，看着上百只热气球从头顶缓缓飘过！',
+        fuel: -6,
+        energy: 0,
+        mood: 24,
+        score: 200,
+        photo,
+      });
+    });
+  }
+
+  // ---------------- 费特希耶滑翔伞场次选择 -> 启动小游戏 ----------------
+  function renderParaglideBriefing(stop) {
+    const hasJacket = hasItem('jacket');
+    const hasCamera = hasItem('camera');
+    const card = document.getElementById('event-card');
+    card.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="event-banner" style="background:${stop.artBg};">
+          <div class="event-emoji">${stop.emoji}</div>
+          <div>
+            <h3 class="event-title">${stop.title}</h3>
+            <p class="event-desc">${stop.desc}</p>
+          </div>
+        </div>
+        <div class="real-guide-tip">${stop.guideTip}</div>
+      </div>
+      <div class="choice-list">
+        <button id="btn-fly-noon" class="choice-btn special">
+          <div class="choice-main">
+            <span>☀️ 预约 11:30 果冻蓝黄金场次起飞！</span>
+            <span class="choice-tag">核心玩法</span>
+          </div>
+          <div class="choice-sub">太阳直射死海最透亮 · 迎风滑翔穿环 + 航拍打卡</div>
+        </button>
+        <button id="btn-fly-sunset" class="choice-btn special">
+          <div class="choice-main">
+            <span>🌅 预约 16:30 海上落日浪漫场次起飞！</span>
+            <span class="choice-tag">浪漫加分</span>
+          </div>
+          <div class="choice-sub">避开正午暴晒 · 晚霞映海面，心情额外 +8</div>
+        </button>
+      </div>
+    `;
+
+    const launchFlight = (slotName, extraMood) => {
+      SFX.awd(true);
+      activeMiniGameCleanup = MINIGAMES.runParaglideGame(card, {
+        hasJacket,
+        hasCamera,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          state.score += bonusScore;
+          state.mood += res.mood + extraMood;
+          state.energy += res.energy;
+          state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day 4 费特希耶 ${slotName} 1969m 滑翔伞（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, {
+            result: res.summary,
+            fuel: 0,
+            energy: res.energy,
+            mood: res.mood + extraMood,
+            score: bonusScore,
+            photo: res.photo,
+          });
+        },
+      });
+    };
+
+    card.querySelector('#btn-fly-noon').addEventListener('click', () => launchFlight('11:30 果冻蓝场', 0));
+    card.querySelector('#btn-fly-sunset').addEventListener('click', () => launchFlight('16:30 落日场', 8));
+  }
+
+  function resolveChoice(stop, ch) {
+    if (ch.requireAwdOrAuto && !state.awd) {
+      state.awd = true;
+      state.awdUses++;
+      SFX.awd(true);
+    } else if (ch.photo) {
+      SFX.shutter();
+    } else {
+      SFX.click();
+    }
+
+    if (ch.consumeItem) {
+      state.usedConsumables.add(ch.consumeItem);
+      renderDriveDock();
+    }
+    if (ch.setFlag) state.flags[ch.setFlag] = true;
+
+    let { fuel = 0, energy = 0, mood = 0, score = 0 } = ch.effects || {};
+    if (state.car.id === 'nordic' && energy > 0) energy = Math.round(energy * 1.2);
+    if (state.car.id === 'wilderness' && stop.isRoughRoad && fuel < 0) fuel = Math.round(fuel * 0.4);
+    if (state.car.id === 'shootingbrake' && ch.photo) score = Math.round(score * 1.3);
+
+    state.fuel += fuel;
+    state.energy += energy;
+    state.mood += mood;
+    state.score += score;
+
+    if (ch.photo && !state.photos.some((p) => p.id === ch.photo.id)) {
+      state.photos.push(ch.photo);
+    }
+    if (ch.scheduleLog) state.scheduleLogs.push(ch.scheduleLog);
+
+    updateDriveHUD();
+    renderOutcomeCard(stop, { result: ch.result, fuel, energy, mood, score, photo: ch.photo });
+  }
+
+  function renderOutcomeCard(stop, { result, fuel, energy, mood, score, photo }) {
+    const pills = [];
+    if (fuel) pills.push(`<span class="delta-pill ${fuel < 0 ? 'neg' : ''}">⛽ ${fuel > 0 ? '+' : ''}${fuel}</span>`);
+    if (energy) pills.push(`<span class="delta-pill ${energy < 0 ? 'neg' : ''}">🔋 ${energy > 0 ? '+' : ''}${energy}</span>`);
+    if (mood) pills.push(`<span class="delta-pill ${mood < 0 ? 'neg' : ''}">😊 ${mood > 0 ? '+' : ''}${mood}</span>`);
+    if (score) pills.push(`<span class="delta-pill">⭐ +${score} 分</span>`);
+    if (photo) pills.push(`<span class="delta-pill">📸 已收录《${photo.title}》</span>`);
+
+    const isLast = state.stopIndex >= state.destination.itinerary.length - 1;
+    const card = document.getElementById('event-card');
+    card.innerHTML = `
+      <div class="outcome-box">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:var(--pine);margin-bottom:7px;">${stop.emoji} Day ${stop.day} 攻略打卡完成</div>
+          <div class="outcome-text">${result}</div>
+          <div class="delta-pills" style="margin-top:9px;">${pills.join('')}</div>
+        </div>
+        <button id="btn-next-leg" class="btn-primary">${isLast ? '生成我的土耳其攻略手账 ✨' : `驶向 Day ${stop.day + 1} 下一站 →`}</button>
+      </div>
+    `;
+
+    card.querySelector('#btn-next-leg').addEventListener('click', () => {
+      SFX.click();
+      state.stopIndex++;
+      beginLegToNextStop();
+    });
+  }
+
+  // ==================== 4. 攻略手账结算 ====================
+  function finishTrip(victory) {
+    state.victory = victory;
+    if (victory) {
+      state.score += state.fuel * 2 + state.mood * 2 + state.photos.length * 100;
+      SFX.win();
+    }
+
+    if (!victory) state.title = '安纳托利亚佛系露营家';
+    else if (state.photos.length >= 4) state.title = '土耳其双飞摄影天花板';
+    else if (state.photos.some((p) => p.id === 'tr_balloon') && state.photos.some((p) => p.id === 'tr_paraglide')) {
+      state.title = '热气球×滑翔伞双满贯旅人';
+    } else if (state.awdUses >= 2 || state.awd) state.title = 'D400 瓦罐四驱老司机';
+    else state.title = '星月环线松弛感旅人';
+
+    document.getElementById('result-heading').textContent = victory
+      ? `🎉 顺利通关${state.destination.country} ${state.destination.days} 日攻略！`
+      : '⛺ 半路停靠，提前开启野营！';
+    document.getElementById('result-sub').textContent = victory
+      ? `总里程 ${state.km} km · 收录 ${state.photos.length} 张明信片 · 评分 ${state.score}`
+      : `${state.fuel <= 0 ? '油箱见底' : '阿豚有点犯困'}，记得下次多带油桶或土耳其红茶哦`;
+
+    switchScreen('result');
+    window.PosterGenerator.render(document.getElementById('poster-canvas'), state);
+  }
+
+  // ==================== 5. 攻略地图预览与手机保存 ====================
+  let lastMapDataUrl = '';
+  const mapModal = document.getElementById('map-modal');
+
+  function openGuideMapModal() {
+    SFX.shutter();
+    lastMapDataUrl = window.GuideMapGenerator.renderDataUrl(state);
+    document.getElementById('map-preview-img').src = lastMapDataUrl;
+    mapModal.classList.add('open');
+    mapModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeGuideMapModal() {
+    SFX.click();
+    mapModal.classList.remove('open');
+    mapModal.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('btn-drive-map').addEventListener('click', openGuideMapModal);
+  document.getElementById('btn-open-map-result').addEventListener('click', openGuideMapModal);
+  document.getElementById('btn-close-map').addEventListener('click', closeGuideMapModal);
+  mapModal.addEventListener('click', (e) => {
+    if (e.target === mapModal) closeGuideMapModal();
+  });
+
+  document.getElementById('btn-download-map').addEventListener('click', () => {
+    if (!lastMapDataUrl) return;
+    SFX.pack();
+    const link = document.createElement('a');
+    link.download = `${state.destination.id}-roadtrip-guide-map-${Date.now()}.png`;
+    link.href = lastMapDataUrl;
+    link.click();
+  });
+
+  // ==================== 按钮绑定 ====================
+  document.getElementById('btn-mute').addEventListener('click', (e) => {
+    SFX.muted = !SFX.muted;
+    e.currentTarget.textContent = SFX.muted ? '🔇' : '🔊';
+  });
+
+  document.getElementById('btn-to-pack').addEventListener('click', () => {
+    SFX.click();
+    initPacking();
+    switchScreen('pack');
+  });
+
+  document.getElementById('btn-back-select').addEventListener('click', () => {
+    SFX.click();
+    switchScreen('select');
+  });
+
+  document.getElementById('btn-rotate').addEventListener('click', () => {
+    if (!state.activeShape) return;
+    SFX.click();
+    state.activeShape = rotateShape(state.activeShape);
+    renderPackingUI();
+  });
+
+  document.getElementById('btn-clear-pack').addEventListener('click', () => {
+    SFX.click();
+    initPacking();
+  });
+
+  document.getElementById('btn-autopack').addEventListener('click', autoPack);
+
+  document.getElementById('btn-start-drive').addEventListener('click', () => {
+    SFX.awd(true);
+    startRoadTrip();
+  });
+
+  document.getElementById('btn-awd').addEventListener('click', () => {
+    state.awd = !state.awd;
+    if (state.awd) state.awdUses++;
+    SFX.awd(state.awd);
+    updateDriveHUD();
+    showToast(state.awd ? 'AWD 全时四驱已开启 · 抓地力 MAX' : '已切回标准两驱 · 长途更省油');
+    const stop = state.destination.itinerary[state.stopIndex];
+    if (roadCanvas && roadCanvas.paused && stop && !activeMiniGameCleanup && document.querySelector('#event-card .choice-list')) {
+      renderStopCard(stop);
+    }
+  });
+
+  document.getElementById('btn-download-poster').addEventListener('click', () => {
+    SFX.shutter();
+    const canvas = document.getElementById('poster-canvas');
+    const link = document.createElement('a');
+    link.download = `turkey-wagon-guide-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', () => {
+    SFX.click();
+    switchScreen('select');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'r' && screens.pack.classList.contains('active') && state.activeShape) {
+      SFX.click();
+      state.activeShape = rotateShape(state.activeShape);
+      renderPackingUI();
+    }
+  });
+
+  // 初始化首页
+  renderDestinations();
+  renderRoutePreview();
+  renderCarList();
+})();
