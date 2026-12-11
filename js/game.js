@@ -295,7 +295,7 @@
     state.activeItemId = ITEMS[0].id;
     state.activeShape = cloneShape(ITEMS[0].shape);
 
-    document.getElementById('pack-car-name').textContent = `${car.name} · ${state.destination.country}${state.plan.durationLabel}`;
+    document.getElementById('pack-car-name').textContent = `${car.name} · ${state.plan.durationLabel}`;
     document.getElementById('pack-guide-hint').innerHTML = `${state.destination.flag} <strong>${state.plan.durationLabel}装箱攻略：</strong>${state.plan.packingHint}`;
     document.getElementById('btn-start-drive').textContent = `关上尾门，开启 ${state.plan.durationLabel} 漫游！🚐`;
     document.getElementById('roof-box-wrap').style.display = car.roofCols > 0 ? 'block' : 'none';

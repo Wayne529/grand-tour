@@ -122,6 +122,8 @@ html, body {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-soft:active { background: var(--mint); }
@@ -132,8 +134,10 @@ html, body {
   background: transparent;
   color: var(--ink-soft);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sticky-footer {
@@ -577,19 +581,50 @@ html, body {
 
 /* ==================== 2. 后备箱收纳界面 ==================== */
 .pack-topbar {
-  padding: 12px 16px 8px;
-  padding-right: 104px;
+  padding: 10px 12px;
+  padding-right: 98px;
+  min-height: 58px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   border-bottom: 1px solid var(--border);
   background: var(--paper);
   flex-shrink: 0;
 }
 
-.pack-title-wrap { text-align: center; }
-.pack-car-name { font-size: 15px; font-weight: 800; color: var(--pine); }
-.pack-slot-info { font-size: 11px; color: var(--ink-soft); }
+.pack-title-wrap {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.pack-car-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pine);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pack-slot-info {
+  font-size: 11px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+.pack-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-autopack-pill {
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: 11px;
+  border-color: var(--pine-light);
+  background: #FFFDF8;
+}
 
 .pack-workspace {
   flex: 1;
@@ -702,15 +737,18 @@ html, body {
 }
 
 .pack-steps-pill {
+  flex: 1;
   display: flex;
   justify-content: space-between;
-  gap: 6px;
-  font-size: 10.5px;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--pine);
   background: #EEF7F2;
   border-radius: 10px;
-  padding: 5px 10px;
+  padding: 6px 10px;
+  white-space: nowrap;
 }
 
 .selected-bar {
@@ -739,6 +777,8 @@ html, body {
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .btn-icon.danger { color: var(--coral); }
 
