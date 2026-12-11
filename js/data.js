@@ -86,10 +86,10 @@ window.GAME_DATA = (() => {
       categoryLabel: '人类',
       tag: '户外潮搭',
       icon: '🕶️',
-      bg: '#E2F1EE',
-      accent: '#1F5C55',
-      handColor: '#EBB991',
-      sleeveColor: '#234F4A',
+      bg: '#DCECEB',
+      accent: '#24313A',
+      handColor: '#F0C09B',
+      sleeveColor: '#F5F2EB',
       perkText: '体能拉满 · 户外项目 +8😊',
     },
     {
@@ -502,20 +502,35 @@ window.GAME_DATA = (() => {
       `;
     } else if (c.id === 'athlete') {
       inner = `
-        <path d="M16 76 C19 58, 30 54, 44 54 C58 54, 69 58, 72 76 Z" fill="#234F4A"/>
-        <path d="M24 57 L34 55 L34 76 L21 76 Z" fill="#E05A47"/>
-        <path d="M64 57 L54 55 L54 76 L67 76 Z" fill="#E05A47"/>
-        <line x1="44" y1="54" x2="44" y2="76" stroke="#C8F169" stroke-width="2.4"/>
-        <path d="M35 53 L44 59 L53 53 L51 60 L37 60 Z" fill="#1A3A36"/>
-        <circle cx="44" cy="38" r="16.5" fill="#EBB991" stroke="#9B6A44" stroke-width="1.4"/>
-        <path d="M27 34 C27 20, 38 14, 51 16 C61 18, 63 26, 61 35 C58 27, 51 24, 42 24 C34 24, 30 28, 27 34 Z" fill="#1E2226"/>
-        <path d="M31 24 L37 16 L45 21 L53 15 L57 24" fill="#1E2226"/>
-        <rect x="28.5" y="34.5" width="13.5" height="7.5" rx="3" fill="#1A2630" stroke="#F6C85F" stroke-width="1.4"/>
-        <rect x="46" y="34.5" width="13.5" height="7.5" rx="3" fill="#1A2630" stroke="#F6C85F" stroke-width="1.4"/>
-        <line x1="42" y1="37.5" x2="46" y2="37.5" stroke="#F6C85F" stroke-width="1.6"/>
-        <line x1="31" y1="36.8" x2="36" y2="36.8" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/>
-        <line x1="48.5" y1="36.8" x2="53.5" y2="36.8" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M39 48 Q45 51.5 50 47.5" fill="none" stroke="#6E4427" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- 宽肩 Gorpcore 拼色机能冲锋衣（米白 + 石墨灰 + 落日橙拉链） -->
+        <path d="M14 78 C16 61, 27 55, 44 55 C61 55, 72 61, 74 78 Z" fill="#F5F2EB" stroke="#252D35" stroke-width="1.3"/>
+        <path d="M14 78 C16 62, 24 57, 32 56 L30 78 Z" fill="#252D35"/>
+        <path d="M74 78 C72 62, 64 57, 56 56 L58 78 Z" fill="#252D35"/>
+        <!-- 立领与半开拉链 -->
+        <path d="M35 53 L44 59 L53 53 L52 62 L44 65 L36 62 Z" fill="#252D35"/>
+        <line x1="44" y1="59" x2="44" y2="75" stroke="#E86A33" stroke-width="2.3" stroke-linecap="round"/>
+        <!-- 户外斜挎机能胸包肩带 -->
+        <path d="M27 57 L59 78" stroke="#1E252C" stroke-width="5.2" stroke-linecap="round"/>
+        <rect x="40" y="64" width="6.5" height="4.5" rx="1.2" transform="rotate(33 43 66)" fill="#E86A33"/>
+        <!-- 胸前极简山峰徽标 -->
+        <path d="M51 66 L54 62 L57 66 Z" fill="#252D35" opacity="0.75"/>
+        <!-- 脖颈与双耳（含无线运动耳机细节） -->
+        <rect x="39.5" y="48" width="9" height="9" rx="3" fill="#E3AE87"/>
+        <ellipse cx="28.5" cy="39" rx="3.2" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="1"/>
+        <ellipse cx="59.5" cy="39" rx="3.2" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="1"/>
+        <circle cx="59.5" cy="40.5" r="1.5" fill="#FFFDF8"/>
+        <!-- 立体下颌线型男脸型 -->
+        <path d="M29.5 34 C29.5 22, 58.5 22, 58.5 34 C58.5 44, 52.5 52, 44 52.5 C35.5 52, 29.5 44, 29.5 34 Z" fill="#F0C09B" stroke="#A6744E" stroke-width="1.2"/>
+        <!-- 现代蓬松背头 / 两侧清爽渐层发型 -->
+        <path d="M28.5 35 C27 25, 31 15, 44 14.5 C55 14, 61.5 21, 59.5 35 C58 29, 55.5 26, 51 25 C45 24, 38 25.5, 32 28.5 C30 30, 29.2 32.5, 28.5 35 Z" fill="#1D2228"/>
+        <path d="M34 21 C40 16.5, 49 16.5, 55 21.5" fill="none" stroke="#45505C" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M39 23.5 C44 21, 50 21.5, 53 24" fill="none" stroke="#36404A" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- 一体式流线运动墨镜（Oakley 镀膜蓝光反光） -->
+        <path d="M29.5 34 C34 32, 54 32, 58.5 34 L57.5 39.8 C54.5 42.2, 47.5 41.8, 45.2 39.2 L44 38.2 L42.8 39.2 C40.5 41.8, 33.5 42.2, 30.5 39.8 Z" fill="#16212B" stroke="#2D3D4C" stroke-width="1.2"/>
+        <path d="M33 35.5 L39 39.5 M48 35 L54 39" stroke="#7AD9F5" stroke-width="1.7" stroke-linecap="round" opacity="0.82"/>
+        <path d="M31.5 34.4 Q44 33 56.5 34.4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.9"/>
+        <!-- 阳光自信微笑 -->
+        <path d="M39.5 45.8 Q44.5 49 49 45.5" fill="none" stroke="#7A4B2E" stroke-width="1.7" stroke-linecap="round"/>
       `;
     } else {
       inner = `
@@ -556,7 +571,7 @@ window.GAME_DATA = (() => {
         panda: { coat: '#262A2E', pants: '#262A2E', scarf: '#E05A47' },
         shiba: { coat: '#DF9342', pants: '#8C4E19', scarf: '#D94B3D' },
         coder: { coat: '#2F4D6D', pants: '#262E38', scarf: '#4D7A67' },
-        athlete: { coat: '#234F4A', pants: '#1F2429', scarf: '#E05A47' },
+        athlete: { coat: '#F5F2EB', pants: '#252D35', scarf: '#252D35' },
         film_girl: { coat: '#FFF3E0', pants: '#5C4B3B', scarf: '#E05A47' },
       };
       const o = outfitMap[id] || outfitMap.capybara;
@@ -587,10 +602,16 @@ window.GAME_DATA = (() => {
         ctx.moveTo(-14, -4); ctx.lineTo(14, -4);
         ctx.stroke();
       } else if (id === 'athlete') {
-        ctx.strokeStyle = '#C8F169';
+        // 拼色机能冲锋衣拉链 + 斜挎胸包带
+        ctx.strokeStyle = '#E86A33';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(0, -19); ctx.lineTo(0, 13);
+        ctx.moveTo(0, -19); ctx.lineTo(0, 6);
+        ctx.stroke();
+        ctx.strokeStyle = '#252D35';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-12, -17); ctx.lineTo(12, 11);
         ctx.stroke();
       } else if (id === 'film_girl') {
         ctx.fillStyle = '#2E3439';
@@ -680,13 +701,28 @@ window.GAME_DATA = (() => {
       ctx.fillRect(1.5, -3, 8, 5.5); ctx.strokeRect(1.5, -3, 8, 5.5);
       ctx.beginPath(); ctx.moveTo(-1.5, -0.5); ctx.lineTo(1.5, -0.5); ctx.stroke();
     } else if (id === 'athlete') {
-      ctx.fillStyle = '#EBB991';
-      ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1E2226';
-      ctx.beginPath(); ctx.arc(0, -4, 13, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
-      ctx.fillStyle = '#1A2630'; ctx.strokeStyle = '#F6C85F'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.roundRect(-10, -4, 9, 5.2, 2); ctx.roundRect(1, -4, 9, 5.2, 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-1, -1.5); ctx.lineTo(1, -1.5); ctx.stroke();
+      ctx.fillStyle = '#F0C09B';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.5, 11.5, 12.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1D2228';
+      ctx.beginPath();
+      ctx.moveTo(-12, -2);
+      ctx.quadraticCurveTo(-13, -15, 0, -15.5);
+      ctx.quadraticCurveTo(13, -15, 12, -2);
+      ctx.quadraticCurveTo(6, -8, -12, -2);
+      ctx.fill();
+      // 流线一体运动墨镜 + 冰蓝反光
+      ctx.fillStyle = '#16212B';
+      ctx.beginPath();
+      ctx.roundRect(-11, -4.5, 22, 6, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#7AD9F5';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-8, -3); ctx.lineTo(-4, 0.2);
+      ctx.moveTo(3, -3); ctx.lineTo(7, 0.2);
+      ctx.stroke();
     } else {
       ctx.fillStyle = '#5C3828';
       ctx.beginPath(); ctx.arc(0, 1, 13.5, 0, Math.PI * 2); ctx.fill();
@@ -806,7 +842,7 @@ window.GAME_DATA = (() => {
       panda: { coat: '#262A2E', pants: '#262A2E', scarf: '#E05A47' },
       shiba: { coat: '#DF9342', pants: '#8C4E19', scarf: '#D94B3D' },
       coder: { coat: '#2F4D6D', pants: '#262E38', scarf: '#4D7A67' },
-      athlete: { coat: '#234F4A', pants: '#1F2429', scarf: '#E05A47' },
+      athlete: { coat: '#F5F2EB', pants: '#252D35', scarf: '#252D35' },
       film_girl: { coat: '#FFF3E0', pants: '#5C4B3B', scarf: '#E05A47' },
     };
     const o = outfitMap[id] || outfitMap.capybara;
@@ -849,11 +885,10 @@ window.GAME_DATA = (() => {
         <line x1="-1.5" y1="-0.5" x2="1.5" y2="-0.5" stroke="#1E242B" stroke-width="1.6"/>`;
     } else if (id === 'athlete') {
       headSvg = `
-        <circle cx="0" cy="0" r="12.5" fill="#EBB991" stroke="#9B6A44" stroke-width="1.1"/>
-        <path d="M-13 -4 C-12 -16, 12 -16, 13 -4 C7 -8, -7 -8, -13 -4 Z" fill="#1E2226"/>
-        <rect x="-10" y="-4" width="9" height="5.2" rx="2" fill="#1A2630" stroke="#F6C85F" stroke-width="1.2"/>
-        <rect x="1" y="-4" width="9" height="5.2" rx="2" fill="#1A2630" stroke="#F6C85F" stroke-width="1.2"/>
-        <line x1="-1" y1="-1.5" x2="1" y2="-1.5" stroke="#F6C85F" stroke-width="1.3"/>`;
+        <ellipse cx="0" cy="0.5" rx="11.5" ry="12.5" fill="#F0C09B" stroke="#A6744E" stroke-width="1"/>
+        <path d="M-12 -2 Q-13 -15 0 -15.5 Q13 -15 12 -2 Q6 -8 -12 -2 Z" fill="#1D2228"/>
+        <rect x="-11" y="-4.5" width="22" height="6" rx="3" fill="#16212B"/>
+        <path d="M-8 -3 L-4 0.2 M3 -3 L7 0.2" stroke="#7AD9F5" stroke-width="1.4" stroke-linecap="round"/>`;
     } else {
       headSvg = `
         <circle cx="0" cy="1" r="13.5" fill="#5C3828"/>
@@ -883,7 +918,7 @@ window.GAME_DATA = (() => {
       id === 'coder'
         ? `<path d="M-7 -18 L-7 12 M7 -18 L7 12 M-14 -4 L14 -4" stroke="#6FA38D" stroke-width="1.6"/>`
         : id === 'athlete'
-          ? `<line x1="0" y1="-19" x2="0" y2="13" stroke="#C8F169" stroke-width="2.2"/>`
+          ? `<line x1="0" y1="-19" x2="0" y2="6" stroke="#E86A33" stroke-width="2.2"/><line x1="-12" y1="-17" x2="12" y2="11" stroke="#252D35" stroke-width="3.5" stroke-linecap="round"/>`
           : id === 'film_girl'
             ? `<rect x="-7" y="-7" width="14" height="9" rx="2" fill="#2E3439"/><circle cx="0" cy="-2.5" r="2.5" fill="#70A9C7"/>`
             : '';
@@ -939,9 +974,10 @@ window.GAME_DATA = (() => {
     if (id === 'athlete') {
       return `
         <g transform="translate(114, 36)">
-          <circle cx="9" cy="7.5" r="6" fill="#EBB991"/>
-          <path d="M3 6.5 C4 0.5, 14 0.5, 15 5.5 C12 3.5, 6 3.5, 3 6.5 Z" fill="#1E2226"/>
-          <rect x="9" y="5.2" width="7.2" height="3.2" rx="1.2" fill="#1A2630" stroke="#F6C85F" stroke-width="0.8"/>
+          <ellipse cx="9" cy="7.8" rx="5.5" ry="6" fill="#F0C09B"/>
+          <path d="M3.5 6.5 C3.5 0, 14.5 0, 14.8 5.8 C11.5 3, 6.5 3.5, 3.5 6.5 Z" fill="#1D2228"/>
+          <rect x="8.8" y="5" width="7.8" height="3.2" rx="1.6" fill="#16212B"/>
+          <line x1="11" y1="5.8" x2="14.5" y2="7.4" stroke="#7AD9F5" stroke-width="0.9" stroke-linecap="round"/>
         </g>`;
     }
     if (id === 'film_girl') {
