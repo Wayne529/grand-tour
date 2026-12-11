@@ -594,16 +594,45 @@ html, body {
 .car-spec-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--cream-deep); color: var(--pine); }
 .car-spec-pill.perk { background: #FFF2ED; color: var(--coral); }
 
-/* ==================== 2. 后备箱收纳界面 ==================== */
+/* ==================== 2. 沉浸式掀尾门后备箱收纳界面 ==================== */
+#screen-pack {
+  position: relative;
+  background: #222926;
+}
+
+.pack-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.pack-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(12px) brightness(0.76);
+  transform: scale(1.08);
+}
+
+.pack-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(24, 30, 28, 0.56) 0%, rgba(28, 34, 31, 0.72) 100%);
+}
+
 .pack-topbar {
+  position: relative;
+  z-index: 3;
   padding: 10px 12px;
   padding-right: 98px;
   min-height: 58px;
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid var(--border);
-  background: var(--paper);
+  border-bottom: 1px solid rgba(255, 253, 248, 0.18);
+  background: rgba(255, 252, 246, 0.88);
+  backdrop-filter: blur(12px);
   flex-shrink: 0;
 }
 
@@ -638,13 +667,15 @@ html, body {
   font-size: 12px;
   border-radius: 11px;
   border-color: var(--pine-light);
-  background: #FFFDF8;
+  background: rgba(255, 253, 248, 0.94);
 }
 
 .pack-workspace {
+  position: relative;
+  z-index: 2;
   flex: 1;
   overflow-y: auto;
-  padding: 10px 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -654,7 +685,214 @@ html, body {
 .pack-col-right {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
+}
+
+#screen-pack .sticky-footer {
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(24, 30, 28, 0) 0%, rgba(24, 30, 28, 0.72) 34%);
+}
+
+/* 真实车顶流线行李箱造型 */
+.roof-pod-shell {
+  position: relative;
+  border-radius: 26px 26px 12px 12px;
+  padding: 9px 12px 11px;
+  background: linear-gradient(180deg, #3A4248 0%, #262C30 60%, #1F2428 100%);
+  border: 2px solid #525C64;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.14);
+}
+
+.roof-pod-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #FFFDF8;
+  margin-bottom: 7px;
+}
+
+.roof-pod-tip {
+  font-size: 10px;
+  color: rgba(255, 248, 231, 0.7);
+  font-weight: 500;
+}
+
+.roof-rails {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 6px;
+}
+
+.roof-rails span {
+  width: 28px;
+  height: 5px;
+  border-radius: 3px;
+  background: #6B757D;
+}
+
+/* 真实掀开尾门的瓦罐车后备箱 */
+.wagon-trunk-shell {
+  position: relative;
+  border-radius: 22px 22px 16px 16px;
+  padding: 10px 8px 0;
+  background: linear-gradient(180deg, #3B4942 0%, #2C3632 100%);
+  border: 2px solid rgba(255, 248, 231, 0.22);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.trunk-dome-light {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 56px;
+  background: radial-gradient(ellipse at top, rgba(255, 240, 190, 0.34), transparent 72%);
+  pointer-events: none;
+}
+
+.trunk-top-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #FFF8E7;
+}
+
+.trunk-sub-tip {
+  font-size: 10px;
+  color: rgba(255, 248, 231, 0.68);
+  font-weight: 500;
+}
+
+.trunk-body-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+/* 瓦罐车标志性竖向红色尾灯 */
+.taillight {
+  width: 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #FF6B57 0%, #C93B2B 60%, #F6C85F 100%);
+  box-shadow: 0 0 12px rgba(255, 95, 75, 0.55);
+  flex-shrink: 0;
+  margin: 6px 0;
+}
+
+/* 绒面后备箱地毯槽 */
+.trunk-carpet-bay {
+  flex: 1;
+  border-radius: 14px;
+  padding: 9px 8px;
+  background-color: #3E3A36;
+  background-image: radial-gradient(rgba(255, 248, 231, 0.06) 1px, transparent 0);
+  background-size: 6px 6px;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+}
+
+/* 不锈钢后备箱防刮门槛条 */
+.trunk-bumper-sill {
+  margin: 9px -8px 0;
+  padding: 5px 0;
+  background: linear-gradient(180deg, #D5DCE0 0%, #9CA6AE 52%, #7D878F 100%);
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.sill-badge {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #374046;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 网格 + 合并实体装备块双层容器 */
+.grid-stage-wrap {
+  position: relative;
+  display: inline-block;
+  margin: 0 auto;
+}
+
+.placed-items-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.placed-block {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 11px;
+  border: 2px solid #2F5D50;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  animation: trunkDrop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+  transition: transform 0.12s ease;
+  overflow: hidden;
+}
+
+.placed-block:active {
+  transform: scale(0.94);
+}
+
+.placed-block.l-piece {
+  border-radius: 10px;
+}
+
+@keyframes trunkDrop {
+  0% { transform: scale(1.16) translateY(-6px); opacity: 0.7; }
+  60% { transform: scale(0.95) translateY(2px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.placed-block-icon {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.14));
+}
+
+.placed-block.large .placed-block-icon {
+  font-size: 32px;
+}
+
+.placed-block-name {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--ink);
+  background: rgba(255, 253, 248, 0.8);
+  padding: 0 5px;
+  border-radius: 6px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.placed-block-vip {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 8px;
+  font-weight: 900;
+  color: #B8860B;
+  background: #FFF6DC;
+  padding: 0 3px;
+  border-radius: 4px;
 }
 
 .guide-banner {
@@ -700,30 +938,33 @@ html, body {
 
 .grid-cell {
   width: 48px;
-  height: 42px;
+  height: 44px;
   border-radius: 10px;
-  background: var(--cream-deep);
-  border: 1.5px solid #E2D5BF;
+  background: rgba(255, 248, 231, 0.12);
+  border: 1.5px dashed rgba(255, 248, 231, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   cursor: pointer;
-  transition: transform 0.1s ease, background 0.12s ease;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
   font-size: 19px;
 }
 
-.grid-cell.vip-cell { background: #FFF6DC; border-color: var(--gold); }
+.grid-cell.vip-cell {
+  background: rgba(255, 224, 102, 0.2);
+  border: 1.5px solid #E9B949;
+}
 .grid-cell.vip-cell::after {
   content: "VIP";
   position: absolute;
   bottom: 2px;
   right: 4px;
   font-size: 8px;
-  font-weight: 800;
-  color: #B8860B;
+  font-weight: 900;
+  color: #FFE066;
 }
-.grid-cell.filled { border-width: 2px; }
+.grid-cell.filled { border-color: transparent; background: transparent; }
 .grid-cell.preview-ok { background: #C7EAD9 !important; border-color: var(--pine) !important; transform: scale(0.95); }
 .grid-cell.preview-bad { background: #FCD5CE !important; border-color: var(--coral) !important; }
 .grid-cell.hint-pulse { animation: cellPulse 1.5s ease-in-out infinite; }

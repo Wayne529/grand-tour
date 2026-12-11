@@ -129,6 +129,8 @@
     const plan = state.plan;
     const homeBg = document.querySelector('.home-bg-img');
     if (homeBg && dest.heroImage) homeBg.src = dest.heroImage;
+    const packBg = document.getElementById('pack-bg-img');
+    if (packBg && dest.heroImage) packBg.src = dest.heroImage;
     const resultBg = document.querySelector('.result-bg-img');
     if (resultBg && dest.heroImage) resultBg.src = dest.heroImage;
 
@@ -420,9 +422,12 @@
     document.getElementById('pack-slot-info').textContent = `必备品 ${packedEssentials}/${essentialItems.length} · 已装 ${placedCount}/${ITEMS.length} 件`;
     document.getElementById('btn-start-drive').disabled = placedCount === 0;
 
+    const cellW = window.innerWidth >= 820 ? 62 : 48;
+    const cellH = window.innerWidth >= 820 ? 56 : 44;
+    const gap = 5;
+
     if (car.roofCols > 0) {
       const roofEl = document.getElementById('roof-grid');
-      const cellW = window.innerWidth >= 820 ? 62 : 48;
       roofEl.style.gridTemplateColumns = `repeat(${car.roofCols}, ${cellW}px)`;
       roofEl.innerHTML = '';
       for (let c = 0; c < car.roofCols; c++) {
@@ -431,14 +436,8 @@
         cell.className = 'grid-cell' + (itemId ? ' filled' : '');
         cell.dataset.zone = 'roof';
         cell.dataset.c = c;
-        if (itemId) {
-          const item = ITEMS.find((i) => i.id === itemId);
-          cell.style.background = item.bg;
-          cell.style.borderColor = item.color;
-          cell.innerHTML = `${item.icon}<span class="cell-badge">顶</span>`;
-        }
         cell.addEventListener('click', () => {
-          if (itemId) { SFX.click(); removePlacedItem(itemId); renderPackingUI(); return; }
+          if (itemId) return;
           if (!state.activeItemId) return;
           const activeItem = ITEMS.find((i) => i.id === state.activeItemId);
           if (canPlaceInRoof(activeItem, state.activeShape, c)) {
@@ -447,10 +446,10 @@
         });
         roofEl.appendChild(cell);
       }
+      renderPlacedLayer('roof', document.getElementById('roof-items-layer'), cellW, cellH, gap);
     }
 
     const trunkEl = document.getElementById('trunk-grid');
-    const cellW = window.innerWidth >= 820 ? 62 : 48;
     trunkEl.style.gridTemplateColumns = `repeat(${car.trunkCols}, ${cellW}px)`;
     trunkEl.innerHTML = '';
     for (let r = 0; r < car.trunkRows; r++) {
@@ -463,16 +462,10 @@
         cell.dataset.zone = 'trunk';
         cell.dataset.r = r;
         cell.dataset.c = c;
-        if (itemId) {
-          const item = ITEMS.find((i) => i.id === itemId);
-          cell.style.background = item.bg;
-          cell.style.borderColor = item.color;
-          cell.textContent = item.icon;
-        }
         cell.addEventListener('mouseenter', () => previewTrunk(r, c));
         cell.addEventListener('mouseleave', clearTrunkPreview);
         cell.addEventListener('click', () => {
-          if (itemId) { SFX.click(); removePlacedItem(itemId); renderPackingUI(); return; }
+          if (itemId) return;
           if (!state.activeItemId) return;
           const activeItem = ITEMS.find((i) => i.id === state.activeItemId);
           if (canPlaceInTrunk(state.activeShape, r, c)) {
@@ -482,6 +475,7 @@
         trunkEl.appendChild(cell);
       }
     }
+    renderPlacedLayer('trunk', document.getElementById('trunk-items-layer'), cellW, cellH, gap);
 
     const activeItem = ITEMS.find((i) => i.id === state.activeItemId);
     if (activeItem) {
@@ -606,6 +600,76 @@
       });
       tray.appendChild(el);
     });
+  }
+
+  // 将后备箱/车顶箱中已放装备渲染为「完整单块实体装备」（告别一物重复多图标！）
+  function renderPlacedLayer(zone, layerEl, cellW, cellH, gap) {
+    if (!layerEl) return;
+    layerEl.innerHTML = '';
+    for (const [itemId, info] of state.placedItems.entries()) {
+      if (info.zone !== zone) continue;
+      const item = ITEMS.find((i) => i.id === itemId);
+      if (!item || !info.cells.length) continue;
+
+      const rows = info.cells.map(([r]) => r);
+      const cols = info.cells.map(([, c]) => c);
+      const minR = Math.min(...rows), maxR = Math.max(...rows);
+      const minC = Math.min(...cols), maxC = Math.max(...cols);
+      const spanR = maxR - minR + 1;
+      const spanC = maxC - minC + 1;
+      const isRectangular = info.cells.length === spanR * spanC;
+
+      if (isRectangular) {
+        const block = document.createElement('div');
+        block.className = `placed-block ${spanR >= 2 && spanC >= 2 ? 'large' : ''}`;
+        block.style.left = `${minC * (cellW + gap)}px`;
+        block.style.top = `${minR * (cellH + gap)}px`;
+        block.style.width = `${spanC * cellW + (spanC - 1) * gap}px`;
+        block.style.height = `${spanR * cellH + (spanR - 1) * gap}px`;
+        block.style.background = `linear-gradient(155deg, #FFFFFF 0%, ${item.bg} 100%)`;
+        block.style.borderColor = item.color;
+        block.innerHTML = `
+          ${info.inVip ? '<span class="placed-block-vip">VIP×2</span>' : ''}
+          <span class="placed-block-icon">${item.icon}</span>
+          ${spanC >= 2 || spanR >= 2 ? `<span class="placed-block-name">${item.shortName}</span>` : ''}
+        `;
+        block.addEventListener('click', () => {
+          SFX.click();
+          removePlacedItem(itemId);
+          renderPackingUI();
+        });
+        layerEl.appendChild(block);
+      } else {
+        // L 型异形装备（如随车工具包）：用精准连通色块 + 仅在拐角中心展示 1 个清晰图标！
+        const cellSet = new Set(info.cells.map(([r, c]) => `${r},${c}`));
+        // 找相邻格最多的拐角主格放图标
+        let anchor = info.cells[0];
+        let bestAdj = -1;
+        info.cells.forEach(([r, c]) => {
+          const adj = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([nr,nc]) => cellSet.has(`${nr},${nc}`)).length;
+          if (adj > bestAdj) { bestAdj = adj; anchor = [r, c]; }
+        });
+        info.cells.forEach(([r, c]) => {
+          const part = document.createElement('div');
+          part.className = 'placed-block l-piece';
+          part.style.left = `${c * (cellW + gap)}px`;
+          part.style.top = `${r * (cellH + gap)}px`;
+          part.style.width = `${cellW}px`;
+          part.style.height = `${cellH}px`;
+          part.style.background = `linear-gradient(155deg, #FFFFFF 0%, ${item.bg} 100%)`;
+          part.style.borderColor = item.color;
+          if (r === anchor[0] && c === anchor[1]) {
+            part.innerHTML = `<span class="placed-block-icon">${item.icon}</span>`;
+          }
+          part.addEventListener('click', () => {
+            SFX.click();
+            removePlacedItem(itemId);
+            renderPackingUI();
+          });
+          layerEl.appendChild(part);
+        });
+      }
+    }
   }
 
   function previewTrunk(startR, startC) {

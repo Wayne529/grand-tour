@@ -47,8 +47,13 @@
       </div>
     </section>
 
-    <!-- ==================== 2. 后备箱与车顶箱收纳界面 ==================== -->
+    <!-- ==================== 2. 沉浸式掀尾门后备箱收纳界面 ==================== -->
     <section id="screen-pack" class="screen">
+      <div class="pack-bg-layer">
+        <img id="pack-bg-img" src="assets/hero.jpg" alt="" class="pack-bg-img" />
+        <div class="pack-bg-scrim"></div>
+      </div>
+
       <div class="pack-topbar">
         <button id="btn-back-select" class="btn-ghost">← 换车</button>
         <div class="pack-title-wrap">
@@ -65,7 +70,7 @@
               <span>→</span>
               <span>② 旋转</span>
               <span>→</span>
-              <span>③ 放格</span>
+              <span>③ 落箱</span>
             </div>
             <button id="btn-autopack" class="btn-soft btn-autopack-pill">✨ 一键装箱</button>
           </div>
@@ -73,22 +78,39 @@
             <span id="pack-guide-hint">🇹🇷 <strong>装箱攻略：</strong>优先装齐 <strong>🔴 必备品</strong>，再挑进阶玩法！</span>
           </div>
 
-          <!-- 车顶行李箱区 -->
-          <div id="roof-box-wrap" class="storage-card roof-card">
-            <div class="storage-label">
-              <span>🧳 车顶行李箱</span>
-              <span class="storage-tip">可放冲锋衣/油桶/帐篷/吉他</span>
+          <!-- 车顶流线行李箱（真实顶箱造型） -->
+          <div id="roof-box-wrap" class="roof-pod-shell">
+            <div class="roof-pod-header">
+              <span>🧳 车顶流线行李箱</span>
+              <span class="roof-pod-tip">冲锋衣 / 油桶 / 帐篷 / 吉他</span>
             </div>
-            <div id="roof-grid" class="pack-grid roof-grid"></div>
+            <div class="grid-stage-wrap">
+              <div id="roof-grid" class="pack-grid roof-grid"></div>
+              <div id="roof-items-layer" class="placed-items-layer"></div>
+            </div>
+            <div class="roof-rails"><span></span><span></span></div>
           </div>
 
-          <!-- 瓦罐大后备箱区 -->
-          <div class="storage-card trunk-card">
-            <div class="storage-label">
-              <span>🚐 瓦罐车后备箱</span>
-              <span class="storage-tip">点格放置 · 点已放物品取出</span>
+          <!-- 掀开尾门的真实瓦罐车后备箱 -->
+          <div class="wagon-trunk-shell">
+            <div class="trunk-dome-light"></div>
+            <div class="trunk-top-label">
+              <span>🚐 已掀开后备箱尾门</span>
+              <span class="trunk-sub-tip">点已放装备可取出</span>
             </div>
-            <div id="trunk-grid" class="pack-grid"></div>
+            <div class="trunk-body-row">
+              <div class="taillight left"></div>
+              <div class="trunk-carpet-bay">
+                <div class="grid-stage-wrap">
+                  <div id="trunk-grid" class="pack-grid"></div>
+                  <div id="trunk-items-layer" class="placed-items-layer"></div>
+                </div>
+              </div>
+              <div class="taillight right"></div>
+            </div>
+            <div class="trunk-bumper-sill">
+              <span class="sill-badge">AWD · GRAND TOUR</span>
+            </div>
           </div>
         </div>
 
