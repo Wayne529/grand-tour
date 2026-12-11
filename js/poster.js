@@ -11,6 +11,7 @@ window.PosterGenerator = {
     canvas.height = H;
 
     const dest = state.destination;
+    const plan = state.plan;
     const isLuxury = state.car.id === 'shootingbrake';
 
     // 1. 奶油色手账底纸
@@ -23,12 +24,12 @@ window.PosterGenerator = {
 
     // 2. 顶部攻略手账标题
     ctx.fillStyle = '#2F5D50';
-    ctx.font = 'bold 32px "PingFang SC", "Hiragino Sans GB", sans-serif';
-    ctx.fillText(`${dest.flag} ${dest.name}`, 48, 82);
+    ctx.font = 'bold 31px "PingFang SC", "Hiragino Sans GB", sans-serif';
+    ctx.fillText(`${dest.flag} ${dest.country} · ${plan.durationLabel}漫游手账`, 48, 82);
 
     ctx.fillStyle = '#7D7468';
-    ctx.font = '19px "PingFang SC", sans-serif';
-    ctx.fillText(`四驱瓦罐自驾攻略手账 · ${state.car.name} · ${state.km} km`, 48, 114);
+    ctx.font = '18px "PingFang SC", sans-serif';
+    ctx.fillText(`${plan.presetName} · ${state.car.name} · ${state.km} km`, 48, 114);
 
     // 邮戳印章
     ctx.save();
@@ -51,7 +52,7 @@ window.PosterGenerator = {
     ctx.restore();
 
     // 路线节点可视化条
-    const stops = dest.routeStops || [];
+    const stops = plan.routeStops || [];
     const barY = 152;
     ctx.strokeStyle = '#D5C7B2';
     ctx.lineWidth = 3;
@@ -61,7 +62,7 @@ window.PosterGenerator = {
     ctx.stroke();
 
     stops.forEach((st, idx) => {
-      const sx = 64 + (idx / Math.max(1, stops.length - 1)) * (W - 128);
+      const sx = stops.length === 1 ? W / 2 : 64 + (idx / (stops.length - 1)) * (W - 128);
       ctx.fillStyle = '#E05A47';
       ctx.beginPath();
       ctx.arc(sx, barY, 7, 0, Math.PI * 2);
@@ -71,9 +72,9 @@ window.PosterGenerator = {
       ctx.arc(sx, barY, 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#4A423A';
-      ctx.font = 'bold 15px "PingFang SC", sans-serif';
+      ctx.font = `bold ${stops.length > 6 ? 12 : 14}px "PingFang SC", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(st, sx, barY + 26);
+      ctx.fillText(st.slice(0, 6), sx, barY + 26);
     });
     ctx.textAlign = 'left';
 
@@ -99,28 +100,31 @@ window.PosterGenerator = {
     ctx.fillText('攻略体验分', W - 74, 292);
     ctx.textAlign = 'left';
 
-    // 4. 你的真实 6 日行程单（核心攻略价值！）
+    // 4. 你的真实行程单（动态支持 3~8 天）
     ctx.fillStyle = '#2F5D50';
     ctx.font = 'bold 22px "PingFang SC", sans-serif';
-    ctx.fillText('📅 你的专属 6 日自驾行程单', 48, 352);
+    ctx.fillText(`📅 你的专属 ${plan.durationLabel}自驾行程单`, 48, 352);
 
     ctx.fillStyle = '#FFFFFF';
-    this.roundRect(ctx, 48, 370, W - 96, 252, 16);
+    this.roundRect(ctx, 48, 370, W - 96, 260, 16);
     ctx.fill();
     ctx.strokeStyle = '#E8DEC8';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    const logs = state.scheduleLogs.slice(0, 6);
+    const logs = state.scheduleLogs.slice(0, 8);
+    const gapY = logs.length > 6 ? 30 : 38;
+    const baseY = logs.length > 6 ? 398 : 406;
+    const fontSz = logs.length > 6 ? 15.5 : 17.5;
     logs.forEach((log, idx) => {
-      const ly = 406 + idx * 38;
+      const ly = baseY + idx * gapY;
       ctx.fillStyle = '#E05A47';
       ctx.beginPath();
-      ctx.arc(76, ly - 6, 5, 0, Math.PI * 2);
+      ctx.arc(76, ly - 5, 4.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#3C352E';
-      ctx.font = '18px "PingFang SC", sans-serif';
-      ctx.fillText(log, 94, ly);
+      ctx.font = `${fontSz}px "PingFang SC", sans-serif`;
+      ctx.fillText(this.fitText(ctx, log, W - 160), 94, ly);
     });
 
     // 5. 沿途拍立得明信片（最多展示 3 张高光：热气球 / 滑翔伞 / D400 等）

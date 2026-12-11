@@ -63,7 +63,7 @@
       <div class="pack-workspace">
         <div class="pack-col-left">
           <div class="guide-banner">
-            <span>🇹🇷 <strong>土耳其装箱攻略：</strong>请优先装入 <strong>🔴 必备品</strong>（证照/冲锋衣/墨镜/欧标电宝/油桶），再按剩余空间挑选进阶玩法装备！</span>
+            <span id="pack-guide-hint">🇹🇷 <strong>土耳其装箱攻略：</strong>请优先装入 <strong>🔴 必备品</strong>（证照/冲锋衣/墨镜/欧标电宝/油桶），再按剩余空间挑选进阶玩法装备！</span>
           </div>
 
           <!-- 车顶行李箱区 -->
@@ -221,9 +221,10 @@
     </div>
   </div>
 
-  <!-- 模块脚本（先加载目的地副本，再加载核心引擎） -->
+  <!-- 模块脚本（先加载目的地副本与行程规划器，再加载核心引擎） -->
   <script src="js/destinations/turkey.js"></script>
   <script src="js/destinations/index.js"></script>
+  <script src="js/planner.js"></script>
   <script src="js/data.js"></script>
   <script src="js/roadCanvas.js"></script>
   <script src="js/minigames.js"></script>

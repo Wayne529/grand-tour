@@ -271,13 +271,128 @@ html, body {
   color: #FFFDF8;
 }
 
-/* 路线攻略预览卡片 */
+/* 路线攻略灵活配置面板（预设 + 几天几夜 + 景点自由勾选） */
 .route-preview-card {
-  margin: 0 16px 6px;
-  padding: 10px 12px;
+  margin: 0 16px 8px;
+  padding: 12px 13px;
   border-radius: 16px;
   background: linear-gradient(135deg, #FFFDF8 0%, #FFF4E6 100%);
   border: 1.5px solid #ECD8BC;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.planner-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preset-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #E5D4BA;
+  background: #FFFDF8;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.preset-btn.active {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #FFFDF8;
+  box-shadow: 0 3px 8px rgba(47, 93, 80, 0.22);
+}
+
+.day-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #FFFDF8;
+  border: 1.5px solid #DFC9A6;
+}
+
+.step-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: var(--cream-deep);
+  color: var(--pine);
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.step-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--coral);
+  min-width: 54px;
+  text-align: center;
+}
+
+.custom-stops-box {
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px dashed #DFC9A6;
+  border-radius: 12px;
+  padding: 8px 9px;
+}
+
+.custom-stops-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.stop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stop-chip {
+  padding: 4px 9px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #F6F1E7;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.stop-chip.selected {
+  border-color: var(--pine-light);
+  background: #EAF6F0;
+  color: var(--pine);
 }
 
 .rp-stops {
@@ -285,10 +400,9 @@ html, body {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--pine);
-  margin-bottom: 6px;
 }
 
 .rp-arrow { color: var(--coral); font-weight: 900; }
@@ -300,11 +414,11 @@ html, body {
 }
 
 .rp-tag {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid #EADBC6;
   color: var(--ink);
 }

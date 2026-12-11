@@ -5,6 +5,7 @@
 (() => {
   const { CARS, ITEM_GROUPS, ITEMS, getCarSVG } = window.GAME_DATA;
   const REGISTRY = window.DESTINATION_REGISTRY;
+  const PLANNER = window.TripPlanner;
   const MINIGAMES = window.AttractionMiniGames;
 
   const SFX = {
@@ -39,9 +40,11 @@
     win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.14, 'triangle', 0.07), i * 95)); },
   };
 
+  const defaultDest = REGISTRY.getById('turkey');
   const state = {
     destinationId: 'turkey',
-    destination: REGISTRY.getById('turkey'),
+    destination: defaultDest,
+    plan: PLANNER.buildPlan(defaultDest, { presetId: 'classic_6d' }),
     selectedCarId: CARS[0].id,
     car: CARS[0],
 
@@ -119,7 +122,7 @@
       pill.className = `dest-pill ${isActive ? 'active' : ''} ${!isPlayable ? 'locked' : ''}`;
       pill.innerHTML = `
         <span>${dest.flag} ${dest.shortName}</span>
-        <span class="dest-status">${isPlayable ? `${dest.days}日攻略` : '即将上新'}</span>
+        <span class="dest-status">${isPlayable ? `${dest.minDays}~${dest.maxDays}日可定制` : '即将上新'}</span>
       `;
       pill.addEventListener('click', () => {
         SFX.click();
@@ -129,6 +132,7 @@
         }
         state.destinationId = dest.id;
         state.destination = REGISTRY.getById(dest.id);
+        state.plan = PLANNER.buildPlan(state.destination, { presetId: state.destination.presets[1]?.id });
         renderDestinations();
         renderRoutePreview();
       });
@@ -138,25 +142,103 @@
 
   function renderRoutePreview() {
     const dest = state.destination;
-    document.getElementById('hero-route-pill').textContent = `${dest.flag} ${dest.country}攻略副本 · ${dest.days} 日 ${dest.totalKm}km`;
-    document.getElementById('hero-route-sub').textContent = dest.subtitle;
+    const plan = state.plan;
+    document.getElementById('hero-route-pill').textContent = `${dest.flag} ${dest.country}攻略副本 · ${plan.durationLabel} · ${plan.totalKm}km`;
+    document.getElementById('hero-route-sub').textContent = `${plan.presetName}｜${plan.paceLabel}`;
+    document.getElementById('btn-to-pack').textContent = `按「${plan.durationLabel}」方案出发，整理后备箱 →`;
 
     const card = document.getElementById('route-preview-card');
-    const stopsHtml = dest.routeStops
-      .map((s, i) => `<span>${s}</span>${i < dest.routeStops.length - 1 ? '<span class="rp-arrow">→</span>' : ''}`)
+    const presetsHtml = (dest.presets || [])
+      .map((p) => `<button class="preset-btn ${plan.presetId === p.id ? 'active' : ''}" data-preset="${p.id}">${p.name}</button>`)
       .join('');
-    const tagsHtml = [...dest.highlights, `🗓️ ${dest.bestSeason}`, `💰 ${dest.budgetLabel}`]
+
+    const selectedIds = new Set(plan.itinerary.map((s) => s.id));
+    const chipsHtml = (dest.itineraryPool || [])
+      .map((s) => `<button class="stop-chip ${selectedIds.has(s.id) ? 'selected' : ''}" data-stop="${s.id}">${s.emoji} ${s.shortName}</button>`)
+      .join('');
+
+    const stopsHtml = plan.routeStops
+      .map((s, i) => `<span>${s}</span>${i < plan.routeStops.length - 1 ? '<span class="rp-arrow">→</span>' : ''}`)
+      .join('');
+
+    const tagsHtml = [
+      `🚗 约 ${plan.totalKm}km`,
+      `🗓️ ${dest.bestSeason}`,
+      `💰 ${plan.budgetLabel}`,
+      `🧭 ${plan.paceLabel}`,
+    ]
       .map((t) => `<span class="rp-tag">${t}</span>`)
       .join('');
 
     card.innerHTML = `
+      <div class="planner-top-row">
+        <div class="preset-pills">${presetsHtml}</div>
+        <div class="day-stepper" title="自由调整旅行天数">
+          <button id="btn-day-minus" class="step-btn" ${plan.days <= dest.minDays ? 'disabled' : ''}>−</button>
+          <span class="step-label">${plan.durationLabel}</span>
+          <button id="btn-day-plus" class="step-btn" ${plan.days >= dest.maxDays ? 'disabled' : ''}>+</button>
+        </div>
+      </div>
+
+      <div class="custom-stops-box">
+        <div class="custom-stops-head">
+          <span>⚙️ 自由增删目的地（点击勾选，自动按顺路排线）</span>
+          <span>已选 ${plan.days} 站</span>
+        </div>
+        <div class="stop-chips">${chipsHtml}</div>
+      </div>
+
       <div class="rp-stops">${stopsHtml}</div>
       <div class="rp-tags">${tagsHtml}</div>
       <div class="rp-foot">
-        <span style="font-size:10.5px;color:var(--ink-soft);">含真实坐标、里程与避坑小抄</span>
-        <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存攻略地图</button>
+        <span style="font-size:10.5px;color:var(--ink-soft);">地图将按你定制的 ${plan.durationLabel} 自动重绘坐标连线</span>
+        <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存定制地图</button>
       </div>
     `;
+
+    // 绑定预设切换
+    card.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SFX.click();
+        state.plan = PLANNER.buildPlan(dest, { presetId: btn.dataset.preset });
+        renderRoutePreview();
+      });
+    });
+
+    // 绑定天数加减
+    card.querySelector('#btn-day-minus').addEventListener('click', () => {
+      if (plan.days <= dest.minDays) return;
+      SFX.click();
+      state.plan = PLANNER.buildPlan(dest, { days: plan.days - 1 });
+      renderRoutePreview();
+    });
+    card.querySelector('#btn-day-plus').addEventListener('click', () => {
+      if (plan.days >= dest.maxDays) return;
+      SFX.click();
+      state.plan = PLANNER.buildPlan(dest, { days: plan.days + 1 });
+      renderRoutePreview();
+    });
+
+    // 绑定自由勾选/取消景点
+    card.querySelectorAll('.stop-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const sid = chip.dataset.stop;
+        const nextIds = new Set(plan.itinerary.map((s) => s.id));
+        if (nextIds.has(sid)) {
+          if (nextIds.size <= dest.minDays) {
+            SFX.tone(180, 0.08, 'sawtooth', 0.05);
+            return;
+          }
+          nextIds.delete(sid);
+        } else {
+          nextIds.add(sid);
+        }
+        SFX.click();
+        state.plan = PLANNER.buildPlan(dest, { customStopIds: [...nextIds] });
+        renderRoutePreview();
+      });
+    });
+
     card.querySelector('#btn-home-map').addEventListener('click', (e) => {
       e.stopPropagation();
       openGuideMapModal();
@@ -203,7 +285,9 @@
     state.activeItemId = ITEMS[0].id;
     state.activeShape = cloneShape(ITEMS[0].shape);
 
-    document.getElementById('pack-car-name').textContent = `${car.name} · ${state.destination.country}行囊`;
+    document.getElementById('pack-car-name').textContent = `${car.name} · ${state.destination.country}${state.plan.durationLabel}`;
+    document.getElementById('pack-guide-hint').innerHTML = `${state.destination.flag} <strong>${state.plan.durationLabel}装箱攻略：</strong>${state.plan.packingHint}`;
+    document.getElementById('btn-start-drive').textContent = `关上尾门，开启 ${state.plan.durationLabel} 漫游！🚐`;
     document.getElementById('roof-box-wrap').style.display = car.roofCols > 0 ? 'block' : 'none';
     renderPackingUI();
   }
@@ -476,7 +560,7 @@
   // ==================== 3. 攻略副本驾驶与景点互动 ====================
   function startRoadTrip() {
     const car = state.car;
-    const dest = state.destination;
+    const plan = state.plan;
     state.fuel = car.stats.fuelMax;
     state.energy = car.stats.energyMax;
     state.mood = car.stats.moodMax;
@@ -487,7 +571,6 @@
       (hasItem('docs') ? 100 : 0) +
       (hasItem('wrench') ? 60 : 0) +
       (hasItem('powerbank') ? 50 : 0);
-    // 没带证照出发会先在机场折腾一顿，扣一点初始精力与心情
     if (!hasItem('docs')) {
       state.energy -= 12;
       state.mood -= 10;
@@ -509,7 +592,7 @@
         car,
         hasRoofLoad: state.roofGrid.some(Boolean),
         progress: 0,
-        biome: dest.itinerary[0].biome,
+        biome: plan.itinerary[0].biome,
         awd: false,
         speed: 1.15,
       });
@@ -524,12 +607,12 @@
 
   function updateDriveHUD() {
     const car = state.car;
-    const dest = state.destination;
-    const stop = dest.itinerary[Math.min(state.stopIndex, dest.itinerary.length - 1)];
-    const pct = Math.min(100, Math.round((state.km / dest.totalKm) * 100));
+    const plan = state.plan;
+    const stop = plan.itinerary[Math.min(state.stopIndex, plan.itinerary.length - 1)];
+    const pct = Math.min(100, Math.round((state.km / plan.totalKm) * 100));
 
-    document.getElementById('hud-day-badge').textContent = `Day ${stop.day} · ${stop.location.split('·')[0].trim()}`;
-    document.getElementById('hud-km').textContent = `${state.km} / ${dest.totalKm} km`;
+    document.getElementById('hud-day-badge').textContent = `Day ${stop.day}/${plan.days} · ${stop.shortName}`;
+    document.getElementById('hud-km').textContent = `${state.km} / ${plan.totalKm} km`;
     document.getElementById('hud-progress').style.width = `${pct}%`;
 
     const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(v)));
@@ -551,7 +634,7 @@
     document.getElementById('dock-photo-count').textContent = `📸 ${state.photos.length} 张明信片`;
 
     if (roadCanvas) {
-      roadCanvas.configure({ progress: state.km / dest.totalKm, awd: state.awd });
+      roadCanvas.configure({ progress: state.km / plan.totalKm, awd: state.awd });
     }
   }
 
@@ -590,20 +673,20 @@
 
   function beginLegToNextStop() {
     clearTimeout(cruiseTimer);
-    const dest = state.destination;
+    const plan = state.plan;
 
     if (state.fuel <= 0 || state.energy <= 0) {
       finishTrip(false);
       return;
     }
-    if (state.stopIndex >= dest.itinerary.length) {
-      state.km = dest.totalKm;
+    if (state.stopIndex >= plan.itinerary.length) {
+      state.km = plan.totalKm;
       updateDriveHUD();
       finishTrip(true);
       return;
     }
 
-    const nextStop = dest.itinerary[state.stopIndex];
+    const nextStop = plan.itinerary[state.stopIndex];
     if (roadCanvas) {
       roadCanvas.paused = false;
       roadCanvas.configure({ biome: nextStop.biome, speed: 1.35 });
@@ -751,7 +834,7 @@
           state.mood += res.mood;
           state.energy += res.energy;
           state.photos.push(res.photo);
-          state.scheduleLogs.push(`Day 2 卡帕多奇亚热气球日出飞行（${res.grade}级出片）`);
+          state.scheduleLogs.push(`Day ${stop.day} 卡帕多奇亚热气球日出飞行（${res.grade}级）`);
           updateDriveHUD();
           renderOutcomeCard(stop, {
             result: res.summary,
@@ -778,7 +861,7 @@
       state.mood += 24;
       state.score += 200;
       state.photos.push(photo);
-      state.scheduleLogs.push('Day 2 清晨开瓦罐车赴爱情谷「地面追热气球」');
+      state.scheduleLogs.push(`Day ${stop.day} 清晨赴爱情谷「地面追热气球」`);
       updateDriveHUD();
       renderOutcomeCard(stop, {
         result: '真实平替神操作！你把四驱瓦罐停在爱情谷山坡上，坐在车顶喝着热茶，看着上百只热气球从头顶缓缓飘过！',
@@ -839,7 +922,7 @@
           state.mood += res.mood + extraMood;
           state.energy += res.energy;
           state.photos.push(res.photo);
-          state.scheduleLogs.push(`Day 4 费特希耶 ${slotName} 1969m 滑翔伞（${res.grade}级）`);
+          state.scheduleLogs.push(`Day ${stop.day} 费特希耶 ${slotName} 1969m 滑翔伞（${res.grade}级）`);
           updateDriveHUD();
           renderOutcomeCard(stop, {
             result: res.summary,
@@ -887,7 +970,7 @@
     if (ch.photo && !state.photos.some((p) => p.id === ch.photo.id)) {
       state.photos.push(ch.photo);
     }
-    if (ch.scheduleLog) state.scheduleLogs.push(ch.scheduleLog);
+    if (ch.scheduleLog) state.scheduleLogs.push(`Day ${stop.day} ${ch.scheduleLog}`);
 
     updateDriveHUD();
     renderOutcomeCard(stop, { result: ch.result, fuel, energy, mood, score, photo: ch.photo });
@@ -901,7 +984,7 @@
     if (score) pills.push(`<span class="delta-pill">⭐ +${score} 分</span>`);
     if (photo) pills.push(`<span class="delta-pill">📸 已收录《${photo.title}》</span>`);
 
-    const isLast = state.stopIndex >= state.destination.itinerary.length - 1;
+    const isLast = state.stopIndex >= state.plan.itinerary.length - 1;
     const card = document.getElementById('event-card');
     card.innerHTML = `
       <div class="outcome-box">
@@ -937,7 +1020,7 @@
     else state.title = '星月环线松弛感旅人';
 
     document.getElementById('result-heading').textContent = victory
-      ? `🎉 顺利通关${state.destination.country} ${state.destination.days} 日攻略！`
+      ? `🎉 顺利通关${state.destination.country} ${state.plan.durationLabel}攻略！`
       : '⛺ 半路停靠，提前开启野营！';
     document.getElementById('result-sub').textContent = victory
       ? `总里程 ${state.km} km · 收录 ${state.photos.length} 张明信片 · 评分 ${state.score}`
@@ -1056,7 +1139,7 @@
     SFX.awd(state.awd);
     updateDriveHUD();
     showToast(state.awd ? 'AWD 全时四驱已开启 · 抓地力 MAX' : '已切回标准两驱 · 长途更省油');
-    const stop = state.destination.itinerary[state.stopIndex];
+    const stop = state.plan.itinerary[state.stopIndex];
     if (roadCanvas && roadCanvas.paused && stop && !activeMiniGameCleanup && document.querySelector('#event-card .choice-list')) {
       renderStopCard(stop);
     }
