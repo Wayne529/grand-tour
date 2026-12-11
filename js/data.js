@@ -4,6 +4,16 @@
 // ============================================================
 
 window.GAME_DATA = (() => {
+  // 6 款高质感旅行车经典车漆涂装（支持任意车型自由换色）
+  const CAR_PAINTS = [
+    { id: 'pine', name: '松林绿', hex: '#3D6B59', accent: '#233D33', trunkBg: 'linear-gradient(180deg, #3D6B59 0%, #264237 100%)' },
+    { id: 'nardo', name: '纳多灰', hex: '#8C9298', accent: '#2D3136', trunkBg: 'linear-gradient(180deg, #747B82 0%, #484E54 100%)' },
+    { id: 'sand', name: '沙漠卡其', hex: '#C7AE83', accent: '#3B342B', trunkBg: 'linear-gradient(180deg, #A99169 0%, #6D5D42 100%)' },
+    { id: 'pearl', name: '冰川白', hex: '#ECE9E1', accent: '#3A3E42', trunkBg: 'linear-gradient(180deg, #CBC7BE 0%, #8A877F 100%)' },
+    { id: 'navy', name: '牛仔蓝', hex: '#355A7D', accent: '#1D3347', trunkBg: 'linear-gradient(180deg, #355A7D 0%, #20374D 100%)' },
+    { id: 'terracotta', name: '胶片红', hex: '#B85042', accent: '#4D1F19', trunkBg: 'linear-gradient(180deg, #A34538 0%, #61261E 100%)' },
+  ];
+
   const CARS = [
     {
       id: 'nordic',
@@ -322,10 +332,10 @@ window.GAME_DATA = (() => {
     },
   ];
 
-  function getCarSVG(carId, hasRoofBox = true) {
+  function getCarSVG(carId, hasRoofBox = true, customPaint = null) {
     const car = CARS.find((c) => c.id === carId) || CARS[0];
-    const body = car.color;
-    const trim = car.accent;
+    const body = customPaint ? customPaint.hex : car.color;
+    const trim = customPaint ? customPaint.accent : car.accent;
 
     let roofSvg = '';
     if (hasRoofBox) {
@@ -405,5 +415,5 @@ window.GAME_DATA = (() => {
     `;
   }
 
-  return { CARS, ITEM_GROUPS, ITEMS, getCarSVG };
+  return { CARS, CAR_PAINTS, ITEM_GROUPS, ITEMS, getCarSVG };
 })();

@@ -3,7 +3,7 @@
 // ============================================================
 
 (() => {
-  const { CARS, ITEM_GROUPS, ITEMS, getCarSVG } = window.GAME_DATA;
+  const { CARS, CAR_PAINTS, ITEM_GROUPS, ITEMS, getCarSVG } = window.GAME_DATA;
   const REGISTRY = window.DESTINATION_REGISTRY;
   const PLANNER = window.TripPlanner;
   const MINIGAMES = window.AttractionMiniGames;
@@ -23,7 +23,8 @@
     destination: defaultDest,
     plan: PLANNER.buildPlan(defaultDest, { presetId: 'classic_6d' }),
     selectedCarId: CARS[0].id,
-    car: CARS[0],
+    selectedPaintId: CAR_PAINTS[0].id,
+    car: { ...CARS[0], paintName: CAR_PAINTS[0].name },
 
     trunkGrid: [],
     roofGrid: [],
@@ -242,17 +243,66 @@
     });
   }
 
+  function getActivePaint() {
+    return CAR_PAINTS.find((p) => p.id === state.selectedPaintId) || CAR_PAINTS[0];
+  }
+
+  function applyCarAndPaint(carId, paintId = null) {
+    const baseCar = CARS.find((c) => c.id === carId) || CARS[0];
+    state.selectedCarId = baseCar.id;
+    if (paintId) {
+      state.selectedPaintId = paintId;
+    } else {
+      // 切换车型时默认匹配该车招牌原厂色
+      const defaultMap = { nordic: 'pine', quattro: 'nardo', wilderness: 'sand', shootingbrake: 'pearl' };
+      state.selectedPaintId = defaultMap[baseCar.id] || CAR_PAINTS[0].id;
+    }
+    const paint = getActivePaint();
+    state.car = {
+      ...baseCar,
+      color: paint.hex,
+      accent: paint.accent,
+      paintName: paint.name,
+      trunkBg: paint.trunkBg,
+    };
+  }
+
+  function renderPaintPicker() {
+    const wrap = document.getElementById('paint-picker');
+    if (!wrap) return;
+    const active = getActivePaint();
+    wrap.innerHTML = `
+      <span class="paint-label">🎨 车漆：${active.name}</span>
+      <div class="paint-swatches">
+        ${CAR_PAINTS.map(
+          (p) =>
+            `<button class="paint-dot ${p.id === state.selectedPaintId ? 'active' : ''}" data-paint="${p.id}" style="background:${p.hex};" title="${p.name}" aria-label="${p.name}"></button>`
+        ).join('')}
+      </div>
+    `;
+    wrap.querySelectorAll('.paint-dot').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SFX.click();
+        applyCarAndPaint(state.selectedCarId, btn.dataset.paint);
+        renderPaintPicker();
+        renderCarList();
+      });
+    });
+  }
+
   function renderCarList() {
     const list = document.getElementById('car-list');
     list.innerHTML = '';
+    const activePaint = getActivePaint();
     CARS.forEach((car) => {
+      const isSelected = car.id === state.selectedCarId;
       const card = document.createElement('div');
-      card.className = `car-card ${car.id === state.selectedCarId ? 'selected' : ''}`;
+      card.className = `car-card ${isSelected ? 'selected' : ''}`;
       const totalSlots = car.trunkCols * car.trunkRows + car.roofCols;
       const extraPill = car.roofCols > 0 ? `🧳 车顶+${car.roofCols}格` : '✨ VIP恒温×2';
       card.innerHTML = `
         <div class="car-card-top">
-          <div class="car-svg-box">${getCarSVG(car.id, car.roofCols > 0)}</div>
+          <div class="car-svg-box">${getCarSVG(car.id, car.roofCols > 0, isSelected ? activePaint : null)}</div>
           <div class="car-meta">
             <div class="car-name-row">
               <span class="car-name">${car.name}</span>
@@ -269,8 +319,8 @@
       `;
       card.addEventListener('click', () => {
         SFX.click();
-        state.selectedCarId = car.id;
-        state.car = car;
+        applyCarAndPaint(car.id, null);
+        renderPaintPicker();
         renderCarList();
       });
       list.appendChild(card);
@@ -286,7 +336,9 @@
     state.activeItemId = ITEMS[0].id;
     state.activeShape = cloneShape(ITEMS[0].shape);
 
-    document.getElementById('pack-car-name').textContent = `${car.name} · ${state.plan.durationLabel}`;
+    document.getElementById('pack-car-name').textContent = `${car.name}(${car.paintName || '经典漆'}) · ${state.plan.durationLabel}`;
+    const trunkShell = document.querySelector('.wagon-trunk-shell');
+    if (trunkShell && car.trunkBg) trunkShell.style.background = car.trunkBg;
     document.getElementById('pack-guide-hint').innerHTML = `${state.destination.flag} <strong>${state.plan.durationLabel}装箱攻略：</strong>${state.plan.packingHint}`;
     document.getElementById('btn-start-drive').textContent = `关上尾门，开启 ${state.plan.durationLabel} 漫游！🚐`;
     document.getElementById('roof-box-wrap').style.display = car.roofCols > 0 ? 'block' : 'none';
@@ -1486,7 +1538,9 @@
   });
 
   // 初始化首页
+  applyCarAndPaint(CARS[0].id, CAR_PAINTS[0].id);
   renderDestinations();
   renderRoutePreview();
+  renderPaintPicker();
   renderCarList();
 })();
