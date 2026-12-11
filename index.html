@@ -155,7 +155,10 @@
           <!-- 顶部悬浮 HUD -->
           <div class="drive-top-hud">
             <div class="hud-route">
-              <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
+              <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                <button id="btn-exit-drive" class="hud-exit-btn" title="退出并返回首页" aria-label="退出并返回首页">✕</button>
+                <span id="hud-day-badge" class="hud-badge">Day 1 · 格雷梅</span>
+              </div>
               <div class="hud-right-group">
                 <button id="btn-drive-map" class="hud-map-btn" title="查看并保存攻略地图">🗺️ 地图</button>
                 <span id="hud-km" class="hud-km">0 / 980 km</span>

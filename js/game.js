@@ -1510,6 +1510,17 @@
     link.click();
   });
 
+  document.getElementById('btn-exit-drive').addEventListener('click', () => {
+    SFX.click();
+    if (!confirm('确定结束当前漫游并返回首页吗？')) return;
+    clearTimeout(cruiseTimer);
+    if (activeMiniGameCleanup) {
+      activeMiniGameCleanup();
+      activeMiniGameCleanup = null;
+    }
+    switchScreen('select');
+  });
+
   document.getElementById('btn-restart').addEventListener('click', () => {
     SFX.click();
     switchScreen('select');

@@ -7,6 +7,22 @@
 // ============================================================
 
 window.AttractionMiniGames = (() => {
+  function attachExitButton(overlay, onExit) {
+    const topbar = overlay.querySelector('.mg-full-topbar');
+    if (!topbar) return;
+    const btn = document.createElement('button');
+    btn.className = 'mg-exit-btn';
+    btn.title = '退出小游戏';
+    btn.setAttribute('aria-label', '退出小游戏');
+    btn.textContent = '✕';
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onExit();
+    });
+    topbar.appendChild(btn);
+  }
+
   function setupFullCanvas(canvas) {
     const ctx = canvas.getContext('2d');
     const state = { w: window.innerWidth, h: window.innerHeight, ctx };
@@ -2213,13 +2229,24 @@ window.AttractionMiniGames = (() => {
     return cleanup;
   }
 
+  function wrapWithExit(fn) {
+    return (overlay, opts) => {
+      const cleanup = fn(overlay, opts);
+      attachExitButton(overlay, () => {
+        if (cleanup) cleanup();
+        if (opts && opts.sfx) opts.sfx.click();
+      });
+      return cleanup;
+    };
+  }
+
   return {
-    runBalloonGame,
-    runParaglideGame,
-    runPamukkalePhotoGame,
-    runD400DriveGame,
-    runKamakuraTramGame,
-    runFujiReflectionGame,
-    runNaraDeerGame,
+    runBalloonGame: wrapWithExit(runBalloonGame),
+    runParaglideGame: wrapWithExit(runParaglideGame),
+    runPamukkalePhotoGame: wrapWithExit(runPamukkalePhotoGame),
+    runD400DriveGame: wrapWithExit(runD400DriveGame),
+    runKamakuraTramGame: wrapWithExit(runKamakuraTramGame),
+    runFujiReflectionGame: wrapWithExit(runFujiReflectionGame),
+    runNaraDeerGame: wrapWithExit(runNaraDeerGame),
   };
 })();
