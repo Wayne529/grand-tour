@@ -404,22 +404,23 @@ window.AttractionMiniGames = (() => {
     return cleanup;
   }
 
-  // ==================== 2. 🪂 费特希耶死海滑翔伞（热气流充能 + 360°特技 + 白沙滩靶心降落） ====================
+  // ==================== 2. 🪂 费特希耶死海滑翔伞（半空 360° 转换视角 + 多方位绝景航拍） ====================
   function runParaglideGame(overlay, { hasJacket, hasCamera, sfx, onFinish }) {
     overlay.innerHTML = `
       <div class="mg-stage-full">
         <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div id="mg-flash" class="mg-shutter-flash"></div>
         <div class="mg-full-topbar">
-          <div class="mg-pill-glass">🪂 死海 1969m · 滑翔特技</div>
-          <div id="mg-score-pill" class="mg-pill-glass">🌀×0 · 📸×0 · 特技能量 0%</div>
+          <div class="mg-pill-glass">🪂 死海半空 · 360° 赏景</div>
+          <div id="mg-score-pill" class="mg-pill-glass">已拍绝景 0 / 4</div>
           <div id="mg-alt" class="mg-pill-glass mg-pill-timer">1969m</div>
         </div>
         <div class="mg-full-controls">
-          <div id="mg-tip-text" class="mg-sub-tip">拖动屏幕滑翔穿 🌀 充能 · 能量满点 🌪️ 360°螺旋特技 · 最后落进沙滩靶心！</div>
+          <div id="mg-tip-text" class="mg-sub-tip">👆 左右滑动画面转视角 · 上下滑动看云海/俯瞰 · 对准绝景点 📸 定格！</div>
           <div class="mg-triple-btns">
-            <button id="mg-left-btn" class="mg-action-btn steer">◀ 左转</button>
-            <button id="mg-acro-btn" class="mg-action-btn acro" disabled>🌪️ 360°特技</button>
-            <button id="mg-right-btn" class="mg-action-btn steer">右转 ▶</button>
+            <button id="mg-left-btn" class="mg-action-btn steer">◀ 左盘旋</button>
+            <button id="mg-snap-btn" class="mg-action-btn snap">📸 航拍定格</button>
+            <button id="mg-right-btn" class="mg-action-btn steer">右盘旋 ▶</button>
           </div>
         </div>
       </div>
@@ -428,85 +429,169 @@ window.AttractionMiniGames = (() => {
     overlay.setAttribute('aria-hidden', 'false');
 
     const canvas = overlay.querySelector('#mg-full-canvas');
+    const flashEl = overlay.querySelector('#mg-flash');
     const altEl = overlay.querySelector('#mg-alt');
     const pillEl = overlay.querySelector('#mg-score-pill');
     const tipEl = overlay.querySelector('#mg-tip-text');
     const leftBtn = overlay.querySelector('#mg-left-btn');
     const rightBtn = overlay.querySelector('#mg-right-btn');
-    const acroBtn = overlay.querySelector('#mg-acro-btn');
+    const snapBtn = overlay.querySelector('#mg-snap-btn');
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
 
-    let px = cs.w / 2;
-    let targetX = null;
-    let dir = 0;
+    // 360° 真实费特希耶死海 4 大视角绝景（按真实罗盘方位角分布）
+    const vistas = [
+      {
+        id: 'lagoon',
+        angle: 115,
+        pitchTarget: 0.25,
+        name: '死海月牙白沙滩',
+        sub: 'Ölüdeniz 标志性果冻蓝沙舌',
+        icon: '🏖️',
+        snapped: false,
+      },
+      {
+        id: 'butterfly',
+        angle: 205,
+        pitchTarget: 0.2,
+        name: '蝴蝶谷秘境峡谷',
+        sub: '绝壁夹缝中的翡翠海湾',
+        icon: '🦋',
+        snapped: false,
+      },
+      {
+        id: 'sailboats',
+        angle: 280,
+        pitchTarget: 0.1,
+        name: '果冻海帆船碎金',
+        sub: '地中海阳光与白帆航迹',
+        icon: '⛵',
+        snapped: false,
+      },
+      {
+        id: 'babadag',
+        angle: 25,
+        pitchTarget: -0.1,
+        name: '巴巴达格百伞齐飞',
+        sub: '1969m 山脊起飞群伞壮观视角',
+        icon: '🪂',
+        snapped: false,
+      },
+    ];
+
+    let heading = 75; // 当前朝向角度 0~360°
+    let pitch = 0.12; // -0.35(仰望山脊云海) ~ +0.45(低头俯瞰海湾)
+    let bankAngle = 0; // 伞翼左右倾角
+    let btnDir = 0;
     let elapsed = 0;
-    const duration = 16.0;
-    let ringsHit = 0;
-    let photosHit = 0;
-    let gustHit = 0;
-    let acroEnergy = 0; // 0~100，满 100 可释放 360° 螺旋特技！
-    let acroCount = 0;
-    let spinTimer = 0;
-    let bullseyeLanded = false;
+    const duration = 22.0; // 从容赏景时间
+    let snappedCount = 0;
     let stopped = false;
     const popups = [];
 
-    const bullseyeXf = 0.52;
+    function normAngle(a) {
+      return ((a % 360) + 360) % 360;
+    }
 
-    const objects = [
-      { type: 'ring', xf: 0.30, y: -40 },
-      { type: 'photo', xf: 0.65, y: -150 },
-      { type: 'ring', xf: 0.48, y: -260 },
-      { type: 'gust', xf: 0.32, y: -370 },
-      { type: 'ring', xf: 0.72, y: -480 },
-      { type: 'photo', xf: 0.28, y: -600 },
-      { type: 'seagull', xf: 0.56, y: -710 },
-      { type: 'ring', xf: 0.42, y: -820 },
-      { type: 'photo', xf: 0.70, y: -940 },
-      { type: 'gust', xf: 0.36, y: -1050 },
-      { type: 'ring', xf: 0.56, y: -1160 },
-      { type: 'photo', xf: 0.44, y: -1280 },
-    ].map((o) => ({ ...o, done: false }));
+    function angleDiff(a, b) {
+      let d = ((a - b + 540) % 360) - 180;
+      return d;
+    }
 
-    const setLeft = (e) => { if (e) e.preventDefault(); targetX = null; dir = -1; leftBtn.classList.add('pressed'); };
-    const setRight = (e) => { if (e) e.preventDefault(); targetX = null; dir = 1; rightBtn.classList.add('pressed'); };
-    const stopDir = () => { dir = 0; targetX = null; leftBtn.classList.remove('pressed'); rightBtn.classList.remove('pressed'); };
-
-    const triggerAcro = (e) => {
-      if (e) e.preventDefault();
-      if (acroEnergy < 100 || spinTimer > 0) return;
-      acroEnergy = 0;
-      acroCount++;
-      spinTimer = 1.15;
-      acroBtn.disabled = true;
-      acroBtn.classList.remove('ready-glow');
-      popups.push({ x: px, y: cs.h - 210, text: '🌪️ 360° 死海螺旋特技 +120!', color: '#FFE066', life: 1.25 });
-      if (sfx) sfx.win();
+    // 自由手指/鼠标拖曳转换半空视角（左划右看、上下划俯仰）
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    const onCanvasDown = (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    const onCanvasMove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      heading = normAngle(heading - dx * 0.28);
+      pitch = Math.max(-0.32, Math.min(0.45, pitch - dy * 0.0022));
+      bankAngle = Math.max(-0.22, Math.min(0.22, -dx * 0.012));
+    };
+    const onPointerUp = () => {
+      dragging = false;
+      btnDir = 0;
+      leftBtn.classList.remove('pressed');
+      rightBtn.classList.remove('pressed');
     };
 
-    leftBtn.addEventListener('pointerdown', setLeft);
-    rightBtn.addEventListener('pointerdown', setRight);
-    acroBtn.addEventListener('pointerdown', triggerAcro);
+    const setLeft = (e) => { if (e) e.preventDefault(); btnDir = -1; leftBtn.classList.add('pressed'); };
+    const setRight = (e) => { if (e) e.preventDefault(); btnDir = 1; rightBtn.classList.add('pressed'); };
 
-    let pointerActive = false;
-    const onCanvasDown = (e) => { pointerActive = true; targetX = e.clientX; };
-    const onCanvasMove = (e) => { if (pointerActive) targetX = e.clientX; };
-    const onPointerUp = () => { pointerActive = false; stopDir(); };
+    function getLockedVista() {
+      let best = null;
+      let bestDist = 999;
+      for (const v of vistas) {
+        if (v.snapped) continue;
+        const d = Math.abs(angleDiff(heading, v.angle));
+        if (d < 24 && d < bestDist) {
+          best = v;
+          bestDist = d;
+        }
+      }
+      return best;
+    }
+
+    const doSnap = (e) => {
+      if (e) e.preventDefault();
+      flashEl.classList.remove('flash');
+      void flashEl.offsetWidth;
+      flashEl.classList.add('flash');
+      if (sfx) sfx.shutter();
+
+      const locked = getLockedVista();
+      if (locked) {
+        locked.snapped = true;
+        snappedCount++;
+        popups.push({
+          x: cs.w / 2,
+          y: cs.h * 0.44,
+          text: `✨ 已收藏视角《${locked.name}》(${snappedCount}/4)`,
+          color: '#FFF9C4',
+          life: 1.3,
+        });
+        if (sfx) setTimeout(() => sfx.pack(), 90);
+        if (snappedCount >= vistas.length) {
+          setTimeout(() => finishFlight(), 650);
+        }
+      } else {
+        popups.push({
+          x: cs.w / 2,
+          y: cs.h * 0.48,
+          text: '📷 随手拍云海！跟着罗盘 ✦ 找隐藏绝景~',
+          color: '#E8F8F5',
+          life: 1.0,
+        });
+      }
+    };
 
     canvas.addEventListener('pointerdown', onCanvasDown);
     window.addEventListener('pointermove', onCanvasMove);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
+    leftBtn.addEventListener('pointerdown', setLeft);
+    rightBtn.addEventListener('pointerdown', setRight);
+    snapBtn.addEventListener('pointerdown', doSnap);
     window.addEventListener('resize', resize);
 
     const onKeyDown = (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'a') setLeft();
       if (e.key === 'ArrowRight' || e.key === 'd') setRight();
-      if (e.code === 'Space') triggerAcro(e);
+      if (e.key === 'ArrowUp' || e.key === 'w') pitch = Math.max(-0.32, pitch - 0.06);
+      if (e.key === 'ArrowDown' || e.key === 's') pitch = Math.min(0.45, pitch + 0.06);
+      if (e.code === 'Space' || e.code === 'Enter') doSnap(e);
     };
-    const onKeyUp = () => stopDir();
+    const onKeyUp = () => { btnDir = 0; };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
@@ -525,6 +610,38 @@ window.AttractionMiniGames = (() => {
       overlay.innerHTML = '';
     }
 
+    function finishFlight() {
+      if (stopped) return;
+      cleanup();
+      const grade = snappedCount >= 3 ? 'SSR' : 'S';
+      const score = Math.round((190 + snappedCount * 85) * (hasCamera ? 1.25 : 1));
+      const names = vistas.filter((v) => v.snapped).map((v) => v.name);
+      onFinish({
+        grade,
+        score,
+        mood: grade === 'SSR' ? 38 : 26,
+        energy: hasJacket ? -6 : -10,
+        photo: {
+          id: 'tr_paraglide',
+          title: grade === 'SSR' ? '死海 360° 全景(SSR)' : '1969m 死海航拍',
+          image: 'assets/scene_fethiye.jpg',
+          palette: ['#1B7EA8', '#29B6B0', '#F7E3B5'],
+          icon: '🪂',
+          caption: names.length ? `俯拍：${names.slice(0, 2).join('、')}` : '1969m 高空静静俯瞰土耳其蓝死海',
+        },
+        summary:
+          snappedCount >= 4
+            ? `360° 全景满贯！你在半空集齐了死海沙舌、蝴蝶谷、白帆与百伞齐飞全部 4 大视角大片！`
+            : `从容滑翔着陆死海白沙滩！半空转换视角成功收藏 ${snappedCount}/4 处费特希耶绝景！`,
+      });
+    }
+
+    // 将 360° 方位角投影到屏幕水平 X 坐标（视场角约 110°）
+    function projectAngleX(targetDeg, W) {
+      const diff = angleDiff(targetDeg, heading);
+      return W / 2 + (diff / 55) * (W / 2);
+    }
+
     function loop(now) {
       if (stopped) return;
       const dt = Math.min(0.05, (now - lastTs) / 1000);
@@ -536,191 +653,307 @@ window.AttractionMiniGames = (() => {
       const alt = Math.max(0, Math.round(1969 * (remain / duration)));
       altEl.textContent = `${alt}m`;
 
-      const isLanding = remain <= 3.0;
-      if (isLanding) {
-        tipEl.textContent = '🎯 即将触地！瞄准下方白沙滩的红白降落靶心！';
+      if (btnDir !== 0) {
+        heading = normAngle(heading + btnDir * 68 * dt);
+        bankAngle += (btnDir * 0.14 - bankAngle) * Math.min(1, dt * 8);
+      } else if (!dragging) {
+        // 柔和随海风微飘
+        heading = normAngle(heading + 3.2 * dt);
+        bankAngle *= Math.pow(0.06, dt);
       }
 
-      if (spinTimer > 0) spinTimer = Math.max(0, spinTimer - dt);
-
-      const steerSpeed = (hasJacket ? 480 : 390) * Math.max(0.85, W / 650);
-      let visualTilt = dir * 0.18;
-      if (targetX !== null) {
-        const diff = targetX - px;
-        const step = Math.sign(diff) * Math.min(Math.abs(diff), steerSpeed * 1.35 * dt);
-        px += step;
-        visualTilt = Math.max(-0.26, Math.min(0.26, diff * 0.002));
+      const locked = getLockedVista();
+      snapBtn.classList.toggle('ready-glow', Boolean(locked));
+      pillEl.textContent = `已拍绝景 ${snappedCount} / 4`;
+      if (locked) {
+        tipEl.textContent = `✨ 发现绝景「${locked.name}」— 立刻点击 📸 航拍定格！`;
       } else {
-        px += dir * steerSpeed * dt;
-      }
-      px = Math.max(48, Math.min(W - 48, px));
-      const py = H - 155;
-
-      const fallSpd = Math.max(122, H * 0.21);
-      objects.forEach((o) => {
-        o.y += fallSpd * dt;
-        const ox = o.xf * W + (o.type === 'seagull' ? Math.sin(elapsed * 3.5) * 45 : 0);
-        if (!o.done && Math.hypot(ox - px, o.y - py) < 54) {
-          o.done = true;
-          if (o.type === 'ring') {
-            ringsHit++;
-            acroEnergy = Math.min(100, acroEnergy + 50);
-            popups.push({ x: px, y: py - 38, text: '🌀 热气流 +50%特技!', color: '#FFF3B0', life: 0.95 });
-            if (sfx) sfx.pack();
-          } else if (o.type === 'photo') {
-            photosHit++;
-            acroEnergy = Math.min(100, acroEnergy + 35);
-            popups.push({ x: px, y: py - 38, text: '📸 果冻海大片!', color: '#FFFDF8', life: 0.95 });
-            if (sfx) sfx.shutter();
-          } else if (spinTimer <= 0) {
-            gustHit++;
-            popups.push({
-              x: px,
-              y: py - 38,
-              text: o.type === 'seagull' ? '🕊️ 海鸥擦肩而过!' : '💨 山风阵风!',
-              color: '#FFCDD2',
-              life: 0.95,
-            });
-            if (sfx) sfx.tone(170, 0.1, 'sawtooth', 0.05);
-          }
+        // 寻找最近的未拍视角给出方向指引
+        const remaining = vistas.filter((v) => !v.snapped);
+        if (remaining.length > 0) {
+          remaining.sort((a, b) => Math.abs(angleDiff(a.angle, heading)) - Math.abs(angleDiff(b.angle, heading)));
+          const nearest = remaining[0];
+          const d = angleDiff(nearest.angle, heading);
+          tipEl.textContent = d > 0 ? `向右转视角 ▶ 寻找「${nearest.icon} ${nearest.name}」` : `◀ 向左转视角 寻找「${nearest.icon} ${nearest.name}」`;
         }
-      });
-
-      const acroReady = acroEnergy >= 100 && spinTimer <= 0;
-      acroBtn.disabled = !acroReady;
-      acroBtn.classList.toggle('ready-glow', acroReady);
-      pillEl.textContent = `🌀×${ringsHit} · 📸×${photosHit} · 🌪️${Math.round(acroEnergy)}%`;
-
-      // 全屏死海果冻蓝
-      const sea = ctx.createLinearGradient(0, 0, W, H);
-      sea.addColorStop(0, '#136D99');
-      sea.addColorStop(0.5, '#1FB5AF');
-      sea.addColorStop(1, '#7CE6D7');
-      ctx.fillStyle = sea;
-      ctx.fillRect(0, 0, W, H);
-
-      // 特技期间放射速度线
-      if (spinTimer > 0) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 243, 176, 0.35)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 16; i++) {
-          const ang = (Math.PI * 2 * i) / 16 + elapsed * 4;
-          ctx.beginPath();
-          ctx.moveTo(px + Math.cos(ang) * 55, py + Math.sin(ang) * 55);
-          ctx.lineTo(px + Math.cos(ang) * 180, py + Math.sin(ang) * 180);
-          ctx.stroke();
-        }
-        ctx.restore();
       }
 
-      // 两侧青山与死海月牙沙滩
-      ctx.fillStyle = '#4E7D5B';
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.11, 0); ctx.quadraticCurveTo(W * 0.05, H * 0.45, W * 0.13, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W * 0.91, 0); ctx.quadraticCurveTo(W * 0.96, H * 0.48, W * 0.89, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      // 1. 根据俯仰角动态计算海天平线位置
+      const horizonY = H * (0.44 - pitch * 0.55);
 
-      const beachLift = (elapsed / duration) * 78;
-      ctx.fillStyle = '#F7E3B5';
+      // 天空渐变
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(80, horizonY));
+      skyGrad.addColorStop(0, '#3C91D8');
+      skyGrad.addColorStop(0.65, '#8ED3EE');
+      skyGrad.addColorStop(1, '#FFF3D4');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, Math.max(0, horizonY + 4));
+
+      // 地中海土耳其果冻蓝海面
+      const seaGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      seaGrad.addColorStop(0, '#1B79B0');
+      seaGrad.addColorStop(0.45, '#1FB5B2');
+      seaGrad.addColorStop(1, '#68E2D4');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+
+      // 太阳（位于西南 275° 帆船海湾上方）
+      const sunX = projectAngleX(275, W);
+      if (sunX > -120 && sunX < W + 120) {
+        const sunY = horizonY - H * 0.16;
+        ctx.fillStyle = 'rgba(255, 248, 200, 0.94)';
+        ctx.beginPath(); ctx.arc(sunX, sunY, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 248, 200, 0.22)';
+        ctx.beginPath(); ctx.arc(sunX, sunY, 64, 0, Math.PI * 2); ctx.fill();
+        // 海面碎金倒影
+        for (let i = 0; i < 8; i++) {
+          const ry = horizonY + 18 + i * 24;
+          const rw = 80 - i * 5 + Math.sin(elapsed * 4 + i) * 12;
+          ctx.fillStyle = 'rgba(255, 243, 176, 0.36)';
+          ctx.fillRect(sunX - rw / 2, ry, rw, 5);
+        }
+      }
+
+      // 360° 环绕浮云
+      for (let i = 0; i < 10; i++) {
+        const cx = projectAngleX(i * 36 + elapsed * 1.2, W);
+        if (cx < -120 || cx > W + 120) continue;
+        const cy = horizonY - H * (0.12 + (i % 3) * 0.08);
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.72)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.arc(cx + 22, cy - 6, 30, 0, Math.PI * 2);
+        ctx.arc(cx + 46, cy, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 360° 连绵海岸山脉轮廓
+      ctx.fillStyle = '#56856C';
       ctx.beginPath();
-      ctx.moveTo(0, H);
-      ctx.quadraticCurveTo(W * 0.25, H - 105 - beachLift, W * 0.52, H - 60 - beachLift);
-      ctx.quadraticCurveTo(W * 0.78, H - 18 - beachLift, W, H - 72 - beachLift);
-      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      ctx.moveTo(0, horizonY + 6);
+      for (let x = 0; x <= W + 24; x += 24) {
+        const deg = normAngle(heading + ((x - W / 2) / (W / 2)) * 55);
+        const rad = (deg * Math.PI) / 180;
+        const hPeak =
+          (Math.sin(rad * 2) * 0.5 + 0.5) * 48 +
+          (Math.cos(rad * 5) * 0.5 + 0.5) * 22 +
+          (Math.abs(angleDiff(deg, 25)) < 45 ? 54 : 0); // 巴巴达格主峰更高！
+        ctx.lineTo(x, horizonY + 6 - hPeak);
+      }
+      ctx.lineTo(W, horizonY + 6);
+      ctx.closePath();
+      ctx.fill();
 
-      // 最后 3 秒浮现白沙滩红白降落靶心！
-      const targetCenterX = W * bullseyeXf;
-      const targetCenterY = H - 140;
-      if (isLanding) {
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, (3.0 - remain) * 0.85);
-        [52, 34, 16].forEach((r, idx) => {
-          ctx.fillStyle = idx % 2 === 0 ? '#E05A47' : '#FFFDF8';
-          ctx.beginPath(); ctx.ellipse(targetCenterX, targetCenterY, r * 1.2, r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+      // ---- 实景地标 1：死海月牙白沙滩（115°） ----
+      const lagoonX = projectAngleX(115, W);
+      if (lagoonX > -260 && lagoonX < W + 260) {
+        const ly = horizonY + H * 0.22;
+        // 内部翡翠死海礁湖
+        ctx.fillStyle = '#2AE0CC';
+        ctx.beginPath(); ctx.ellipse(lagoonX - 36, ly + 8, 92, 42, -0.15, 0, Math.PI * 2); ctx.fill();
+        // 标志性弯曲白沙舌
+        ctx.strokeStyle = '#F9E7BE';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lagoonX - 110, ly - 32);
+        ctx.quadraticCurveTo(lagoonX + 24, ly - 10, lagoonX + 76, ly + 42);
+        ctx.quadraticCurveTo(lagoonX + 18, ly + 62, lagoonX - 58, ly + 38);
+        ctx.stroke();
+        // 沙滩小阳伞点缀
+        ['#E05A47', '#F6C85F', '#FFFDF8', '#3498DB'].forEach((c, idx) => {
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(lagoonX - 40 + idx * 24, ly - 4 + idx * 10, 4.5, 0, Math.PI * 2);
+          ctx.fill();
         });
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 13px "PingFang SC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🎯 降落靶心', targetCenterX, targetCenterY - 40);
-        ctx.restore();
       }
 
-      // 目标物
-      objects.forEach((o) => {
-        if (o.done || o.y < -40 || o.y > H + 40) return;
-        const ox = o.xf * W + (o.type === 'seagull' ? Math.sin(elapsed * 3.5) * 45 : 0);
+      // ---- 实景地标 2：蝴蝶谷秘境峡谷（205°） ----
+      const bfX = projectAngleX(205, W);
+      if (bfX > -240 && bfX < W + 240) {
+        const by = horizonY + H * 0.16;
+        // 两侧 V 字绝壁
+        ctx.fillStyle = '#8C7A65';
+        ctx.beginPath(); ctx.moveTo(bfX - 150, horizonY - 24); ctx.lineTo(bfX - 24, by + 35); ctx.lineTo(bfX - 165, by + 58); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#756452';
+        ctx.beginPath(); ctx.moveTo(bfX + 150, horizonY - 24); ctx.lineTo(bfX + 24, by + 35); ctx.lineTo(bfX + 165, by + 58); ctx.closePath(); ctx.fill();
+        // 峡谷秘境翡翠沙滩
+        ctx.fillStyle = '#F7E3B5';
+        ctx.beginPath(); ctx.ellipse(bfX, by + 36, 36, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#33E6C4';
+        ctx.beginPath(); ctx.ellipse(bfX, by + 62, 54, 22, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // ---- 实景地标 3：果冻海白帆船队（280°） ----
+      const sailX = projectAngleX(280, W);
+      if (sailX > -220 && sailX < W + 220) {
+        const sy = horizonY + H * 0.24;
+        [[-52, -16, 0.9], [12, 10, 1.15], [68, -6, 0.85]].forEach(([ox, oy, sc], idx) => {
+          const sx = sailX + ox + Math.sin(elapsed + idx) * 6;
+          const yy = sy + oy;
+          ctx.save();
+          ctx.translate(sx, yy);
+          ctx.scale(sc, sc);
+          // 白色船尾航迹
+          ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-26, 8); ctx.lineTo(-4, 4); ctx.stroke();
+          // 帆船
+          ctx.fillStyle = '#FFFDF8';
+          ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(14, 2); ctx.lineTo(-2, 2); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#8C5332';
+          ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(16, 2); ctx.lineTo(11, 9); ctx.lineTo(-10, 9); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // ---- 实景地标 4：巴巴达格 1969m 百伞齐飞（25°） ----
+      const bdX = projectAngleX(25, W);
+      if (bdX > -240 && bdX < W + 240) {
+        const by = horizonY - H * 0.08;
+        [
+          [-68, -22, '#E05A47', 1.1],
+          [-12, -46, '#F6C85F', 0.95],
+          [44, -18, '#9B59B6', 1.05],
+          [82, -42, '#48C9B0', 0.85],
+          [-38, 12, '#FFFDF8', 0.9],
+        ].forEach(([ox, oy, col, sc], idx) => {
+          const gx = bdX + ox + Math.sin(elapsed * 1.4 + idx) * 8;
+          const gy = by + oy + Math.cos(elapsed * 1.2 + idx) * 5;
+          ctx.save();
+          ctx.translate(gx, gy); ctx.scale(sc, sc);
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(0, 0, 16, Math.PI, 0, false); ctx.quadraticCurveTo(0, -5, -16, 0); ctx.fill();
+          ctx.strokeStyle = 'rgba(40,40,40,0.45)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(0, 14); ctx.moveTo(12, 0); ctx.lineTo(0, 14); ctx.stroke();
+          ctx.fillStyle = '#2D3136'; ctx.beginPath(); ctx.arc(0, 15, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // 绘制 4 个风景打卡取景锚点（未拍发光提示，已拍显示绿色 ✓）
+      vistas.forEach((v) => {
+        const vx = projectAngleX(v.angle, W);
+        if (vx < -60 || vx > W + 60) return;
+        const vy = horizonY + (v.id === 'babadag' ? -H * 0.06 : H * 0.18);
+        const isLock = locked && locked.id === v.id;
+
         ctx.save();
-        if (o.type === 'ring') {
-          ctx.strokeStyle = '#FFF3B0'; ctx.lineWidth = 4.5;
-          ctx.beginPath(); ctx.ellipse(ox, o.y, 38, 18, 0, 0, Math.PI * 2); ctx.stroke();
-        } else if (o.type === 'photo') {
-          ctx.fillStyle = 'rgba(255,253,248,0.95)';
-          ctx.beginPath(); ctx.arc(ox, o.y, 24, 0, Math.PI * 2); ctx.fill();
-          ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📸', ox, o.y + 8);
-        } else if (o.type === 'seagull') {
-          ctx.fillStyle = 'rgba(255,253,248,0.9)';
-          ctx.beginPath(); ctx.arc(ox, o.y, 22, 0, Math.PI * 2); ctx.fill();
-          ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🕊️', ox, o.y + 7);
+        if (v.snapped) {
+          ctx.fillStyle = 'rgba(46, 204, 113, 0.88)';
+          ctx.beginPath(); ctx.roundRect(vx - 54, vy - 15, 108, 28, 14); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 12px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`✓ ${v.name}`, vx, vy + 3);
         } else {
-          ctx.fillStyle = 'rgba(25, 48, 82, 0.62)';
-          ctx.beginPath(); ctx.arc(ox, o.y, 26, 0, Math.PI * 2); ctx.fill();
-          ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💨', ox, o.y + 8);
+          const r = isLock ? 44 : 30;
+          ctx.strokeStyle = isLock ? '#FFE066' : 'rgba(255, 253, 248, 0.82)';
+          ctx.lineWidth = isLock ? 3.5 : 2;
+          ctx.strokeRect(vx - r, vy - r * 0.72, r * 2, r * 1.44);
+          ctx.fillStyle = isLock ? 'rgba(35, 30, 25, 0.7)' : 'rgba(35, 30, 25, 0.45)';
+          ctx.beginPath(); ctx.roundRect(vx - 62, vy + r * 0.72 + 6, 124, 24, 12); ctx.fill();
+          ctx.fillStyle = isLock ? '#FFE066' : '#FFFDF8';
+          ctx.font = 'bold 12px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${v.icon} ${v.name}`, vx, vy + r * 0.72 + 22);
         }
         ctx.restore();
       });
 
-      // 主角滑翔伞（特技期 360° 旋转！）
+      // 2. 第一视角头顶弧形滑翔伞翼与随风摆动的伞绳！
       ctx.save();
-      ctx.translate(px, py);
-      const spinRot = spinTimer > 0 ? (1.15 - spinTimer) * Math.PI * 4 : visualTilt;
-      ctx.rotate(spinRot);
-      const gScale = Math.max(1.15, Math.min(1.5, W / 650));
-      ctx.scale(gScale, gScale);
-      ctx.fillStyle = spinTimer > 0 ? '#FFE066' : '#E05A47';
-      ctx.beginPath(); ctx.arc(0, -16, 38, Math.PI, 0, false); ctx.quadraticCurveTo(0, -25, -38, -16); ctx.fill();
+      ctx.translate(W / 2, 0);
+      ctx.rotate(bankAngle);
+      const wingW = Math.min(W * 0.78, 420);
+      const wingY = 58 + Math.sin(elapsed * 2.4) * 4;
+      // 伞绳
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.42)';
+      ctx.lineWidth = 1.4;
+      [-0.85, -0.5, -0.2, 0.2, 0.5, 0.85].forEach((f) => {
+        ctx.beginPath();
+        ctx.moveTo(wingW * 0.5 * f, wingY + 12);
+        ctx.lineTo(f * 36, H * 0.92);
+        ctx.stroke();
+      });
+      // 伞翼气室
+      ctx.fillStyle = '#E05A47';
+      ctx.beginPath();
+      ctx.moveTo(-wingW / 2, wingY + 16);
+      ctx.quadraticCurveTo(0, wingY - 26, wingW / 2, wingY + 16);
+      ctx.quadraticCurveTo(0, wingY + 2, -wingW / 2, wingY + 16);
+      ctx.fill();
       ctx.fillStyle = '#F6C85F';
-      ctx.beginPath(); ctx.arc(0, -16, 20, Math.PI, 0, false); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(-28, -16); ctx.lineTo(0, 14); ctx.moveTo(28, -16); ctx.lineTo(0, 14); ctx.stroke();
-      ctx.fillStyle = '#B57C4C'; ctx.beginPath(); ctx.arc(0, 16, 8.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#F2994A'; ctx.beginPath(); ctx.arc(0, 6.5, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-wingW * 0.24, wingY + 5);
+      ctx.quadraticCurveTo(0, wingY - 12, wingW * 0.24, wingY + 5);
+      ctx.quadraticCurveTo(0, wingY + 2, -wingW * 0.24, wingY + 5);
+      ctx.fill();
       ctx.restore();
 
+      // 3. 底部迎风轻晃的阿豚小脚丫（增强半空悬空代入感！）
+      const kick = Math.sin(elapsed * 3.5) * 6;
+      ctx.save();
+      ctx.translate(W / 2, H - 124);
+      ctx.fillStyle = '#9C6B43';
+      ctx.beginPath(); ctx.ellipse(-28, kick, 14, 18, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(28, -kick, 14, 18, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3D6B59';
+      ctx.beginPath(); ctx.ellipse(-28, 6 + kick, 13, 10, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(28, 6 - kick, 13, 10, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 4. 顶部航空罗盘指示条（清晰指示四周绝景方位！）
+      const compW = Math.min(W - 44, 340);
+      const compX = (W - compW) / 2;
+      const compY = 64;
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 28, 34, 0.48)';
+      ctx.beginPath(); ctx.roundRect(compX, compY, compW, 26, 13); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(compX, compY, compW, 26, 13); ctx.clip();
+
+      // 东南西北刻度
+      const dirs = [
+        [0, 'N 北'], [90, 'E 东'], [180, 'S 南'], [270, 'W 西'],
+      ];
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      dirs.forEach(([deg, lbl]) => {
+        const dx = angleDiff(deg, heading);
+        const cx = W / 2 + (dx / 90) * (compW / 2);
+        if (cx > compX + 10 && cx < compX + compW - 10) {
+          ctx.fillStyle = 'rgba(255,253,248,0.75)';
+          ctx.fillText(lbl, cx, compY + 17);
+        }
+      });
+
+      // 未拍摄绝景在罗盘上的闪烁金色星标 ✦
+      vistas.forEach((v) => {
+        if (v.snapped) return;
+        const dx = angleDiff(v.angle, heading);
+        const clampedX = Math.max(compX + 14, Math.min(compX + compW - 14, W / 2 + (dx / 90) * (compW / 2)));
+        ctx.fillStyle = '#FFE066';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('✦', clampedX, compY + 18);
+      });
+      ctx.restore();
+
+      // 飘字反馈
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i];
-        p.y -= 42 * dt; p.life -= dt;
+        p.y -= 36 * dt; p.life -= dt;
         if (p.life <= 0) { popups.splice(i, 1); continue; }
         ctx.save();
-        ctx.globalAlpha = Math.min(1, p.life * 1.4);
+        ctx.globalAlpha = Math.min(1, p.life * 1.3);
         ctx.fillStyle = p.color;
-        ctx.font = 'bold 18px "PingFang SC", sans-serif';
+        ctx.font = 'bold 16px "PingFang SC", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(p.text, p.x, p.y);
         ctx.restore();
       }
 
       if (elapsed >= duration) {
-        bullseyeLanded = Math.abs(px - targetCenterX) < 76;
-        cleanup();
-        const grade = acroCount >= 1 || bullseyeLanded || (ringsHit + photosHit >= 5) ? 'SSR' : 'S';
-        const score = Math.round(
-          (180 + ringsHit * 32 + photosHit * 48 + acroCount * 120 + (bullseyeLanded ? 100 : 0) - gustHit * 18) *
-            (hasCamera ? 1.25 : 1)
-        );
-        onFinish({
-          grade,
-          score: Math.max(150, score),
-          mood: grade === 'SSR' ? 36 : 24,
-          energy: -10 - gustHit * 2,
-          photo: {
-            id: 'tr_paraglide',
-            title: grade === 'SSR' ? '死海特技航拍(SSR)' : '1969m 死海滑翔伞',
-            image: 'assets/scene_fethiye.jpg',
-            palette: ['#1B7EA8', '#29B6B0', '#F7E3B5'],
-            icon: '🪂',
-            caption: `特技×${acroCount} · 航拍×${photosHit}${bullseyeLanded ? ' · 靶心着陆!' : ''}`,
-          },
-          summary: `1969m 死海滑翔大满足！空中完成 ${acroCount} 次 360° 螺旋特技、航拍 ${photosHit} 组大片${bullseyeLanded ? '，还精准降落在沙滩红白靶心（+100分）' : ''}！`,
-        });
+        finishFlight();
         return;
       }
 
