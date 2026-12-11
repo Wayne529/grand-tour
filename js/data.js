@@ -701,6 +701,210 @@ window.GAME_DATA = (() => {
     ctx.restore();
   }
 
+  // 日本各实景图对应的主角站位与主题道具（确保日本拍照/明信片/封面中的人物与当前所选旅行主角完全一致）
+  const SCENE_CHAR_SPOTS = {
+    scene_jp_kamakura: { x: 0.785, y: 0.80, scale: 1.05, cheer: false, prop: 'camera' },
+    scene_jp_fuji: { x: 0.79, y: 0.74, scale: 0.88, cheer: false, prop: 'scarf' },
+    scene_jp_kyoto: { x: 0.50, y: 0.82, scale: 0.86, cheer: false, prop: 'umbrella' },
+    scene_jp_nara: { x: 0.22, y: 0.78, scale: 0.92, cheer: false, prop: 'cracker' },
+    scene_jp_osaka: { x: 0.75, y: 0.56, scale: 0.72, cheer: true, prop: 'glico' },
+  };
+
+  function resolveSceneSpot(imagePath) {
+    if (!imagePath) return null;
+    for (const key of Object.keys(SCENE_CHAR_SPOTS)) {
+      if (imagePath.includes(key)) return SCENE_CHAR_SPOTS[key];
+    }
+    return null;
+  }
+
+  // 在 Canvas 拍立得/实景图上叠加当前所选主角及对应景点道具（px,py,pw,ph 为底图实际绘制区域）
+  function drawCharacterInPhoto(ctx, imagePath, charId, imgX, imgY, imgW, imgH) {
+    const spot = resolveSceneSpot(imagePath);
+    if (!spot) return;
+    const id = charId || 'capybara';
+    const cx = imgX + spot.x * imgW;
+    const cy = imgY + spot.y * imgH;
+    const sc = (imgH / 280) * spot.scale * 1.15;
+
+    ctx.save();
+    // 地面投影
+    ctx.fillStyle = 'rgba(20, 26, 28, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 34 * sc, 18 * sc, 5 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 绘制所选主角全身像
+    drawCharacterCanvas(ctx, id, cx, cy, sc, {
+      mode: 'full',
+      cheer: spot.cheer,
+      wave: 2,
+    });
+
+    // 景点专属互动道具（京都红和伞 / 奈良鹿仙贝 / 镰仓胶片机）
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(sc, sc);
+    if (spot.prop === 'umbrella') {
+      ctx.strokeStyle = '#5D3A21';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(16, -2);
+      ctx.lineTo(25, -48);
+      ctx.stroke();
+      ctx.fillStyle = '#E05A47';
+      ctx.strokeStyle = '#8C2318';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-10, -44);
+      ctx.quadraticCurveTo(25, -74, 58, -42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#FFE082';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-4, -44);
+      ctx.quadraticCurveTo(25, -60, 52, -42);
+      ctx.stroke();
+    } else if (spot.prop === 'cracker') {
+      ctx.fillStyle = '#D99B52';
+      ctx.strokeStyle = '#7A4F24';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(27, 2, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (spot.prop === 'camera') {
+      ctx.fillStyle = '#262B30';
+      ctx.strokeStyle = '#D5DCE0';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-33, -10, 14, 10, 2.5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#70A9C7';
+      ctx.beginPath();
+      ctx.arc(-26, -5, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // 在 HTML 实景图卡片（首页路线卡片 / 驾驶奇遇封面）上叠加精准对齐的透明主角 SVG 层
+  function getSceneCharacterOverlaySVG(imagePath, charId) {
+    const spot = resolveSceneSpot(imagePath);
+    if (!spot) return '';
+    const id = charId || 'capybara';
+    const x = Math.round(spot.x * 640);
+    const y = Math.round(spot.y * 280);
+    const sc = (spot.scale * 1.15).toFixed(2);
+
+    const outfitMap = {
+      capybara: { coat: '#3D6B59', pants: '#4A423A', scarf: '#E05A47' },
+      panda: { coat: '#262A2E', pants: '#262A2E', scarf: '#E05A47' },
+      shiba: { coat: '#DF9342', pants: '#8C4E19', scarf: '#D94B3D' },
+      coder: { coat: '#2F4D6D', pants: '#262E38', scarf: '#4D7A67' },
+      athlete: { coat: '#234F4A', pants: '#1F2429', scarf: '#E05A47' },
+      film_girl: { coat: '#FFF3E0', pants: '#5C4B3B', scarf: '#E05A47' },
+    };
+    const o = outfitMap[id] || outfitMap.capybara;
+
+    let headSvg = '';
+    if (id === 'capybara') {
+      headSvg = `
+        <circle cx="-10" cy="-9" r="4" fill="#9A653A"/>
+        <circle cx="10" cy="-9" r="4" fill="#9A653A"/>
+        <ellipse cx="0" cy="0" rx="14" ry="11.5" fill="#B57C4C" stroke="#5C3A1E" stroke-width="1.3"/>
+        <line x1="-7" y1="-2" x2="-2" y2="-2" stroke="#2B1C10" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="3" y1="-2" x2="8" y2="-2" stroke="#2B1C10" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="0" cy="-12.5" r="4.4" fill="#F2994A"/>
+        <circle cx="3.2" cy="-16" r="1.8" fill="#4E9A51"/>`;
+    } else if (id === 'panda') {
+      headSvg = `
+        <circle cx="-10.5" cy="-10" r="5.2" fill="#232629"/>
+        <circle cx="10.5" cy="-10" r="5.2" fill="#232629"/>
+        <ellipse cx="0" cy="0" rx="13.5" ry="11.8" fill="#FFFDF8" stroke="#232629" stroke-width="1.4"/>
+        <ellipse cx="-5.5" cy="-1" rx="4" ry="3.2" transform="rotate(-18 -5.5 -1)" fill="#232629"/>
+        <ellipse cx="5.5" cy="-1" rx="4" ry="3.2" transform="rotate(18 5.5 -1)" fill="#232629"/>
+        <circle cx="-4.8" cy="-1.6" r="1.1" fill="#FFFDF8"/>
+        <circle cx="4.8" cy="-1.6" r="1.1" fill="#FFFDF8"/>
+        <ellipse cx="0" cy="3.5" rx="2.3" ry="1.5" fill="#232629"/>`;
+    } else if (id === 'shiba') {
+      headSvg = `
+        <polygon points="-12,-5 -13,-16 -4,-10" fill="#DF9342"/>
+        <polygon points="12,-5 13,-16 4,-10" fill="#DF9342"/>
+        <ellipse cx="0" cy="0" rx="13.5" ry="11.5" fill="#DF9342" stroke="#8C4E19" stroke-width="1.2"/>
+        <ellipse cx="0" cy="4.5" rx="11" ry="6.5" fill="#FFF5E4"/>
+        <circle cx="-5" cy="-1.5" r="1.6" fill="#232323"/>
+        <circle cx="5" cy="-1.5" r="1.6" fill="#232323"/>
+        <ellipse cx="0" cy="2.5" rx="2.2" ry="1.6" fill="#232323"/>`;
+    } else if (id === 'coder') {
+      headSvg = `
+        <circle cx="0" cy="0" r="12.5" fill="#F5CFB3" stroke="#9E7354" stroke-width="1.1"/>
+        <path d="M-13 -3 C-13 -15, 13 -15, 13 -3 C7 -7, -7 -7, -13 -3 Z" fill="#252A30"/>
+        <rect x="-9.5" y="-3" width="8" height="5.5" rx="1.5" fill="rgba(255,255,255,0.5)" stroke="#1E242B" stroke-width="1.6"/>
+        <rect x="1.5" y="-3" width="8" height="5.5" rx="1.5" fill="rgba(255,255,255,0.5)" stroke="#1E242B" stroke-width="1.6"/>
+        <line x1="-1.5" y1="-0.5" x2="1.5" y2="-0.5" stroke="#1E242B" stroke-width="1.6"/>`;
+    } else if (id === 'athlete') {
+      headSvg = `
+        <circle cx="0" cy="0" r="12.5" fill="#EBB991" stroke="#9B6A44" stroke-width="1.1"/>
+        <path d="M-13 -4 C-12 -16, 12 -16, 13 -4 C7 -8, -7 -8, -13 -4 Z" fill="#1E2226"/>
+        <rect x="-10" y="-4" width="9" height="5.2" rx="2" fill="#1A2630" stroke="#F6C85F" stroke-width="1.2"/>
+        <rect x="1" y="-4" width="9" height="5.2" rx="2" fill="#1A2630" stroke="#F6C85F" stroke-width="1.2"/>
+        <line x1="-1" y1="-1.5" x2="1" y2="-1.5" stroke="#F6C85F" stroke-width="1.3"/>`;
+    } else {
+      headSvg = `
+        <circle cx="0" cy="1" r="13.5" fill="#5C3828"/>
+        <circle cx="0" cy="0.5" r="11.5" fill="#FAD9C1"/>
+        <ellipse cx="0" cy="-10.5" rx="13.5" ry="5.5" transform="rotate(-5 0 -10.5)" fill="#D9B382" stroke="#9B7245" stroke-width="1.1"/>
+        <circle cx="-4.5" cy="0" r="1.5" fill="#2C2220"/>
+        <circle cx="4.5" cy="0" r="1.5" fill="#2C2220"/>`;
+    }
+
+    const armsSvg = spot.cheer
+      ? `<path d="M-15 -14 L-27 -36 M15 -14 L27 -36" stroke="${o.coat}" stroke-width="6.5" stroke-linecap="round"/>`
+      : `<path d="M-15 -10 L-23 3 M15 -10 L23 3" stroke="${o.coat}" stroke-width="6.5" stroke-linecap="round"/>`;
+
+    let propSvg = '';
+    if (spot.prop === 'umbrella') {
+      propSvg = `
+        <line x1="16" y1="-2" x2="25" y2="-48" stroke="#5D3A21" stroke-width="2.4"/>
+        <path d="M-10 -44 Q25 -74 58 -42 Z" fill="#E05A47" stroke="#8C2318" stroke-width="1.6"/>
+        <path d="M-4 -44 Q25 -60 52 -42" fill="none" stroke="#FFE082" stroke-width="1.3"/>`;
+    } else if (spot.prop === 'cracker') {
+      propSvg = `<circle cx="27" cy="2" r="7.5" fill="#D99B52" stroke="#7A4F24" stroke-width="1.5"/>`;
+    } else if (spot.prop === 'camera') {
+      propSvg = `<rect x="-33" y="-10" width="14" height="10" rx="2.5" fill="#262B30" stroke="#D5DCE0" stroke-width="1.2"/><circle cx="-26" cy="-5" r="3" fill="#70A9C7"/>`;
+    }
+
+    const detailSvg =
+      id === 'coder'
+        ? `<path d="M-7 -18 L-7 12 M7 -18 L7 12 M-14 -4 L14 -4" stroke="#6FA38D" stroke-width="1.6"/>`
+        : id === 'athlete'
+          ? `<line x1="0" y1="-19" x2="0" y2="13" stroke="#C8F169" stroke-width="2.2"/>`
+          : id === 'film_girl'
+            ? `<rect x="-7" y="-7" width="14" height="9" rx="2" fill="#2E3439"/><circle cx="0" cy="-2.5" r="2.5" fill="#70A9C7"/>`
+            : '';
+
+    return `
+      <svg class="scene-char-overlay" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g transform="translate(${x}, ${y}) scale(${sc})">
+          <ellipse cx="0" cy="34" rx="18" ry="5" fill="rgba(20,26,28,0.28)"/>
+          <rect x="-10" y="12" width="8" height="22" rx="3" fill="${o.pants}"/>
+          <rect x="2" y="12" width="8" height="22" rx="3" fill="${o.pants}"/>
+          ${armsSvg}
+          <rect x="-16" y="-20" width="32" height="34" rx="8" fill="${o.coat}" stroke="rgba(30,30,30,0.45)" stroke-width="1.4"/>
+          ${detailSvg}
+          <rect x="-13" y="-22" width="26" height="7" rx="3" fill="${o.scarf}"/>
+          <path d="M10 -18 Q24 -13 29 -4 Q17 -7 10 -13 Z" fill="${o.scarf}"/>
+          <g transform="translate(0, -33) scale(0.92)">${headSvg}</g>
+          ${propSvg}
+        </g>
+      </svg>`;
+  }
+
   function getCarDriverSVG(charId) {
     const id = charId || 'capybara';
     if (id === 'panda') {
@@ -846,5 +1050,7 @@ window.GAME_DATA = (() => {
     getCarSVG,
     getCharacterSVG,
     drawCharacterCanvas,
+    drawCharacterInPhoto,
+    getSceneCharacterOverlaySVG,
   };
 })();

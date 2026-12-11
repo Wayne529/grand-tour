@@ -70,7 +70,12 @@ window.PosterGenerator = {
         const sc = Math.max(hw / heroImg.width, hh / heroImg.height);
         const dw = heroImg.width * sc;
         const dh = heroImg.height * sc;
-        ctx.drawImage(heroImg, hx + (hw - dw) / 2, hy + (hh - dh) / 2, dw, dh);
+        const imgX = hx + (hw - dw) / 2;
+        const imgY = hy + (hh - dh) / 2;
+        ctx.drawImage(heroImg, imgX, imgY, dw, dh);
+        if (window.GAME_DATA && window.GAME_DATA.drawCharacterInPhoto) {
+          window.GAME_DATA.drawCharacterInPhoto(ctx, dest.heroImage, ch.id, imgX, imgY, dw, dh);
+        }
       } else {
         const hg = ctx.createLinearGradient(hx, hy, hx + hw, hy + hh);
         hg.addColorStop(0, '#203E36');
@@ -368,7 +373,12 @@ window.PosterGenerator = {
             const sc = Math.max(pw / imgObj.width, ph / imgObj.height);
             const dw = imgObj.width * sc;
             const dh = imgObj.height * sc;
-            ctx.drawImage(imgObj, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+            const imgX = px + (pw - dw) / 2;
+            const imgY = py + (ph - dh) / 2;
+            ctx.drawImage(imgObj, imgX, imgY, dw, dh);
+            if (window.GAME_DATA && window.GAME_DATA.drawCharacterInPhoto) {
+              window.GAME_DATA.drawCharacterInPhoto(ctx, phItem.image, ch.id, imgX, imgY, dw, dh);
+            }
           } else {
             const pal = phItem.palette || ['#5A8D7A', '#E6C585'];
             const g = ctx.createLinearGradient(px, py, px + pw, py + ph);

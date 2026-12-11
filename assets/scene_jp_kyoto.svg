@@ -50,24 +50,6 @@
     </g>
   </g>
 
-  <!-- Graceful traveler in pastel kimono holding red wagasa umbrella -->
-  <g transform="translate(320,218)">
-    <ellipse cx="0" cy="48" rx="18" ry="5" fill="rgba(40,25,20,0.28)"/>
-    <!-- Kimono silhouette -->
-    <path d="M-13 -4 L13 -4 L18 46 L-18 46 Z" fill="#F8BBD0" stroke="#8E3B56" stroke-width="1.5"/>
-    <!-- Obi sash -->
-    <rect x="-14" y="10" width="28" height="10" rx="2" fill="#E05A47"/>
-    <rect x="-7" y="7" width="14" height="14" rx="3" fill="#C93B2B"/>
-    <!-- Hair bun & hairpin -->
-    <circle cx="0" cy="-14" r="9.5" fill="#2A2326"/>
-    <circle cx="0" cy="-23" r="5" fill="#2A2326"/>
-    <circle cx="5" cy="-21" r="2.5" fill="#FFD166"/>
-    <!-- Traditional red wagasa paper umbrella -->
-    <line x1="16" y1="6" x2="26" y2="-30" stroke="#5D3A21" stroke-width="2.2"/>
-    <path d="M-6 -26 Q26 -54 58 -24 Z" fill="#E05A47" stroke="#8C2318" stroke-width="1.5"/>
-    <path d="M-2 -26 Q26 -42 54 -24" fill="none" stroke="#FFE082" stroke-width="1.2"/>
-  </g>
-
   <!-- Autumn maple leaves framing corners -->
   <g fill="#C0392B" opacity="0.92">
     <circle cx="34" cy="36" r="28"/><circle cx="78" cy="24" r="22"/><circle cx="602" cy="34" r="30"/><circle cx="556" cy="22" r="20"/>

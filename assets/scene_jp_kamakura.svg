@@ -58,24 +58,4 @@
     <!-- Barrier arm -->
     <rect x="4" y="96" width="145" height="7" rx="3" fill="#F6C85F" stroke="#2D3436" stroke-width="1.2"/>
   </g>
-
-  <!-- Iconic anime-style traveler waiting by the crossing watching the tram & ocean -->
-  <g transform="translate(502,166)">
-    <!-- Shadow -->
-    <ellipse cx="0" cy="100" rx="18" ry="5" fill="rgba(25,30,35,0.28)"/>
-    <!-- Legs -->
-    <rect x="-10" y="64" width="8" height="34" rx="4" fill="#2C3E50"/>
-    <rect x="2" y="64" width="8" height="34" rx="4" fill="#2C3E50"/>
-    <!-- White summer shirt & breeze flutter -->
-    <path d="M-16 26 L16 26 L19 66 L-19 66 Z" rx="6" fill="#FFFDF8" stroke="#34495E" stroke-width="1.6"/>
-    <!-- Backpack -->
-    <rect x="-11" y="32" width="22" height="28" rx="7" fill="#3D6B59" stroke="#233D33" stroke-width="1.5"/>
-    <!-- Head & windblown dark hair -->
-    <circle cx="0" cy="12" r="13" fill="#F7D5B8" stroke="#4A3528" stroke-width="1.4"/>
-    <path d="M-14 14 C-15 -3, 15 -4, 14 12 C8 8, -4 6, -14 14 Z" fill="#2A2628"/>
-    <path d="M12 10 Q24 8 28 16 Q18 16 12 14 Z" fill="#2A2628"/>
-    <!-- Hand raised snapping photo / waving at tram -->
-    <path d="M-16 32 L-30 22" stroke="#FFFDF8" stroke-width="6" stroke-linecap="round"/>
-    <rect x="-37" y="15" width="11" height="8" rx="2" fill="#2C3E50"/>
-  </g>
 </svg>

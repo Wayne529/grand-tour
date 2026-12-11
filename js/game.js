@@ -12,6 +12,7 @@
     ITEMS,
     getCarSVG,
     getCharacterSVG,
+    getSceneCharacterOverlaySVG,
   } = window.GAME_DATA;
   const REGISTRY = window.DESTINATION_REGISTRY;
   const PLANNER = window.TripPlanner;
@@ -185,7 +186,10 @@
       .map(
         (s) => `
         <button class="stop-photo-card ${selectedIds.has(s.id) ? 'selected' : ''}" data-stop="${s.id}" title="${s.shortName} · ${s.tag}">
-          <img src="${s.image}" alt="${s.shortName}" class="stop-photo-img" />
+          <div class="stop-photo-media">
+            <img src="${s.image}" alt="${s.shortName}" class="stop-photo-img" />
+            ${getSceneCharacterOverlaySVG(s.image, state.characterId)}
+          </div>
           <span class="stop-check">✓</span>
           <div class="stop-photo-label">${s.emoji} ${s.shortName}</div>
         </button>`
@@ -358,6 +362,7 @@
         state.characterId = found.id;
         state.character = found;
         renderCharacterPicker();
+        renderRoutePreview();
         renderCarList();
       });
     });
@@ -1072,6 +1077,7 @@
       <div style="display:flex;flex-direction:column;gap:7px;">
         <div class="scene-hero-card">
           <img src="${stop.image}" alt="${stop.shortName}" class="scene-cover-img" />
+          ${getSceneCharacterOverlaySVG(stop.image, state.characterId)}
           <div class="scene-hero-overlay">
             <h3 class="scene-hero-title">${stop.emoji} ${stop.title}</h3>
             <p class="scene-hero-desc">${stop.desc}</p>
@@ -1098,6 +1104,7 @@
       <div style="display:flex;flex-direction:column;gap:7px;">
         <div class="scene-hero-card">
           <img src="${stop.image}" alt="${stop.shortName}" class="scene-cover-img" />
+          ${getSceneCharacterOverlaySVG(stop.image, state.characterId)}
           <div class="scene-hero-overlay">
             <h3 class="scene-hero-title">${stop.emoji} ${stop.title}</h3>
             <p class="scene-hero-desc">${stop.desc}</p>
@@ -1202,6 +1209,7 @@
       <div style="display:flex;flex-direction:column;gap:7px;">
         <div class="scene-hero-card">
           <img src="${stop.image}" alt="${stop.shortName}" class="scene-cover-img" />
+          ${getSceneCharacterOverlaySVG(stop.image, state.characterId)}
           <div class="scene-hero-overlay">
             <h3 class="scene-hero-title">${stop.emoji} ${stop.title}</h3>
             <p class="scene-hero-desc">${stop.desc}</p>

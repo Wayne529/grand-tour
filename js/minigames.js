@@ -1994,6 +1994,7 @@ window.AttractionMiniGames = (() => {
 
   // ==================== 7. 🇯🇵 🦌 奈良公园：全屏给鞠躬小鹿喂仙贝 + 护住地图 ====================
   function runNaraDeerGame(overlay, { character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
     const handCol = (character && character.handColor) || '#F7D5B8';
     const sleeveCol = (character && character.sleeveColor) || '#3D6B59';
     overlay.innerHTML = `
@@ -2167,19 +2168,22 @@ window.AttractionMiniGames = (() => {
         ctx.restore();
       });
 
-      // 底部前景：所选主角第一视角双手/小爪拿着鹿仙贝与折好的日本攻略地图！
+      // 底部前景：所选主角探身露脸 + 双手/小爪拿着鹿仙贝与折好的日本攻略地图！
       ctx.save();
       const handBob = Math.sin(elapsed * 4) * 3;
       ctx.translate(W / 2, H - 126 + handBob);
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, 0, 12, 1.08, { mode: 'full', cheer: false });
+      }
       ctx.fillStyle = sleeveCol;
-      ctx.beginPath(); ctx.roundRect(-72, 18, 28, 32, 10); ctx.roundRect(44, 18, 28, 32, 10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-78, 18, 28, 32, 10); ctx.roundRect(50, 18, 28, 32, 10); ctx.fill();
       ctx.fillStyle = handCol; ctx.strokeStyle = '#5D3A21'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(-58, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-64, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🍘', -58, 10);
+      ctx.fillText('🍘', -64, 10);
       ctx.fillStyle = handCol;
-      ctx.beginPath(); ctx.arc(58, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillText('🗺️', 58, 10);
+      ctx.beginPath(); ctx.arc(64, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillText('🗺️', 64, 10);
       ctx.restore();
 
       for (let i = popups.length - 1; i >= 0; i--) {
