@@ -135,7 +135,7 @@
             ? '🌊洱海S弯 · ☸️香格里拉 · 🌅日照金山'
             : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
         : (dest.highlights || []).slice(0, 2).join(' · ');
-      const badgeText = isActive ? '✓ 当前选中' : isPlayable ? `${dest.minDays}~${dest.maxDays}日可定制` : '敬请期待';
+      const badgeText = isActive ? '✓ 当前选中' : isPlayable ? `${(dest.itineraryPool || []).length}大地点自由拼` : '敬请期待';
 
       card.innerHTML = `
         ${bgHtml}
@@ -176,17 +176,21 @@
     const resultBg = document.querySelector('.result-bg-img');
     if (resultBg && dest.heroImage) resultBg.src = dest.heroImage;
 
-    document.getElementById('hero-route-pill').textContent = `${dest.flag} ${dest.country}攻略副本 · ${plan.durationLabel} · ${plan.totalKm}km`;
-    document.getElementById('hero-route-sub').textContent = `${plan.presetName}｜${plan.paceLabel}`;
-    document.getElementById('btn-to-pack').textContent = `按「${plan.durationLabel}」方案出发，整理后备箱 →`;
+    document.getElementById('hero-route-pill').textContent = `${dest.flag} ${dest.country}自由漫游 · 已选 ${plan.stopCount} 站 · ${plan.totalKm}km`;
+    document.getElementById('hero-route-sub').textContent = `${plan.recommendedTime}（按所选地点推算）｜${plan.paceLabel}`;
+    document.getElementById('btn-to-pack').textContent = `带上这 ${plan.stopCount} 个心愿地出发，整理后备箱 →`;
 
     const card = document.getElementById('route-preview-card');
     const presetsHtml = (dest.presets || [])
-      .map((p) => `<button class="preset-btn ${plan.presetId === p.id ? 'active' : ''}" data-preset="${p.id}">${p.name}</button>`)
+      .map(
+        (p) =>
+          `<button class="preset-btn ${plan.presetId === p.id ? 'active' : ''}" data-preset="${p.id}">${PLANNER.formatThemeName(p.name)}</button>`
+      )
       .join('');
 
     const selectedIds = new Set(plan.itinerary.map((s) => s.id));
-    const chipsHtml = (dest.itineraryPool || [])
+    const pool = dest.itineraryPool || [];
+    const chipsHtml = pool
       .map(
         (s) => `
         <button class="stop-photo-card ${selectedIds.has(s.id) ? 'selected' : ''}" data-stop="${s.id}" title="${s.shortName} · ${s.tag}">
@@ -205,40 +209,40 @@
       .join('');
 
     const tagsHtml = [
+      `⏱️ ${plan.recommendedTime}`,
       `🛣️ ${plan.totalKm}km · 约${plan.totalHoursLabel}`,
       `💰 ${plan.budgetLabel}`,
-      `🗓️ ${dest.bestSeason}`,
     ]
-      .map((t) => `<span class="rp-tag">${t}</span>`)
+      .map((t, i) => `<span class="rp-tag ${i === 0 ? 'time-soft' : ''}">${t}</span>`)
       .join('');
 
-    card.innerHTML = `
-      <div class="planner-top-row">
-        <div class="preset-pills">${presetsHtml}</div>
-        <div class="day-stepper" title="自由调整旅行天数">
-          <button id="btn-day-minus" class="step-btn" ${plan.days <= dest.minDays ? 'disabled' : ''}>−</button>
-          <span class="step-label">${plan.durationLabel}</span>
-          <button id="btn-day-plus" class="step-btn" ${plan.days >= dest.maxDays ? 'disabled' : ''}>+</button>
-        </div>
-      </div>
+    const isAllSelected = selectedIds.size >= pool.length;
 
-      <div class="custom-stops-box">
+    card.innerHTML = `
+      <div class="custom-stops-box place-first">
         <div class="custom-stops-head">
-          <span>📸 点图增删景点（自动顺路排线）</span>
-          <span>已选 ${plan.days} 站</span>
+          <span class="stops-head-title">📍 自由勾选你想去的地点 <small>（已选 ${plan.stopCount}/${pool.length} 站 · 顺路排线）</small></span>
+          <div class="stops-quick-actions">
+            <button id="btn-stops-all" class="quick-mini-btn">${isAllSelected ? '只留精选' : '全选'}</button>
+          </div>
         </div>
         <div class="stop-chips">${chipsHtml}</div>
+      </div>
+
+      <div class="planner-theme-row">
+        <span class="theme-row-label">✨ 主题灵感</span>
+        <div class="preset-pills">${presetsHtml}</div>
       </div>
 
       <div class="rp-stops">${stopsHtml}</div>
       <div class="rp-tags">${tagsHtml}</div>
       <div class="rp-foot">
-        <span style="font-size:10.5px;color:var(--ink-soft);">含实时里程、耗时与避坑地图</span>
-        <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存地图</button>
+        <span style="font-size:10.5px;color:var(--ink-soft);">按所选地点自动反推建议时长 · 时间不设限</span>
+        <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存路书</button>
       </div>
     `;
 
-    // 绑定预设切换
+    // 绑定主题灵感切换（仅作为快速选点灵感，可继续自由增删）
     card.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         SFX.click();
@@ -247,27 +251,28 @@
       });
     });
 
-    // 绑定天数加减
-    card.querySelector('#btn-day-minus').addEventListener('click', () => {
-      if (plan.days <= dest.minDays) return;
+    // 绑定「全选 / 只留精选」快捷切换
+    card.querySelector('#btn-stops-all').addEventListener('click', () => {
       SFX.click();
-      state.plan = PLANNER.buildPlan(dest, { days: plan.days - 1 });
-      renderRoutePreview();
-    });
-    card.querySelector('#btn-day-plus').addEventListener('click', () => {
-      if (plan.days >= dest.maxDays) return;
-      SFX.click();
-      state.plan = PLANNER.buildPlan(dest, { days: plan.days + 1 });
+      if (isAllSelected) {
+        const top3 = [...pool]
+          .sort((a, b) => a.recommendedPriority - b.recommendedPriority)
+          .slice(0, 3)
+          .map((s) => s.id);
+        state.plan = PLANNER.buildPlan(dest, { customStopIds: top3 });
+      } else {
+        state.plan = PLANNER.buildPlan(dest, { customStopIds: pool.map((s) => s.id) });
+      }
       renderRoutePreview();
     });
 
-    // 绑定自由勾选/取消景点写真卡片
+    // 绑定自由勾选/取消景点写真卡片（最少保留 1 个心愿地即可出发！）
     card.querySelectorAll('.stop-photo-card').forEach((chip) => {
       chip.addEventListener('click', () => {
         const sid = chip.dataset.stop;
         const nextIds = new Set(plan.itinerary.map((s) => s.id));
         if (nextIds.has(sid)) {
-          if (nextIds.size <= dest.minDays) {
+          if (nextIds.size <= 1) {
             SFX.tone(180, 0.08, 'sawtooth', 0.05);
             return;
           }
@@ -456,8 +461,8 @@
     document.getElementById('pack-car-name').textContent = `${state.character.icon}${state.character.name} · ${car.name}(${car.paintName || '经典漆'})`;
     const trunkShell = document.querySelector('.wagon-trunk-shell');
     if (trunkShell && car.trunkBg) trunkShell.style.background = car.trunkBg;
-    document.getElementById('pack-guide-hint').innerHTML = `${state.destination.flag} <strong>${state.plan.durationLabel}装箱攻略：</strong>${state.plan.packingHint}`;
-    document.getElementById('btn-start-drive').textContent = `关上尾门，开启 ${state.plan.durationLabel} 漫游！🚐`;
+    document.getElementById('pack-guide-hint').innerHTML = `${state.destination.flag} <strong>${state.plan.stopCount} 站自由行装箱建议：</strong>${state.plan.packingHint}`;
+    document.getElementById('btn-start-drive').textContent = `关上尾门，奔赴这 ${state.plan.stopCount} 个心愿地！🚐`;
     document.getElementById('roof-box-wrap').style.display = car.roofCols > 0 ? 'block' : 'none';
     renderPackingUI();
   }
@@ -914,7 +919,7 @@
     const stop = plan.itinerary[Math.min(state.stopIndex, plan.itinerary.length - 1)];
     const pct = Math.min(100, Math.round((state.km / plan.totalKm) * 100));
 
-    document.getElementById('hud-day-badge').textContent = `Day ${stop.day}/${plan.days} · ${stop.shortName}`;
+    document.getElementById('hud-day-badge').textContent = `第 ${stop.day}/${plan.stopCount} 站 · ${stop.shortName}`;
     document.getElementById('hud-km').textContent = `${state.km} / ${plan.totalKm} km`;
     document.getElementById('hud-progress').style.width = `${pct}%`;
 
@@ -1001,7 +1006,7 @@
       <div style="display:flex;align-items:center;gap:10px;">
         <span style="font-size:22px;">${nextStop.emoji}</span>
         <div>
-          <div style="font-size:13.5px;font-weight:800;color:var(--pine);">驶向 Day ${nextStop.day} · ${nextStop.location}</div>
+          <div style="font-size:13.5px;font-weight:800;color:var(--pine);">驶向第 ${nextStop.day} 站 · ${nextStop.location}</div>
           <div style="font-size:11px;color:var(--ink-soft);">「${state.car.name}」全屏巡航中…</div>
         </div>
       </div>
@@ -1549,11 +1554,11 @@
     card.innerHTML = `
       <div class="outcome-box">
         <div>
-          <div style="font-size:14px;font-weight:800;color:var(--pine);margin-bottom:7px;">${stop.emoji} Day ${stop.day} 攻略打卡完成</div>
+          <div style="font-size:14px;font-weight:800;color:var(--pine);margin-bottom:7px;">${stop.emoji} 第 ${stop.day} 站 · ${stop.shortName}打卡完成</div>
           <div class="outcome-text">${result}</div>
           <div class="delta-pills" style="margin-top:9px;">${pills.join('')}</div>
         </div>
-        <button id="btn-next-leg" class="btn-primary">${isLast ? `生成我的${state.destination.country}攻略手账 ✨` : `驶向 Day ${stop.day + 1} 下一站 →`}</button>
+        <button id="btn-next-leg" class="btn-primary">${isLast ? `生成我的${state.destination.country}漫游手账 ✨` : `驶向下一站（第 ${stop.day + 1}/${state.plan.stopCount} 站） →`}</button>
       </div>
     `;
 
@@ -1590,10 +1595,10 @@
     else state.title = '星月环线松弛感旅人';
 
     document.getElementById('result-heading').textContent = victory
-      ? `🎉 顺利通关${state.destination.country} ${state.plan.durationLabel}攻略！`
+      ? `🎉 完成${state.destination.country} ${state.plan.stopCount} 站自由漫游！`
       : '⛺ 半路停靠，提前开启野营！';
     document.getElementById('result-sub').textContent = victory
-      ? `主角 ${state.character.name} · 总里程 ${state.km} km · 收录 ${state.photos.length} 张明信片 · 评分 ${state.score}`
+      ? `主角 ${state.character.name} · ${state.plan.recommendedTime} · ${state.km} km · 收录 ${state.photos.length} 张明信片`
       : `${state.fuel <= 0 ? '油箱见底' : `${state.character.name}有点犯困`}，记得下次多带油桶或当地热饮哦`;
 
     switchScreen('result');

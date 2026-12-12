@@ -34,12 +34,12 @@ window.PosterGenerator = {
     ctx.font = '22px "PingFang SC", "Hiragino Sans GB", sans-serif';
     const logTextMaxW = W - 112 - 26 - 70 - 178 - 28; // 左右边距 + D徽章 + 右侧里程胶囊
     const logRows = logs.map((raw, idx) => {
-      const clean = raw.replace(/^Day\s*\d+\s*/i, '');
+      const clean = raw.replace(/^(Day\s*\d+|第\s*\d+\s*站)\s*[·]?\s*/i, '');
       const lines = this.wrapLines(ctx, clean, logTextMaxW);
       const stopMeta = plan.itinerary[idx];
       const legBadge = stopMeta ? stopMeta.legLabel : '';
       const rowH = Math.max(66, lines.length * 32 + 30);
-      return { lines, legBadge, rowH, day: idx + 1 };
+      return { lines, legBadge, rowH, stopNum: idx + 1 };
     });
     const logBoxH = logRows.reduce((s, r) => s + r.rowH, 0) + 28;
 
@@ -156,8 +156,8 @@ window.PosterGenerator = {
       ctx.fillStyle = scrim;
       ctx.fillRect(hx, heroY, hw, heroH);
 
-      // 头图左上胶囊（动态宽度不裁字）
-      const badgeTxt = `${dest.flag} ${plan.presetName} · ${plan.durationLabel}`;
+      // 头图左上胶囊（突出心愿地点数，时间作为柔和参考）
+      const badgeTxt = `${dest.flag} ${plan.stopCount || plan.days} 站自由漫游 · ${plan.recommendedTime || plan.durationLabel}`;
       ctx.font = 'bold 17px "PingFang SC", sans-serif';
       const badgeW = Math.min(hw - 120, ctx.measureText(badgeTxt).width + 34);
       ctx.fillStyle = 'rgba(255, 250, 240, 0.22)';
@@ -302,7 +302,7 @@ window.PosterGenerator = {
       ctx.textAlign = 'left';
 
       // 5. SECTION 01 · 完整不截断的自驾行程单
-      this.drawSectionHeader(ctx, 56, sec1Y, W - 112, '01', 'ITINERARY LOG', `专属 ${plan.durationLabel}自驾行程单`);
+      this.drawSectionHeader(ctx, 56, sec1Y, W - 112, '01', 'ROUTE LOG', `心愿路线打卡单（${plan.stopCount || plan.days} 站 · ${plan.recommendedTime || plan.durationLabel}）`);
 
       ctx.save();
       ctx.shadowColor = 'rgba(40, 34, 26, 0.06)';
@@ -329,14 +329,14 @@ window.PosterGenerator = {
         }
         const midY = curRowTop + row.rowH / 2;
 
-        // 左侧 DAY 序号徽章
+        // 左侧站点序号徽章（01 / 02 / 03）
         ctx.fillStyle = idx === 0 ? '#C94B38' : '#244038';
         this.roundRect(ctx, 82, midY - 15, 56, 30, 8);
         ctx.fill();
         ctx.fillStyle = '#FFFDF8';
         ctx.font = 'bold 15px "Georgia", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`D${row.day}`, 110, midY + 5.5);
+        ctx.fillText(String(row.stopNum).padStart(2, '0'), 110, midY + 5.5);
         ctx.textAlign = 'left';
 
         // 完整换行行程文字（零截断）

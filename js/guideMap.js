@@ -26,7 +26,11 @@ window.GuideMapGenerator = {
 
     // ---------- 1. 先动态测算所有文本高度，生成超一屏高清长图，零挤压、零截断 ----------
     ctx.font = '21px "PingFang SC", "Hiragino Sans GB", sans-serif';
-    const subLines = this.wrapLines(ctx, `${plan.presetName}  ·  参考预算 ${plan.budgetLabel}  ·  ${dest.bestSeason}`, 740);
+    const subLines = this.wrapLines(
+      ctx,
+      `${plan.presetName}  ·  ${plan.recommendedTime || plan.durationLabel}（按地点推算）  ·  参考预算 ${plan.budgetLabel}`,
+      740
+    );
     const headerBottomY = 148 + subLines.length * 30;
     const pillY = headerBottomY + 14;
     const pillH = 64;
@@ -44,12 +48,12 @@ window.GuideMapGenerator = {
     ctx.font = '22px "PingFang SC", "Hiragino Sans GB", sans-serif';
     const maxLogTextW = W - 120 - 24 - 72 - 186 - 24;
     const scheduleRows = displayLogs.map((raw, i) => {
-      const clean = raw.replace(/^Day\s*\d+\s*/i, '');
+      const clean = raw.replace(/^(Day\s*\d+|第\s*\d+\s*站)\s*[·]?\s*/i, '');
       const lines = this.wrapLines(ctx, clean, maxLogTextW);
       const stopMeta = plan.itinerary[i];
       const legBadge = stopMeta ? stopMeta.legLabel : '';
       const rowH = Math.max(68, lines.length * 32 + 30);
-      return { lines, legBadge, rowH, day: i + 1 };
+      return { lines, legBadge, rowH, stopNum: i + 1 };
     });
 
     const sec1Y = my + mh + 56;
@@ -92,7 +96,7 @@ window.GuideMapGenerator = {
 
     ctx.fillStyle = '#1B352D';
     ctx.font = 'bold 45px "PingFang SC", "Hiragino Sans GB", sans-serif';
-    ctx.fillText(`${dest.flag} ${dest.country} · ${plan.durationLabel}自驾路书`, 60, 128);
+    ctx.fillText(`${dest.flag} ${dest.country} · ${plan.stopCount || plan.days}站自由路书`, 60, 128);
 
     ctx.fillStyle = '#6E6559';
     ctx.font = '21px "PingFang SC", sans-serif';
@@ -459,15 +463,17 @@ window.GuideMapGenerator = {
     ctx.strokeStyle = '#B89E74'; ctx.lineWidth = 2.5;
     this.roundRect(ctx, mx, my, mw, mh, 24); ctx.stroke();
 
-    // ---------- 5. SECTION 01 · 完整不截断的每日行程规划 ----------
+    // ---------- 5. SECTION 01 · 完整不截断的心愿地点路线单 ----------
     this.drawSectionHeader(
       ctx,
       60,
       sec1Y,
       W - 120,
       '01',
-      'DAILY ROADBOOK',
-      hasPlayerLogs ? `你的 ${plan.durationLabel}专属实玩行程单` : `定制 ${plan.durationLabel}自驾行程规划`
+      'ROUTE ROADBOOK',
+      hasPlayerLogs
+        ? `实玩心愿路线（${plan.stopCount || plan.days} 站 · ${plan.recommendedTime || plan.durationLabel}）`
+        : `定制心愿路线（${plan.stopCount || plan.days} 站 · ${plan.recommendedTime || plan.durationLabel}）`
     );
 
     ctx.save();
@@ -493,7 +499,7 @@ window.GuideMapGenerator = {
       ctx.fillStyle = '#FFFDF8';
       ctx.font = 'bold 15px "Georgia", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`D${row.day}`, 112, midY + 5.5);
+      ctx.fillText(String(row.stopNum).padStart(2, '0'), 112, midY + 5.5);
       ctx.textAlign = 'left';
 
       ctx.fillStyle = '#262C2A';
@@ -565,9 +571,9 @@ window.GuideMapGenerator = {
     for (const p of rawPins) {
       const prev = out[out.length - 1];
       if (prev && Math.hypot(prev.x - p.x, prev.y - p.y) < 0.065) {
-        const startDay = prev.day.replace('Day ', '');
-        const endDay = p.day.replace('Day ', '');
-        prev.day = `Day ${startDay}-${endDay}`;
+        const startNum = prev.day.replace(/[^\d]/g, '').slice(0, 1) || String(prev.idx || 1);
+        const endNum = p.day.replace(/[^\d]/g, '') || String(p.idx || 2);
+        prev.day = `第${startNum}-${endNum}站`;
         prev.name = `${prev.name.split('/')[0]}·${p.name.slice(0, 4)}`;
         prev.tag = p.tag;
         prev.nextKm = p.nextKm;
