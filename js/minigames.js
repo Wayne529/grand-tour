@@ -38,6 +38,188 @@ window.AttractionMiniGames = (() => {
     return { state, resize };
   }
 
+  // ==================== 通用复古微单/富士级相机取景器渲染器 ====================
+  function drawProViewfinder(ctx, opts) {
+    const {
+      x,
+      y,
+      w,
+      h,
+      locked = false,
+      statusText = '',
+      film = 'PROVIA',
+      meta = 'f/2.0  1/1000s  ISO 100',
+      progress = null,
+      elapsed = 0,
+      dimOutside = false,
+      canvasW = 0,
+      canvasH = 0,
+      accentColor = '#2ECC71',
+    } = opts;
+
+    const left = x - w / 2;
+    const top = y - h / 2;
+    const right = x + w / 2;
+    const bottom = y + h / 2;
+    const pulse = locked ? Math.sin(elapsed * 12) * 1.6 : 0;
+    const pad = locked ? -3 + pulse : 0;
+    const L = Math.min(24, Math.max(14, Math.min(w, h) * 0.16));
+    const col = locked ? accentColor : 'rgba(255, 253, 248, 0.92)';
+
+    ctx.save();
+
+    // 1. 轻微取景窗外暗角（聚光感，让构图主体立刻跳出）
+    if (dimOutside && canvasW > 0 && canvasH > 0) {
+      ctx.fillStyle = 'rgba(10, 14, 18, 0.24)';
+      ctx.beginPath();
+      ctx.rect(0, 0, canvasW, canvasH);
+      ctx.rect(left, top, w, h);
+      ctx.fill('evenodd');
+    }
+
+    // 2. 三分法黄金构图九宫格（极细半透明）
+    ctx.strokeStyle = locked ? 'rgba(46, 204, 113, 0.34)' : 'rgba(255, 253, 248, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left + w / 3, top + 6);
+    ctx.lineTo(left + w / 3, bottom - 6);
+    ctx.moveTo(left + (w * 2) / 3, top + 6);
+    ctx.lineTo(left + (w * 2) / 3, bottom - 6);
+    ctx.moveTo(left + 6, top + h / 3);
+    ctx.lineTo(right - 6, top + h / 3);
+    ctx.moveTo(left + 6, top + (h * 2) / 3);
+    ctx.lineTo(right - 6, top + (h * 2) / 3);
+    ctx.stroke();
+
+    // 3. 精致光学 L 形四角括号（合焦时微微内收并泛柔光）
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = locked ? 3.8 : 2.6;
+    ctx.lineCap = 'round';
+    if (locked) {
+      ctx.shadowColor = accentColor;
+      ctx.shadowBlur = 12;
+    }
+    const bl = left - pad;
+    const bt = top - pad;
+    const br = right + pad;
+    const bb = bottom + pad;
+    ctx.beginPath();
+    // 左上
+    ctx.moveTo(bl, bt + L); ctx.lineTo(bl, bt); ctx.lineTo(bl + L, bt);
+    // 右上
+    ctx.moveTo(br - L, bt); ctx.lineTo(br, bt); ctx.lineTo(br, bt + L);
+    // 左下
+    ctx.moveTo(bl, bb - L); ctx.lineTo(bl, bb); ctx.lineTo(bl + L, bb);
+    // 右下
+    ctx.moveTo(br - L, bb); ctx.lineTo(br, bb); ctx.lineTo(br, bb - L);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. 中央裂像对焦圆环 + 水平仪微刻度
+    const rCenter = locked ? 15 : 19;
+    ctx.strokeStyle = locked ? accentColor : 'rgba(255, 253, 248, 0.72)';
+    ctx.lineWidth = locked ? 2.4 : 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, rCenter, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - rCenter - 9, y); ctx.lineTo(x - rCenter - 3, y);
+    ctx.moveTo(x + rCenter + 3, y); ctx.lineTo(x + rCenter + 9, y);
+    ctx.moveTo(x, y - rCenter - 7); ctx.lineTo(x, y - rCenter - 2);
+    ctx.moveTo(x, y + rCenter + 2); ctx.lineTo(x, y + rCenter + 7);
+    ctx.stroke();
+    if (locked) {
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. 顶部胶片模式标签 + 对焦状态胶囊（高可读深底玻璃）
+    const statusLabel = statusText || (locked ? '● AF 合焦锁定 · 快按快门!' : '○ 对焦追踪中…');
+    ctx.font = 'bold 11.5px "PingFang SC", sans-serif';
+    const pillW = Math.max(122, ctx.measureText(statusLabel).width + 22);
+    const pillY = Math.max(58, top - 30);
+    ctx.fillStyle = locked ? 'rgba(22, 68, 44, 0.88)' : 'rgba(18, 24, 30, 0.68)';
+    ctx.beginPath();
+    ctx.roundRect(x - pillW / 2, pillY, pillW, 22, 11);
+    ctx.fill();
+    ctx.strokeStyle = locked ? accentColor : 'rgba(255, 253, 248, 0.32)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.fillStyle = locked ? '#D5FFE6' : '#FFFDF8';
+    ctx.textAlign = 'center';
+    ctx.fillText(statusLabel, x, pillY + 15);
+
+    // 6. 可选：实时逼近/清晰度进度条（贴在取景框下沿内侧）
+    if (progress !== null) {
+      const clamped = Math.max(0, Math.min(1, progress));
+      const barW = Math.min(w - 28, 176);
+      const barX = x - barW / 2;
+      const barY = bottom - 15;
+      ctx.fillStyle = 'rgba(18, 24, 30, 0.55)';
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, 6, 3);
+      ctx.fill();
+      ctx.fillStyle = locked ? accentColor : '#FFE066';
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, Math.max(6, barW * clamped), 6, 3);
+      ctx.fill();
+    }
+
+    // 7. 底部复古相机曝光参数条（光圈 / 快门 / ISO / 胶片模拟）
+    const metaText = `${film}  ·  ${meta}`;
+    ctx.font = '600 10px monospace';
+    const metaW = Math.min(w + 26, ctx.measureText(metaText).width + 18);
+    const metaY = bottom + 8;
+    ctx.fillStyle = 'rgba(16, 20, 26, 0.62)';
+    ctx.beginPath();
+    ctx.roundRect(x - metaW / 2, metaY, metaW, 18, 9);
+    ctx.fill();
+    ctx.fillStyle = locked ? '#FFE066' : 'rgba(255, 253, 248, 0.85)';
+    ctx.textAlign = 'center';
+    ctx.fillText(metaText, x, metaY + 12.5);
+
+    ctx.restore();
+  }
+
+  // 快门定格后在画面上方弹出的小拍立得回放贴纸（即时出片成就感！）
+  function drawPolaroidSnapToast(ctx, snaps, dt, W) {
+    for (let i = snaps.length - 1; i >= 0; i--) {
+      const s = snaps[i];
+      s.life -= dt;
+      if (s.life <= 0) {
+        snaps.splice(i, 1);
+        continue;
+      }
+      const alpha = Math.min(1, s.life * 2.2);
+      const enter = Math.min(1, (s.maxLife - s.life) * 7);
+      const scale = 0.72 + enter * 0.28;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(W - 68, 108 + (1 - enter) * 18);
+      ctx.rotate(-0.08);
+      ctx.scale(scale, scale);
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#FFFDF8';
+      ctx.beginPath();
+      ctx.roundRect(-42, -46, 84, 92, 6);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = s.bg || '#2F5D50';
+      ctx.fillRect(-35, -39, 70, 54);
+      ctx.font = '26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.icon || '📸', 0, -4);
+      ctx.fillStyle = '#2C2A28';
+      ctx.font = 'bold 10px "PingFang SC", sans-serif';
+      ctx.fillText(s.label || '已定格!', 0, 32);
+      ctx.restore();
+    }
+  }
+
   // ==================== 1. 🎈 卡帕多奇亚热气球（进阶控火 + 避岩柱 + 主动快门 + 着陆） ====================
   function runBalloonGame(overlay, { hasJacket, hasCamera, character, sfx, onFinish }) {
     const charId = (character && character.id) || 'capybara';
@@ -326,23 +508,34 @@ window.AttractionMiniGames = (() => {
         ctx.fill(); ctx.stroke();
       });
 
-      // 黄金构图拍照窗（带四角取景框线！）
+      // 黄金构图拍照窗（L 形相机对焦框 + 锁定脉冲！）
       photoWindows.forEach((pw) => {
         if (pw.snapped || pw.x < -60 || pw.x > W + 60) return;
         const py = pw.yFrac * H;
         const inRange = Math.hypot(pw.x - bx, py - y) < 115;
         ctx.save();
-        ctx.strokeStyle = inRange ? '#FFE066' : 'rgba(255, 253, 248, 0.72)';
-        ctx.lineWidth = inRange ? 3.5 : 2;
-        const sz = inRange ? 36 : 28;
-        ctx.strokeRect(pw.x - sz, py - sz, sz * 2, sz * 2);
+        const sz = inRange ? 38 : 30;
+        const L = 12;
+        ctx.strokeStyle = inRange ? '#2ECC71' : 'rgba(255, 253, 248, 0.85)';
+        ctx.lineWidth = inRange ? 3.6 : 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pw.x - sz, py - sz + L); ctx.lineTo(pw.x - sz, py - sz); ctx.lineTo(pw.x - sz + L, py - sz);
+        ctx.moveTo(pw.x + sz - L, py - sz); ctx.lineTo(pw.x + sz, py - sz); ctx.lineTo(pw.x + sz, py - sz + L);
+        ctx.moveTo(pw.x - sz, py + sz - L); ctx.lineTo(pw.x - sz, py + sz); ctx.lineTo(pw.x - sz + L, py + sz);
+        ctx.moveTo(pw.x + sz - L, py + sz); ctx.lineTo(pw.x + sz, py + sz); ctx.lineTo(pw.x + sz, py + sz - L);
+        ctx.stroke();
+        ctx.fillStyle = inRange ? 'rgba(46, 204, 113, 0.18)' : 'rgba(255, 253, 248, 0.1)';
+        ctx.fillRect(pw.x - sz, py - sz, sz * 2, sz * 2);
         ctx.font = inRange ? '24px sans-serif' : '19px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('📸', pw.x, py + 8);
         if (inRange) {
-          ctx.fillStyle = '#FFE066';
-          ctx.font = 'bold 12px "PingFang SC", sans-serif';
-          ctx.fillText('点快门!', pw.x, py - sz - 8);
+          ctx.fillStyle = 'rgba(20, 62, 40, 0.88)';
+          ctx.beginPath(); ctx.roundRect(pw.x - 42, py - sz - 24, 84, 19, 9.5); ctx.fill();
+          ctx.fillStyle = '#D5FFE6';
+          ctx.font = 'bold 11px "PingFang SC", sans-serif';
+          ctx.fillText('● AF锁定·拍!', pw.x, py - sz - 11);
         }
         ctx.restore();
       });
@@ -1058,8 +1251,10 @@ window.AttractionMiniGames = (() => {
     let elapsed = 0;
     const duration = 14.0;
     let captured = 0;
+    let wasFocused = false;
     let stopped = false;
     const popups = [];
+    const snapToasts = [];
 
     const targets = [
       { id: 'flamingo', icon: '🦩', name: '盐湖火烈鸟', xf: 0.25, yf: 0.34, ampX: 0.16, spd: 1.2, done: false },
@@ -1068,14 +1263,16 @@ window.AttractionMiniGames = (() => {
     ];
 
     const moveFocus = (e) => {
-      // 手机触屏时取景框自动上移 56px，防止手指遮挡拍摄目标！
-      const yOffset = e.pointerType === 'touch' ? 56 : 0;
-      fx = Math.max(66, Math.min(cs.w - 66, e.clientX));
-      fy = Math.max(96, Math.min(cs.h - 150, e.clientY - yOffset));
+      // 手机触屏时取景框自动上移 48px，防止手指遮挡拍摄目标！
+      const yOffset = e.pointerType === 'touch' ? 48 : 0;
+      fx = Math.max(82, Math.min(cs.w - 82, e.clientX));
+      fy = Math.max(106, Math.min(cs.h - 156, e.clientY - yOffset));
     };
 
-    const doSnap = (e) => {
+    const doSnap = (e, customX = null, customY = null) => {
       if (e) e.preventDefault();
+      const sx = customX !== null ? customX : fx;
+      const sy = customY !== null ? customY : fy;
       flashEl.classList.remove('flash');
       void flashEl.offsetWidth;
       flashEl.classList.add('flash');
@@ -1086,7 +1283,7 @@ window.AttractionMiniGames = (() => {
         if (t.done) continue;
         const tx = (t.xf + Math.sin(elapsed * t.spd) * t.ampX) * cs.w;
         const ty = t.yf * cs.h;
-        if (Math.hypot(tx - fx, ty - fy) < 76) {
+        if (Math.hypot(tx - sx, ty - sy) < 86) {
           locked = { t, tx, ty };
           break;
         }
@@ -1094,17 +1291,33 @@ window.AttractionMiniGames = (() => {
       if (locked) {
         locked.t.done = true;
         captured++;
-        popups.push({ x: locked.tx, y: locked.ty - 32, text: `✨ 已收录《${locked.t.name}》!`, color: '#FFFDF8', life: 1.1 });
+        popups.push({ x: locked.tx, y: locked.ty - 36, text: `✨ 已收录《${locked.t.name}》!`, color: '#FFFDF8', life: 1.1 });
+        snapToasts.push({ icon: locked.t.icon, label: locked.t.name.slice(0, 6), bg: '#3E7A8F', life: 1.4, maxLife: 1.4 });
         if (captured >= 3) {
-          setTimeout(() => finishGame(), 480);
+          setTimeout(() => finishGame(), 520);
         }
       } else {
-        popups.push({ x: fx, y: fy - 30, text: '未对准目标，再移近一点~', color: '#FFE082', life: 0.85 });
+        popups.push({ x: sx, y: sy - 30, text: '移到景物上或直接点景物就能拍~', color: '#FFE082', life: 0.9 });
       }
     };
 
     canvas.addEventListener('pointermove', moveFocus);
-    canvas.addEventListener('pointerdown', (e) => { moveFocus(e); });
+    // 移动端友好交互：直接轻点目标景物即可自动移框合焦并定格，也支持拖动取景框 + 按底部快门！
+    canvas.addEventListener('pointerdown', (e) => {
+      const hitTarget = targets.find((t) => {
+        if (t.done) return false;
+        const tx = (t.xf + Math.sin(elapsed * t.spd) * t.ampX) * cs.w;
+        const ty = t.yf * cs.h;
+        return Math.hypot(tx - e.clientX, ty - e.clientY) < 62;
+      });
+      if (hitTarget) {
+        fx = (hitTarget.xf + Math.sin(elapsed * hitTarget.spd) * hitTarget.ampX) * cs.w;
+        fy = hitTarget.yf * cs.h;
+        doSnap(e, fx, fy);
+      } else {
+        moveFocus(e);
+      }
+    });
     snapBtn.addEventListener('pointerdown', doSnap);
     window.addEventListener('resize', resize);
 
@@ -1179,42 +1392,81 @@ window.AttractionMiniGames = (() => {
         ctx.fill();
       });
 
-      // 绘制 3 个移动拍摄目标 + 检测是否合焦
+      // 绘制 3 个移动拍摄目标 + 检测是否合焦 + 寻找最近未拍目标提供方向指引
       let focused = false;
+      let lockedTargetName = '';
+      let nearest = null;
+      let nearestDist = Infinity;
       targets.forEach((t) => {
         if (t.done) return;
         const tx = (t.xf + Math.sin(elapsed * t.spd) * t.ampX) * W;
         const ty = t.yf * H;
         const dist = Math.hypot(tx - fx, ty - fy);
-        if (dist < 76) focused = true;
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearest = { t, tx, ty };
+        }
+        if (dist < 84) {
+          focused = true;
+          lockedTargetName = t.name;
+        }
 
-        ctx.fillStyle = dist < 76 ? 'rgba(72, 201, 176, 0.35)' : 'rgba(255, 253, 248, 0.55)';
-        ctx.beginPath(); ctx.arc(tx, ty, 34, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(t.icon, tx, ty + 12);
-        ctx.fillStyle = '#2F5D50';
-        ctx.font = 'bold 12px "PingFang SC", sans-serif';
-        ctx.fillText(t.name, tx, ty + 48);
+        // 柔和呼吸瞄准光环，引导视线
+        const ringR = 36 + Math.sin(elapsed * 5) * 3;
+        ctx.fillStyle = dist < 84 ? 'rgba(46, 204, 113, 0.32)' : 'rgba(255, 253, 248, 0.52)';
+        ctx.beginPath(); ctx.arc(tx, ty, ringR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = dist < 84 ? '#2ECC71' : 'rgba(255, 253, 248, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(t.icon, tx, ty + 11);
+        ctx.fillStyle = 'rgba(22, 34, 30, 0.78)';
+        ctx.beginPath(); ctx.roundRect(tx - 44, ty + 38, 88, 20, 10); ctx.fill();
+        ctx.fillStyle = '#FFFDF8';
+        ctx.font = 'bold 11px "PingFang SC", sans-serif';
+        ctx.fillText(t.name, tx, ty + 52);
       });
 
+      if (focused && !wasFocused && sfx) sfx.tone(1380, 0.04, 'sine', 0.05);
+      wasFocused = focused;
       snapBtn.classList.toggle('ready-glow', focused);
 
-      // 绘制复古取景框（随鼠标/手指移动，合焦变翠绿！）
-      const rw = 128, rh = 96;
-      ctx.save();
-      ctx.strokeStyle = focused ? '#2ECC71' : '#FFFDF8';
-      ctx.lineWidth = focused ? 4 : 2.5;
-      ctx.strokeRect(fx - rw / 2, fy - rh / 2, rw, rh);
-      // 十字对焦准星
-      ctx.beginPath();
-      ctx.moveTo(fx - 12, fy); ctx.lineTo(fx + 12, fy);
-      ctx.moveTo(fx, fy - 12); ctx.lineTo(fx, fy + 12);
-      ctx.stroke();
-      ctx.fillStyle = focused ? '#2ECC71' : '#FFFDF8';
-      ctx.font = 'bold 12px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(focused ? 'AF-LOCKED · 点快门!' : 'SEARCHING...', fx, fy - rh / 2 - 10);
-      ctx.restore();
+      // 专业微单取景器（三分九宫格 + L 形合焦角标 + 胶片参数条 + 实时逼近度条）
+      const rw = 166, rh = 122;
+      const proximity = nearest ? Math.max(0, 1 - Math.max(0, nearestDist - 40) / 220) : 0;
+      drawProViewfinder(ctx, {
+        x: fx,
+        y: fy,
+        w: rw,
+        h: rh,
+        locked: focused,
+        statusText: focused ? `● 已锁定「${lockedTargetName}」· 按快门!` : '👆 拖动或直接点景物拍照',
+        film: 'KODAK GOLD 200',
+        meta: 'f/1.8  1/1250s  ISO 100',
+        progress: proximity,
+        elapsed,
+        dimOutside: true,
+        canvasW: W,
+        canvasH: H,
+      });
+
+      // 若未对准目标，在取景框边缘画出柔和指向小箭头引导
+      if (!focused && nearest && nearestDist > 92) {
+        const ang = Math.atan2(nearest.ty - fy, nearest.tx - fx);
+        const ax = fx + Math.cos(ang) * 76;
+        const ay = fy + Math.sin(ang) * 58;
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#FFE066';
+        ctx.beginPath();
+        ctx.moveTo(9, 0); ctx.lineTo(-5, -6); ctx.lineTo(-2, 0); ctx.lineTo(-5, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawPolaroidSnapToast(ctx, snapToasts, dt, W);
 
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i];
@@ -1545,9 +1797,11 @@ window.AttractionMiniGames = (() => {
     let snappedThisRound = false;
     let perfectCount = 0;
     let goodCount = 0;
+    let wasSweet = false;
     let elapsed = 0;
     let stopped = false;
     const popups = [];
+    const snapToasts = [];
 
     function resetRound() {
       const r = rounds[roundIdx];
@@ -1596,13 +1850,15 @@ window.AttractionMiniGames = (() => {
       if (sfx) sfx.shutter();
 
       const dist = Math.abs(tramX - cs.w / 2);
-      if (dist < 58) {
+      if (dist < 62) {
         perfectCount++;
         popups.push({ x: cs.w / 2, y: cs.h * 0.42, text: '✨ PERFECT! 灌篮高手名场面!', color: '#FFE066', life: 1.0 });
+        snapToasts.push({ icon: '🚃', label: 'PERFECT 湘南', bg: '#2F6F4E', life: 1.3, maxLife: 1.3 });
         if (sfx) setTimeout(() => sfx.pack(), 80);
-      } else if (dist < 135) {
+      } else if (dist < 140) {
         goodCount++;
         popups.push({ x: cs.w / 2, y: cs.h * 0.42, text: '📸 GOOD! 清爽湘南抓拍', color: '#FFFDF8', life: 1.0 });
+        snapToasts.push({ icon: '🌊', label: 'GOOD 镰仓', bg: '#2286C3', life: 1.2, maxLife: 1.2 });
       } else {
         popups.push({ x: cs.w / 2, y: cs.h * 0.42, text: '😅 稍早/稍晚了一点点~', color: '#FFCDD2', life: 0.9 });
       }
@@ -1643,7 +1899,9 @@ window.AttractionMiniGames = (() => {
         }
       }
 
-      const inSweet = !snappedThisRound && Math.abs(tramX - W / 2) < 62;
+      const inSweet = !snappedThisRound && Math.abs(tramX - W / 2) < 66;
+      if (inSweet && !wasSweet && sfx) sfx.tone(1420, 0.04, 'sine', 0.05);
+      wasSweet = inSweet;
       snapBtn.classList.toggle('ready-glow', inSweet);
       pillEl.textContent = `第 ${roundIdx + 1} / 3 趟 · 完美 ${perfectCount}`;
 
@@ -1733,14 +1991,32 @@ window.AttractionMiniGames = (() => {
       }
       ctx.restore();
 
-      // 中央黄金构图取景框
-      const fw = Math.min(250, W * 0.62), fh = 134;
-      ctx.save();
-      ctx.strokeStyle = inSweet ? '#FFE066' : 'rgba(255,253,248,0.72)';
-      ctx.lineWidth = inSweet ? 4 : 2;
-      ctx.setLineDash([12, 8]);
-      ctx.strokeRect(W / 2 - fw / 2, trackY - 82, fw, fh);
-      ctx.restore();
+      // 富士级专业相机取景器（三分九宫格 + 实时电车逼近进度条 + 合焦提示）
+      const fw = Math.min(266, W * 0.68), fh = 148;
+      const distRatio = Math.max(0, 1 - Math.abs(tramX - W / 2) / (W * 0.55));
+      const approachingText = snappedThisRound
+        ? '📸 快门已定格！等待下一趟…'
+        : inSweet
+          ? '● 完美重合！立刻按快门！'
+          : tramX < W / 2 - 66
+            ? '▶ 绿皮江之电正驶入取景框…'
+            : '◀ 绿皮江之电正驶入取景框…';
+      drawProViewfinder(ctx, {
+        x: W / 2,
+        y: trackY - 12,
+        w: fw,
+        h: fh,
+        locked: inSweet,
+        statusText: approachingText,
+        film: 'FUJI PROVIA',
+        meta: 'f/2.8  1/1600s  ISO 200',
+        progress: distRatio,
+        elapsed,
+        dimOutside: true,
+        canvasW: W,
+        canvasH: H,
+      });
+      drawPolaroidSnapToast(ctx, snapToasts, dt, W);
 
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i];
@@ -1978,6 +2254,21 @@ window.AttractionMiniGames = (() => {
         ctx.arc(mx - m.r * 0.5, my + 8, m.r * 0.68, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+      });
+
+      // 风光相机取景框 + 清晰度对焦指示条
+      drawProViewfinder(ctx, {
+        x: W / 2,
+        y: midY,
+        w: Math.min(W * 0.82, 420),
+        h: Math.min(H * 0.44, 300),
+        locked: ready,
+        statusText: ready ? '● 逆富士完美清晰 · 立刻按快门!' : `👆 手指拂散晨雾（清晰度 ${clearedPct}%）`,
+        film: 'FUJI VELVIA',
+        meta: 'f/4.0  1/250s  ISO 100',
+        progress: clearedPct / 100,
+        elapsed,
+        dimOutside: false,
       });
 
       if (elapsed >= duration) {
@@ -2267,8 +2558,10 @@ window.AttractionMiniGames = (() => {
     const duration = 14.0;
     let snapped = 0;
     let combo = 0;
+    let wasGullLocked = false;
     let stopped = false;
     const popups = [];
+    const snapToasts = [];
 
     function triggerFlash() {
       flashEl.classList.remove('flash');
@@ -2297,6 +2590,7 @@ window.AttractionMiniGames = (() => {
       triggerFlash();
       if (hit) {
         if (sfx) sfx.shutter();
+        snapToasts.push({ icon: '🕊️', label: `洱海鸥 ×${snapped}`, bg: '#2E8FB8', life: 1.2, maxLife: 1.2 });
       } else {
         combo = 0;
         if (sfx) sfx.click();
@@ -2424,13 +2718,24 @@ window.AttractionMiniGames = (() => {
         ctx.restore();
       });
 
+      if (gullInside && !wasGullLocked && sfx) sfx.tone(1360, 0.04, 'sine', 0.05);
+      wasGullLocked = gullInside;
       snapBtn.classList.toggle('ready-glow', gullInside);
-      ctx.save();
-      ctx.strokeStyle = gullInside ? '#FFE066' : 'rgba(255,253,248,0.72)';
-      ctx.lineWidth = gullInside ? 4 : 2;
-      ctx.setLineDash([12, 8]);
-      ctx.strokeRect(fx - fw / 2, fy - fh / 2, fw, fh);
-      ctx.restore();
+      drawProViewfinder(ctx, {
+        x: fx,
+        y: fy,
+        w: fw,
+        h: fh,
+        locked: gullInside,
+        statusText: gullInside ? '● 红嘴鸥入画 · 快按快门!' : '🕊️ 等海鸥入框或直接点海鸥抓拍',
+        film: 'CLASSIC CHROME',
+        meta: 'f/2.0  1/2000s  ISO 100',
+        elapsed,
+        dimOutside: true,
+        canvasW: W,
+        canvasH: H,
+      });
+      drawPolaroidSnapToast(ctx, snapToasts, dt, W);
 
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i];
@@ -2980,6 +3285,22 @@ window.AttractionMiniGames = (() => {
         ctx.arc(cx - c.r * 0.5, cy + 8, c.r * 0.68, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+      });
+
+      // 梅里日照金山风光相机取景框
+      drawProViewfinder(ctx, {
+        x: W / 2,
+        y: baseY - peakH * 0.45,
+        w: Math.min(W * 0.84, 430),
+        h: Math.min(H * 0.42, 290),
+        locked: ready,
+        statusText: ready ? '● 日照金山全峰点亮 · 快按快门!' : `👆 拨开高原云海（清晰度 ${clearedPct}%）`,
+        film: 'KODAK PORTRA',
+        meta: 'f/5.6  1/320s  ISO 200',
+        progress: clearedPct / 100,
+        elapsed,
+        dimOutside: false,
+        accentColor: '#FFE066',
       });
 
       if (elapsed >= duration) {
