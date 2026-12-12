@@ -184,7 +184,7 @@ window.AttractionMiniGames = (() => {
     ctx.restore();
   }
 
-  // 快门定格后在画面上方弹出的小拍立得回放贴纸（即时出片成就感！）
+  // 快门定格后在画面上方弹出的小拍立得回放贴纸（手绘微型风景，不再用表情符号）
   function drawPolaroidSnapToast(ctx, snaps, dt, W) {
     for (let i = snaps.length - 1; i >= 0; i--) {
       const s = snaps[i];
@@ -201,23 +201,227 @@ window.AttractionMiniGames = (() => {
       ctx.translate(W - 68, 108 + (1 - enter) * 18);
       ctx.rotate(-0.08);
       ctx.scale(scale, scale);
-      ctx.shadowColor = 'rgba(0,0,0,0.3)';
-      ctx.shadowBlur = 12;
+      ctx.shadowColor = 'rgba(0,0,0,0.32)';
+      ctx.shadowBlur = 14;
       ctx.fillStyle = '#FFFDF8';
       ctx.beginPath();
-      ctx.roundRect(-42, -46, 84, 92, 6);
+      ctx.roundRect(-44, -48, 88, 96, 6);
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.fillStyle = s.bg || '#2F5D50';
-      ctx.fillRect(-35, -39, 70, 54);
-      ctx.font = '26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(s.icon || '📸', 0, -4);
+
+      // 微缩手绘风景画框
+      const g = ctx.createLinearGradient(0, -40, 0, 14);
+      g.addColorStop(0, s.bg || '#2F5D50');
+      g.addColorStop(1, '#F6D3A5');
+      ctx.fillStyle = g;
+      ctx.fillRect(-36, -40, 72, 54);
+      ctx.fillStyle = '#FFF7C8';
+      ctx.beginPath(); ctx.arc(16, -24, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(28, 52, 58, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(-36, 14); ctx.lineTo(-12, -10); ctx.lineTo(8, 4); ctx.lineTo(24, -6); ctx.lineTo(36, 14);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.arc(-22, -26, 2.2, 0, Math.PI * 2); ctx.fill();
+
       ctx.fillStyle = '#2C2A28';
-      ctx.font = 'bold 10px "PingFang SC", sans-serif';
-      ctx.fillText(s.label || '已定格!', 0, 32);
+      ctx.font = 'bold 10.5px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.label || '已定格!', 0, 34);
       ctx.restore();
     }
+  }
+
+  // 手绘精致复古相机图标（替代热气球/取景窗中的表情符号）
+  function drawMiniCameraArt(ctx, x, y, scale = 1, locked = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = locked ? '#1F3A2F' : '#262D34';
+    ctx.strokeStyle = locked ? '#D5FFE6' : '#FFFDF8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-15, -9, 30, 20, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = locked ? '#D5FFE6' : '#E8EDF0';
+    ctx.fillRect(-14, -8, 28, 5);
+    ctx.beginPath(); ctx.roundRect(-6, -13, 12, 5, 2); ctx.fill();
+    ctx.fillStyle = '#18242E';
+    ctx.beginPath(); ctx.arc(0, 2, 7.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = locked ? '#2ECC71' : '#8AD0E6';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath(); ctx.arc(-2.5, -0.5, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 手绘棉花堡三大奇景目标（优雅火烈鸟 / 粉蓝落日镜池 / 蒸汽钙化温泉池）
+  function drawPamukkaleSubject(ctx, id, x, y, elapsed, locked) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (id === 'flamingo') {
+      // 水面涟漪
+      ctx.strokeStyle = 'rgba(255,253,248,0.68)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(0, 22, 18 + Math.sin(elapsed * 3) * 2, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+      // 纤细单腿站立 + 弯曲另一腿
+      ctx.strokeStyle = '#E8737A';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 4); ctx.lineTo(0, 21);
+      ctx.moveTo(2, 4); ctx.lineTo(9, 12); ctx.lineTo(1, 14);
+      ctx.stroke();
+      // 优雅珊瑚粉羽毛身体与尾羽
+      const bodyGrad = ctx.createLinearGradient(-16, -6, 16, 8);
+      bodyGrad.addColorStop(0, '#FF9BAA');
+      bodyGrad.addColorStop(0.65, '#F26B7E');
+      bodyGrad.addColorStop(1, '#E04D66');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath(); ctx.ellipse(-1, 0, 15, 9, -0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFD1D9';
+      ctx.beginPath(); ctx.ellipse(-3, -1, 9, 4.5, -0.15, 0, Math.PI * 2); ctx.fill();
+      // S 形修长天鹅颈（随微风微晃）
+      const sway = Math.sin(elapsed * 3.5) * 2;
+      ctx.strokeStyle = '#F77E8E';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(10, -2);
+      ctx.bezierCurveTo(17, -10, 4 + sway, -18, 12 + sway, -24);
+      ctx.stroke();
+      // 小头与黑白弯喙
+      ctx.fillStyle = '#FF94A4';
+      ctx.beginPath(); ctx.arc(13 + sway, -24, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFDF8';
+      ctx.beginPath(); ctx.moveTo(17 + sway, -25); ctx.quadraticCurveTo(22 + sway, -24, 21 + sway, -20); ctx.lineTo(16 + sway, -22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#232323';
+      ctx.beginPath(); ctx.moveTo(20 + sway, -22); ctx.lineTo(22 + sway, -19.5); ctx.lineTo(19 + sway, -20.5); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(14.5 + sway, -24.5, 1.1, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'sunset') {
+      // 粉蓝落日倒影镜池
+      const sg = ctx.createRadialGradient(0, -4, 4, 0, -4, 26);
+      sg.addColorStop(0, '#FFF8C4');
+      sg.addColorStop(0.45, '#FF9E6D');
+      sg.addColorStop(1, 'rgba(242, 122, 138, 0.15)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(0, -4, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFF5B8';
+      ctx.beginPath(); ctx.arc(0, -5, 13, 0, Math.PI * 2); ctx.fill();
+      // 远山剪影 + 湖面碎金反光
+      ctx.fillStyle = '#5E6B8A';
+      ctx.beginPath(); ctx.moveTo(-26, 6); ctx.lineTo(-10, -2); ctx.lineTo(4, 3); ctx.lineTo(16, -3); ctx.lineTo(26, 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#F7C4CE';
+      ctx.beginPath(); ctx.ellipse(0, 14, 24, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFF7C8';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const w = 16 - i * 4 + Math.sin(elapsed * 4 + i) * 2;
+        ctx.beginPath(); ctx.moveTo(-w, 10 + i * 4); ctx.lineTo(w, 10 + i * 4); ctx.stroke();
+      }
+    } else {
+      // 雪白主钙化梯田温泉池 + 袅袅热气
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#B8D4DE';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 12, 26, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6BD4E8';
+      ctx.beginPath(); ctx.ellipse(0, 10, 20, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.ellipse(-7, 2, 17, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#8FE3F5';
+      ctx.beginPath(); ctx.ellipse(-7, 1, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+      // 袅袅白雾热气
+      ctx.strokeStyle = locked ? 'rgba(213, 255, 230, 0.9)' : 'rgba(255, 253, 248, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      [-10, 0, 10].forEach((sx, idx) => {
+        const off = Math.sin(elapsed * 3.2 + idx * 1.4) * 3;
+        ctx.beginPath();
+        ctx.moveTo(sx, -2);
+        ctx.quadraticCurveTo(sx + off, -11, sx - off * 0.7, -20);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  // 手绘 D400 公路三大要素（地中海海景标 / 招手土耳其橘猫 / 多面棱角悬崖碎石）
+  function drawD400RoadItem(ctx, type, x, y, elapsed) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (type === 'view') {
+      ctx.fillStyle = '#1D7FA8';
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#47D6C8';
+      ctx.beginPath(); ctx.arc(0, 4, 17, 0, Math.PI); ctx.fill();
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-12, 2); ctx.quadraticCurveTo(-6, -4, 0, 2); ctx.quadraticCurveTo(6, -4, 12, 2);
+      ctx.moveTo(-9, 9); ctx.quadraticCurveTo(-3, 5, 3, 9); ctx.quadraticCurveTo(9, 5, 13, 9);
+      ctx.stroke();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.arc(6, -9, 4.5, 0, Math.PI * 2); ctx.fill();
+    } else if (type === 'cat') {
+      ctx.fillStyle = 'rgba(255, 248, 232, 0.92)';
+      ctx.strokeStyle = '#E69B45';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // 可爱土耳其橘猫耳朵与圆脸
+      ctx.fillStyle = '#EE964B';
+      ctx.beginPath();
+      ctx.moveTo(-12, -4); ctx.lineTo(-13, -15); ctx.lineTo(-3, -10); ctx.closePath();
+      ctx.moveTo(12, -4); ctx.lineTo(13, -15); ctx.lineTo(3, -10); ctx.closePath();
+      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 2, 13, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFF3DF';
+      ctx.beginPath(); ctx.ellipse(0, 6, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#262320';
+      ctx.beginPath(); ctx.arc(-4.5, 0, 1.7, 0, Math.PI * 2); ctx.arc(4.5, 0, 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E06D7A';
+      ctx.beginPath(); ctx.arc(0, 4, 1.6, 0, Math.PI * 2); ctx.fill();
+      // 招手小爪
+      const wave = Math.sin(elapsed * 10) * 3;
+      ctx.fillStyle = '#EE964B';
+      ctx.beginPath(); ctx.arc(14, -4 + wave, 4.2, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // 多面棱角落石障碍
+      ctx.fillStyle = 'rgba(20, 22, 24, 0.36)';
+      ctx.beginPath(); ctx.ellipse(0, 14, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7E7A74';
+      ctx.strokeStyle = '#3F3C38';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-20, 11); ctx.lineTo(-15, -10); ctx.lineTo(-2, -17); ctx.lineTo(14, -11); ctx.lineTo(21, 9); ctx.lineTo(6, 15); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#A6A199';
+      ctx.beginPath(); ctx.moveTo(-15, -10); ctx.lineTo(-2, -17); ctx.lineTo(4, -2); ctx.lineTo(-9, 3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5B5752';
+      ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(14, -11); ctx.lineTo(21, 9); ctx.lineTo(6, 15); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 手绘藏式八辐法轮莲花浮雕（用于香格里拉转经筒筒身）
+  function drawDharmaMedallion(ctx, x, y, r, scaleX) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scaleX, 1);
+    ctx.strokeStyle = '#7A2714';
+    ctx.fillStyle = '#FFF3B0';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r * 0.25, Math.sin(a) * r * 0.25);
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
   }
 
   // ==================== 1. 🎈 卡帕多奇亚热气球（进阶控火 + 避岩柱 + 主动快门 + 着陆） ====================
@@ -527,9 +731,7 @@ window.AttractionMiniGames = (() => {
         ctx.stroke();
         ctx.fillStyle = inRange ? 'rgba(46, 204, 113, 0.18)' : 'rgba(255, 253, 248, 0.1)';
         ctx.fillRect(pw.x - sz, py - sz, sz * 2, sz * 2);
-        ctx.font = inRange ? '24px sans-serif' : '19px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('📸', pw.x, py + 8);
+        drawMiniCameraArt(ctx, pw.x, py, inRange ? 1.05 : 0.85, inRange);
         if (inRange) {
           ctx.fillStyle = 'rgba(20, 62, 40, 0.88)';
           ctx.beginPath(); ctx.roundRect(pw.x - 42, py - sz - 24, 84, 19, 9.5); ctx.fill();
@@ -1411,20 +1613,20 @@ window.AttractionMiniGames = (() => {
           lockedTargetName = t.name;
         }
 
-        // 柔和呼吸瞄准光环，引导视线
-        const ringR = 36 + Math.sin(elapsed * 5) * 3;
-        ctx.fillStyle = dist < 84 ? 'rgba(46, 204, 113, 0.32)' : 'rgba(255, 253, 248, 0.52)';
+        // 柔和呼吸瞄准光环 + 手绘实景目标（火烈鸟 / 落日 / 温泉池，绝不用表情符号！）
+        const ringR = 38 + Math.sin(elapsed * 5) * 3;
+        ctx.fillStyle = dist < 84 ? 'rgba(46, 204, 113, 0.22)' : 'rgba(255, 253, 248, 0.38)';
         ctx.beginPath(); ctx.arc(tx, ty, ringR, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = dist < 84 ? '#2ECC71' : 'rgba(255, 253, 248, 0.85)';
         ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(t.icon, tx, ty + 11);
+        drawPamukkaleSubject(ctx, t.id, tx, ty, elapsed, dist < 84);
         ctx.fillStyle = 'rgba(22, 34, 30, 0.78)';
-        ctx.beginPath(); ctx.roundRect(tx - 44, ty + 38, 88, 20, 10); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(tx - 44, ty + 40, 88, 20, 10); ctx.fill();
         ctx.fillStyle = '#FFFDF8';
         ctx.font = 'bold 11px "PingFang SC", sans-serif';
-        ctx.fillText(t.name, tx, ty + 52);
+        ctx.textAlign = 'center';
+        ctx.fillText(t.name, tx, ty + 54);
       });
 
       if (focused && !wasFocused && sfx) sfx.tone(1380, 0.04, 'sine', 0.05);
@@ -1684,14 +1886,11 @@ window.AttractionMiniGames = (() => {
         ctx.fillRect(roadLeft + laneW * 2 - 2, dy, 4, 34);
       }
 
-      // 路上的海景 / 猫咪 / 碎石
+      // 路上的手绘海景标 / 招手橘猫 / 多面悬崖落石
       items.forEach((o) => {
         if (o.done || o.y < -40 || o.y > H + 40) return;
         const ox = roadLeft + laneW * (o.lane + 0.5);
-        ctx.fillStyle = o.type === 'rock' ? 'rgba(40,40,40,0.45)' : 'rgba(255,253,248,0.92)';
-        ctx.beginPath(); ctx.arc(ox, o.y, 24, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(o.type === 'view' ? '🌊' : o.type === 'cat' ? '🐱' : '🪨', ox, o.y + 8);
+        drawD400RoadItem(ctx, o.type, ox, o.y, elapsed);
       });
 
       // 俯视角玩家四驱瓦罐车（带车型颜色 & AWD 光圈！）
@@ -2459,7 +2658,7 @@ window.AttractionMiniGames = (() => {
         ctx.restore();
       });
 
-      // 底部前景：所选主角探身露脸 + 双手/小爪拿着鹿仙贝与折好的日本攻略地图！
+      // 底部前景：所选主角探身露脸 + 手绘鹿仙贝（红纸束腰）与折叠纸质路书地图！
       ctx.save();
       const handBob = Math.sin(elapsed * 4) * 3;
       ctx.translate(W / 2, H - 126 + handBob);
@@ -2469,12 +2668,24 @@ window.AttractionMiniGames = (() => {
       ctx.fillStyle = sleeveCol;
       ctx.beginPath(); ctx.roundRect(-78, 18, 28, 32, 10); ctx.roundRect(50, 18, 28, 32, 10); ctx.fill();
       ctx.fillStyle = handCol; ctx.strokeStyle = '#5D3A21'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(-64, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🍘', -64, 10);
-      ctx.fillStyle = handCol;
-      ctx.beginPath(); ctx.arc(64, 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillText('🗺️', 64, 10);
+      ctx.beginPath(); ctx.arc(-64, 14, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // 左手手绘烤鹿仙贝叠（带经典红纸带）
+      ctx.fillStyle = '#D99B52'; ctx.strokeStyle = '#7A4F24'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(-64, 1, 16, 13, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E05A47';
+      ctx.fillRect(-79, -2, 30, 5.5);
+      // 右手手绘折叠日本纸质地图
+      ctx.fillStyle = handCol; ctx.strokeStyle = '#5D3A21';
+      ctx.beginPath(); ctx.arc(64, 14, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFF8E8'; ctx.strokeStyle = '#8C7A64'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(46, -10); ctx.lineTo(58, -14); ctx.lineTo(70, -10); ctx.lineTo(82, -14);
+      ctx.lineTo(82, 10); ctx.lineTo(70, 14); ctx.lineTo(58, 10); ctx.lineTo(46, 14);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#3D8C6E'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(51, 4); ctx.quadraticCurveTo(64, -6, 77, 2); ctx.stroke();
+      ctx.fillStyle = '#E05A47';
+      ctx.beginPath(); ctx.arc(54, 2, 2.2, 0, Math.PI * 2); ctx.arc(74, 1, 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       for (let i = popups.length - 1; i >= 0; i--) {
@@ -2932,14 +3143,32 @@ window.AttractionMiniGames = (() => {
       const cylW = Math.min(184, W * 0.46);
       const cylH = Math.min(240, H * 0.34);
 
-      // 顶部金伞盖
-      ctx.fillStyle = '#F4C44E';
-      ctx.strokeStyle = '#8F5B12';
-      ctx.lineWidth = 2.5;
+      // 顶部宝顶金刹与双重伞盖
+      ctx.fillStyle = '#D99622';
+      ctx.strokeStyle = '#7A490D';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(cx - cylW * 0.66, cy - cylH / 2);
-      ctx.quadraticCurveTo(cx, cy - cylH / 2 - 58, cx + cylW * 0.66, cy - cylH / 2);
+      ctx.moveTo(cx - cylW * 0.68, cy - cylH / 2);
+      ctx.quadraticCurveTo(cx, cy - cylH / 2 - 54, cx + cylW * 0.68, cy - cylH / 2);
       ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 鎏金宝顶塔尖
+      ctx.fillStyle = '#FFE484';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - cylH / 2 - 74);
+      ctx.lineTo(cx + 12, cy - cylH / 2 - 44);
+      ctx.lineTo(cx - 12, cy - cylH / 2 - 44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 莲花石雕底座
+      ctx.fillStyle = '#C9B393';
+      ctx.strokeStyle = '#6E5B43';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cx - cylW * 0.58, cy + cylH / 2 + 12, cylW * 1.16, 26, 8);
       ctx.fill();
       ctx.stroke();
 
@@ -2956,31 +3185,70 @@ window.AttractionMiniGames = (() => {
       ctx.fill();
       ctx.stroke();
 
-      // 随角度滚动的藏纹竖条与祥云带
+      // 随角度滚动的手绘藏纹竖柱 + 八辐法轮浮雕（不再使用字符符号！）
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(cx - cylW / 2 + 4, cy - cylH / 2 + 4, cylW - 8, cylH - 8, 8);
       ctx.clip();
-      ctx.fillStyle = '#B03428';
-      ctx.fillRect(cx - cylW / 2, cy - cylH / 2 + 16, cylW, 20);
-      ctx.fillRect(cx - cylW / 2, cy + cylH / 2 - 36, cylW, 20);
+      ctx.fillStyle = '#A82F23';
+      ctx.fillRect(cx - cylW / 2, cy - cylH / 2 + 14, cylW, 22);
+      ctx.fillRect(cx - cylW / 2, cy + cylH / 2 - 36, cylW, 22);
+      ctx.fillStyle = '#F6CE5E';
+      ctx.fillRect(cx - cylW / 2, cy - cylH / 2 + 34, cylW, 4);
+      ctx.fillRect(cx - cylW / 2, cy + cylH / 2 - 40, cylW, 4);
       for (let i = 0; i < 6; i++) {
-        const phase = ((angle + (i * Math.PI) / 3) % (Math.PI * 2));
+        const phase = (angle + (i * Math.PI) / 3) % (Math.PI * 2);
+        const depth = Math.cos(phase);
+        if (depth < -0.05) continue;
         const normX = Math.sin(phase);
-        if (Math.cos(phase) < 0) continue;
-        const sx = cx + normX * (cylW * 0.44);
-        ctx.strokeStyle = 'rgba(140, 56, 22, 0.55)';
+        const sx = cx + normX * (cylW * 0.45);
+        ctx.strokeStyle = 'rgba(130, 48, 18, 0.52)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(sx, cy - cylH / 2 + 38);
-        ctx.lineTo(sx, cy + cylH / 2 - 38);
+        ctx.lineTo(sx, cy + cylH / 2 - 40);
         ctx.stroke();
-        ctx.fillStyle = '#8F321E';
-        ctx.font = 'bold 20px serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('☸', sx, cy + 7);
+        drawDharmaMedallion(ctx, sx, cy, 18, Math.max(0.28, depth));
       }
       ctx.restore();
+
+      // 底部一圈真实旋转的红木铜环推杆把手（配红绸飘带，随转经筒立体公转！）
+      const handleY = cy + cylH / 2 - 6;
+      const handleItems = [];
+      for (let i = 0; i < 8; i++) {
+        const phase = (angle + (i * Math.PI) / 4) % (Math.PI * 2);
+        const depth = Math.cos(phase);
+        if (depth < -0.12) continue;
+        handleItems.push({ phase, depth, sx: cx + Math.sin(phase) * (cylW * 0.56) });
+      }
+      handleItems.sort((a, b) => a.depth - b.depth);
+      handleItems.forEach((h) => {
+        const sc = 0.72 + h.depth * 0.32;
+        ctx.save();
+        ctx.translate(h.sx, handleY + h.depth * 10);
+        ctx.scale(sc, sc);
+        // 铜固定座 + 红木圆推杆把手
+        ctx.fillStyle = '#C98A1C';
+        ctx.fillRect(-5, -14, 10, 8);
+        ctx.fillStyle = '#6B2C1B';
+        ctx.strokeStyle = '#3B150B';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-6.5, -8, 13, 28, 5);
+        ctx.fill();
+        ctx.stroke();
+        // 把手末端鎏金铜帽 + 飘动祈福红丝带
+        ctx.fillStyle = '#F6CE5E';
+        ctx.beginPath(); ctx.arc(0, 20, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#D93B2B';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 22);
+        ctx.quadraticCurveTo(-8 - vel * 1.4, 30, -14 - vel * 2.2, 36);
+        ctx.stroke();
+        ctx.restore();
+      });
 
       // 所选主角站在转经筒右侧推转
       if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
@@ -3185,81 +3453,185 @@ window.AttractionMiniGames = (() => {
       snapBtn.classList.toggle('ready-glow', ready);
       if (ready) tipEl.textContent = '✨ 日照金山全峰点亮！趁这黄金三分钟，立刻按下 📸 快门！';
 
-      // 破晓藏地蓝紫渐变天幕
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#182447');
-      sky.addColorStop(0.45, '#544675');
-      sky.addColorStop(0.75, '#D46E57');
-      sky.addColorStop(1, '#251E28');
+      // 1. 电影级高山破晓天幕（深靛青 -> 藏紫 -> 玫瑰金霞光）
+      const sunProgress = Math.min(1, 0.15 + (clearedPct / 100) * 0.92);
+      const baseY = H * 0.72;
+      const peakH = Math.min(H * 0.46, 320);
+
+      const sky = ctx.createLinearGradient(0, 0, 0, baseY);
+      sky.addColorStop(0, '#0F1836');
+      sky.addColorStop(0.38, '#2C2F5A');
+      sky.addColorStop(0.70, '#8A4D65');
+      sky.addColorStop(0.92, '#E88B5A');
+      sky.addColorStop(1, '#FCD28E');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
 
-      // 金光强度随云散程度逐步燃亮十三雪峰！
-      const glow = Math.min(1, 0.25 + clearedPct / 95);
-      const baseY = H * 0.72;
-      const peakH = Math.min(H * 0.44, 300);
+      // 微光晨星（随天色变亮渐隐）
+      if (sunProgress < 0.85) {
+        ctx.fillStyle = `rgba(255, 252, 236, ${(0.85 - sunProgress) * 0.9})`;
+        [[0.14, 0.12], [0.28, 0.08], [0.46, 0.14], [0.72, 0.10], [0.86, 0.17]].forEach(([sx, sy]) => {
+          ctx.beginPath(); ctx.arc(W * sx, H * sy, 1.6, 0, Math.PI * 2); ctx.fill();
+        });
+      }
 
-      // 梅里十三峰主体剪影
-      ctx.fillStyle = '#36334D';
+      // 2. 破晓丁达尔金色圣光束（随云散逐步绽放！）
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const sunOriginX = W * 0.88;
+      const sunOriginY = baseY - peakH * 0.42;
+      const sunHalo = ctx.createRadialGradient(W * 0.52, baseY - peakH * 0.78, 12, W * 0.52, baseY - peakH * 0.65, W * 0.58);
+      sunHalo.addColorStop(0, `rgba(255, 212, 118, ${0.42 * sunProgress})`);
+      sunHalo.addColorStop(0.45, `rgba(240, 118, 66, ${0.22 * sunProgress})`);
+      sunHalo.addColorStop(1, 'rgba(240, 118, 66, 0)');
+      ctx.fillStyle = sunHalo;
+      ctx.fillRect(0, 0, W, baseY);
+
+      for (let i = 0; i < 6; i++) {
+        const ang = -0.35 - i * 0.11;
+        const rayGrad = ctx.createLinearGradient(sunOriginX, sunOriginY, W * 0.15, H * 0.06);
+        rayGrad.addColorStop(0, `rgba(255, 218, 130, ${0.14 * sunProgress})`);
+        rayGrad.addColorStop(1, 'rgba(255, 218, 130, 0)');
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(sunOriginX, sunOriginY);
+        ctx.lineTo(sunOriginX + Math.cos(ang - 0.03) * W * 1.2, sunOriginY + Math.sin(ang - 0.03) * W * 1.2);
+        ctx.lineTo(sunOriginX + Math.cos(ang + 0.03) * W * 1.2, sunOriginY + Math.sin(ang + 0.03) * W * 1.2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. 立体多面体梅里十三峰（背阴冷蓝冰川面 + 受光赤金火烧雪脊，随云散金线自峰顶向下铺开！）
+      const peaks = [
+        { x: 0.09, h: 0.52, lw: 0.13, rw: 0.12 },
+        { x: 0.23, h: 0.68, lw: 0.13, rw: 0.11 },
+        { x: 0.37, h: 0.84, lw: 0.14, rw: 0.13 }, // 缅茨姆神女峰
+        { x: 0.53, h: 1.00, lw: 0.16, rw: 0.16 }, // 6740m 卡瓦格博主峰
+        { x: 0.70, h: 0.82, lw: 0.14, rw: 0.13 }, // 五冠峰
+        { x: 0.85, h: 0.62, lw: 0.13, rw: 0.16 },
+      ];
+
+      // 远山雪脉暗底
+      ctx.fillStyle = '#252B49';
       ctx.beginPath();
       ctx.moveTo(0, baseY);
-      ctx.lineTo(W * 0.14, baseY - peakH * 0.56);
-      ctx.lineTo(W * 0.24, baseY - peakH * 0.42);
-      ctx.lineTo(W * 0.36, baseY - peakH * 0.78);
-      ctx.lineTo(W * 0.45, baseY - peakH * 0.62);
-      ctx.lineTo(W * 0.54, baseY - peakH);
-      ctx.lineTo(W * 0.64, baseY - peakH * 0.64);
-      ctx.lineTo(W * 0.76, baseY - peakH * 0.82);
-      ctx.lineTo(W * 0.88, baseY - peakH * 0.54);
-      ctx.lineTo(W, baseY - peakH * 0.66);
+      peaks.forEach((p) => {
+        ctx.lineTo(W * (p.x - p.lw * 0.6), baseY - peakH * p.h * 0.42);
+        ctx.lineTo(W * p.x, baseY - peakH * p.h);
+        ctx.lineTo(W * (p.x + p.rw * 0.6), baseY - peakH * p.h * 0.45);
+      });
       ctx.lineTo(W, baseY);
       ctx.closePath();
       ctx.fill();
 
-      // 赤金日照金山光芒面
-      const gGrad = ctx.createLinearGradient(0, baseY - peakH, 0, baseY - peakH * 0.2);
-      gGrad.addColorStop(0, `rgba(255, 245, 175, ${glow})`);
-      gGrad.addColorStop(0.45, `rgba(255, 159, 56, ${glow})`);
-      gGrad.addColorStop(1, `rgba(201, 75, 56, ${glow * 0.85})`);
-      ctx.fillStyle = gGrad;
-      [
-        [0.54, 1.0, 0.08],
-        [0.36, 0.78, 0.065],
-        [0.76, 0.82, 0.065],
-        [0.14, 0.56, 0.05],
-      ].forEach(([xf, hf, wf]) => {
-        const px = W * xf;
-        const py = baseY - peakH * hf;
+      // 逐峰绘制：左侧冰川冷阴影面 + 右侧被朝阳点亮的熔金雪坡 + 炽白金脊反光
+      const goldLineFrac = 0.22 + sunProgress * 0.56; // 金光自峰顶向下蔓延的深度！
+      peaks.forEach((p) => {
+        const px = W * p.x;
+        const py = baseY - peakH * p.h;
+        const lx = W * (p.x - p.lw);
+        const rx = W * (p.x + p.rw);
+        const ridgeMidX = px - W * 0.012;
+        const ridgeMidY = py + peakH * p.h * 0.68;
+
+        // 左侧冷蓝背阴冰川面
+        const shadowG = ctx.createLinearGradient(px, py, lx, baseY);
+        shadowG.addColorStop(0, '#5A6D99');
+        shadowG.addColorStop(0.55, '#344169');
+        shadowG.addColorStop(1, '#1E233C');
+        ctx.fillStyle = shadowG;
         ctx.beginPath();
         ctx.moveTo(px, py);
-        ctx.lineTo(px + W * wf, py + peakH * hf * 0.42);
-        ctx.lineTo(px, py + peakH * hf * 0.32);
-        ctx.lineTo(px - W * wf * 0.85, py + peakH * hf * 0.4);
+        ctx.lineTo(ridgeMidX, ridgeMidY);
+        ctx.lineTo(lx, baseY);
         ctx.closePath();
         ctx.fill();
+
+        // 右侧受光雪面基底（暗紫红到暖金过渡）
+        const litBase = ctx.createLinearGradient(px, py, rx, baseY);
+        litBase.addColorStop(0, '#855A7A');
+        litBase.addColorStop(1, '#2B2640');
+        ctx.fillStyle = litBase;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(rx, baseY);
+        ctx.lineTo(ridgeMidX, ridgeMidY);
+        ctx.closePath();
+        ctx.fill();
+
+        // 核心日照金山熔金受光面（随 sunProgress 自峰顶向下蔓延！）
+        const reachY = py + peakH * p.h * goldLineFrac;
+        const fireG = ctx.createLinearGradient(px, py, px + W * p.rw * 0.55, reachY);
+        fireG.addColorStop(0, `rgba(255, 252, 212, ${Math.min(1, sunProgress * 1.15)})`);
+        fireG.addColorStop(0.28, `rgba(255, 198, 76, ${Math.min(1, sunProgress * 1.1)})`);
+        fireG.addColorStop(0.68, `rgba(236, 98, 56, ${0.94 * sunProgress})`);
+        fireG.addColorStop(1, `rgba(176, 52, 62, ${0.18 * sunProgress})`);
+        ctx.fillStyle = fireG;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + (rx - px) * goldLineFrac, reachY);
+        ctx.lineTo(px + (rx - px) * goldLineFrac * 0.52, reachY - peakH * 0.04);
+        ctx.lineTo(px + (ridgeMidX - px) * goldLineFrac * 1.05, reachY + peakH * 0.02);
+        ctx.closePath();
+        ctx.fill();
+
+        // 左侧雪脊边缘也被朝阳镀上一缕灼热金边
+        ctx.strokeStyle = `rgba(255, 240, 170, ${0.88 * sunProgress})`;
+        ctx.lineWidth = p.h >= 0.9 ? 2.6 : 1.7;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - W * p.lw * 0.28, py + peakH * p.h * 0.26);
+        ctx.stroke();
+
+        // 冰川细碎雪纹刻线
+        ctx.strokeStyle = 'rgba(255, 245, 220, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px + 2, py + 12);
+        ctx.lineTo(px + W * p.rw * 0.32, py + peakH * p.h * 0.36);
+        ctx.stroke();
       });
 
-      // 前景飞来寺观景台 + 白塔 + 欢呼的所选主角
-      ctx.fillStyle = '#251E28';
+      // 峰顶金色大气辉光（Additive Bloom）
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const peakGlow = ctx.createRadialGradient(W * 0.53, baseY - peakH, 8, W * 0.53, baseY - peakH * 0.85, 130);
+      peakGlow.addColorStop(0, `rgba(255, 232, 145, ${0.42 * sunProgress})`);
+      peakGlow.addColorStop(1, 'rgba(255, 160, 60, 0)');
+      ctx.fillStyle = peakGlow;
+      ctx.beginPath(); ctx.arc(W * 0.53, baseY - peakH * 0.9, 130, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 4. 澜沧江深谷层叠翻涌云海（位于雪山脚下与观景台之间）
+      for (let i = 0; i < 7; i++) {
+        const vx = ((i / 6) * W) + Math.sin(elapsed * 0.4 + i) * 18;
+        const vy = baseY - 12 + (i % 2) * 10;
+        const vg = ctx.createRadialGradient(vx, vy, 12, vx, vy, 110);
+        vg.addColorStop(0, `rgba(255, 218, 192, ${0.55 + sunProgress * 0.2})`);
+        vg.addColorStop(1, 'rgba(120, 88, 112, 0)');
+        ctx.fillStyle = vg;
+        ctx.beginPath(); ctx.ellipse(vx, vy, 125, 34, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 5. 前景飞来寺观景台 + 镀金五白塔 + 经幡 + 欢呼的所选主角
+      ctx.fillStyle = '#1D1824';
       ctx.fillRect(0, baseY, W, H - baseY);
-      [0.16, 0.28].forEach((xf, idx) => {
+      [0.10, 0.19, 0.28, 0.37].forEach((xf, idx) => {
         const sx = W * xf;
-        const sc = idx === 0 ? 1 : 0.82;
+        const sc = 0.72 + (idx % 2) * 0.22;
         ctx.save();
-        ctx.translate(sx, baseY + 6);
+        ctx.translate(sx, baseY + 8);
         ctx.scale(sc, sc);
-        ctx.fillStyle = '#FFFDF8';
-        ctx.fillRect(-16, -16, 32, 16);
-        ctx.beginPath();
-        ctx.arc(0, -18, 12, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = '#F4C44E';
-        ctx.beginPath();
-        ctx.moveTo(0, -48);
-        ctx.lineTo(5, -28);
-        ctx.lineTo(-5, -28);
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillStyle = '#F7EFE4';
+        ctx.fillRect(-14, -14, 28, 14);
+        ctx.beginPath(); ctx.arc(0, -16, 11, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#FFCA57';
+        ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(5, -26); ctx.lineTo(-5, -26); ctx.closePath(); ctx.fill();
+        // 金色朝阳勾边
+        ctx.strokeStyle = `rgba(255, 214, 110, ${0.75 * sunProgress})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, -16, 11, -Math.PI * 0.5, 0); ctx.stroke();
         ctx.restore();
       });
 

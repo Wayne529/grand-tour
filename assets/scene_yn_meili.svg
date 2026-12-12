@@ -1,49 +1,94 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
   <defs>
-    <linearGradient id="mlsky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1E2B52"/>
-      <stop offset="48%" stop-color="#584C78"/>
-      <stop offset="82%" stop-color="#D9725B"/>
-      <stop offset="100%" stop-color="#F9C57C"/>
+    <linearGradient id="mlsky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F1836"/>
+      <stop offset="38%" stop-color="#31335E"/>
+      <stop offset="72%" stop-color="#9A5368"/>
+      <stop offset="94%" stop-color="#EE9662"/>
+      <stop offset="100%" stop-color="#FCD592"/>
     </linearGradient>
-    <linearGradient id="goldpeak" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFF2A6"/>
-      <stop offset="45%" stop-color="#FF9F38"/>
-      <stop offset="100%" stop-color="#C94B38"/>
+    <radialGradient id="mlbloom" cx="54%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#FFE699" stop-opacity="0.58"/>
+      <stop offset="48%" stop-color="#F07A48" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F07A48" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mlshadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5C709E"/>
+      <stop offset="55%" stop-color="#323F66"/>
+      <stop offset="100%" stop-color="#1E233D"/>
+    </linearGradient>
+    <linearGradient id="mlfire" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#FFFCE0"/>
+      <stop offset="28%" stop-color="#FFC247"/>
+      <stop offset="68%" stop-color="#E85B38"/>
+      <stop offset="100%" stop-color="#6B3754"/>
+    </linearGradient>
+    <linearGradient id="mlmist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE0C2" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#4A3A58" stop-opacity="0.1"/>
     </linearGradient>
   </defs>
-  <rect width="640" height="280" fill="url(#mlsky)"/>
-  <!-- 晨星 -->
-  <g fill="#FFFDF8" opacity="0.78">
-    <circle cx="92" cy="36" r="1.8"/><circle cx="194" cy="24" r="1.4"/><circle cx="486" cy="32" r="2"/>
+
+  <rect width="640" height="280" fill="url(#mlsky2)"/>
+  <rect width="640" height="230" fill="url(#mlbloom)"/>
+
+  <!-- 破晓微光晨星与丁达尔圣光束 -->
+  <g fill="#FFFDF4" opacity="0.7">
+    <circle cx="76" cy="28" r="1.5"/><circle cx="182" cy="18" r="1.3"/><circle cx="512" cy="24" r="1.6"/>
+  </g>
+  <g fill="#FFE49E" opacity="0.13">
+    <polygon points="560,160 220,0 280,0"/>
+    <polygon points="560,160 350,0 410,0"/>
+    <polygon points="560,160 470,0 520,0"/>
   </g>
 
-  <!-- 梅里雪山十三峰（海拔 6740m 卡瓦格博日照金山！） -->
-  <path d="M0 198 L76 116 L138 144 L218 76 L278 106 L342 36 L402 98 L474 66 L546 114 L640 88 L640 210 L0 210 Z" fill="#3B3A54"/>
-  <!-- 耀眼日照金山顶 -->
-  <path d="M342 36 L388 108 L358 96 L338 122 L310 92 L292 104 Z" fill="url(#goldpeak)"/>
-  <path d="M218 76 L252 122 L224 110 L204 126 L186 108 Z" fill="url(#goldpeak)" opacity="0.94"/>
-  <path d="M474 66 L512 118 L482 106 L462 122 L442 104 Z" fill="url(#goldpeak)" opacity="0.94"/>
-  <path d="M76 116 L104 152 L76 142 L56 154 Z" fill="url(#goldpeak)" opacity="0.86"/>
-  <path d="M546 114 L574 148 L546 138 L526 148 Z" fill="url(#goldpeak)" opacity="0.82"/>
+  <!-- 梅里十三峰多面体冰川（冷蓝背阴面 + 熔金受光面） -->
+  <!-- 左副峰群 -->
+  <polygon points="0,218 74,116 62,218" fill="url(#mlshadow)"/>
+  <polygon points="74,116 146,218 62,218" fill="url(#mlfire)" opacity="0.92"/>
+  <polygon points="104,218 222,74 206,218" fill="url(#mlshadow)"/>
+  <polygon points="222,74 304,218 206,218" fill="url(#mlfire)"/>
 
-  <!-- 山腰紫金色晨雾云海 -->
-  <g fill="#F8D9C4" opacity="0.55">
-    <ellipse cx="140" cy="184" rx="120" ry="18"/>
-    <ellipse cx="350" cy="190" rx="150" ry="20"/>
-    <ellipse cx="545" cy="182" rx="115" ry="17"/>
+  <!-- 6740m 卡瓦格博主峰 -->
+  <polygon points="236,218 344,30 326,218" fill="url(#mlshadow)"/>
+  <polygon points="344,30 452,218 326,218" fill="url(#mlfire)"/>
+  <path d="M344 30 L310 88" stroke="#FFF4B8" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- 右五冠峰群 -->
+  <polygon points="392,218 476,62 462,218" fill="url(#mlshadow)"/>
+  <polygon points="476,62 566,218 462,218" fill="url(#mlfire)"/>
+  <polygon points="500,218 574,98 564,218" fill="url(#mlshadow)"/>
+  <polygon points="574,98 640,218 564,218" fill="url(#mlfire)" opacity="0.9"/>
+
+  <!-- 峰脊高亮金边与冰川纹理 -->
+  <g stroke="#FFF7CC" stroke-width="1.4" opacity="0.72" fill="none">
+    <path d="M222 74 L198 118"/>
+    <path d="M476 62 L454 106"/>
+    <path d="M344 30 L386 116" opacity="0.45"/>
   </g>
 
-  <!-- 飞来寺观景台与白色藏式佛塔群 -->
-  <rect x="0" y="218" width="640" height="62" fill="#2A242E"/>
-  <g transform="translate(88,218)" fill="#FFFDF8" stroke="#A69A8A" stroke-width="1.2">
-    <rect x="-14" y="-14" width="28" height="14"/>
-    <path d="M-10 -14 Q0 -34 10 -14 Z"/>
-    <polygon points="0,-46 4,-30 -4,-30" fill="#F4C44E"/>
+  <!-- 澜沧江深谷层叠朝霞云海 -->
+  <g fill="url(#mlmist)">
+    <ellipse cx="120" cy="204" rx="130" ry="22"/>
+    <ellipse cx="326" cy="210" rx="165" ry="25"/>
+    <ellipse cx="536" cy="202" rx="135" ry="22"/>
   </g>
-  <g transform="translate(148,220) scale(0.85)" fill="#FFFDF8" stroke="#A69A8A" stroke-width="1.2">
-    <rect x="-14" y="-14" width="28" height="14"/>
-    <path d="M-10 -14 Q0 -34 10 -14 Z"/>
-    <polygon points="0,-46 4,-30 -4,-30" fill="#F4C44E"/>
+
+  <!-- 飞来寺观景台与镀金白塔群 -->
+  <rect x="0" y="218" width="640" height="62" fill="#1D1824"/>
+  <g transform="translate(68,220)">
+    <rect x="-12" y="-12" width="24" height="12" fill="#F7EFE4"/>
+    <path d="M-9 -12 Q0 -30 9 -12 Z" fill="#F7EFE4"/>
+    <polygon points="0,-42 4,-26 -4,-26" fill="#FFCA57"/>
+  </g>
+  <g transform="translate(118,221) scale(0.84)">
+    <rect x="-12" y="-12" width="24" height="12" fill="#F7EFE4"/>
+    <path d="M-9 -12 Q0 -30 9 -12 Z" fill="#F7EFE4"/>
+    <polygon points="0,-42 4,-26 -4,-26" fill="#FFCA57"/>
+  </g>
+  <g transform="translate(164,220) scale(0.95)">
+    <rect x="-12" y="-12" width="24" height="12" fill="#F7EFE4"/>
+    <path d="M-9 -12 Q0 -30 9 -12 Z" fill="#F7EFE4"/>
+    <polygon points="0,-42 4,-26 -4,-26" fill="#FFCA57"/>
   </g>
 </svg>
