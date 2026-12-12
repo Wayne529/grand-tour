@@ -29,6 +29,7 @@
 
   const defaultDest = REGISTRY.getById('turkey');
   const state = {
+    setupStep: 1,
     destinationId: 'turkey',
     destination: defaultDest,
     plan: PLANNER.buildPlan(defaultDest, { presetId: 'classic_6d' }),
@@ -184,7 +185,12 @@
 
     document.getElementById('hero-route-pill').textContent = `${dest.flag} ${dest.country}自由漫游 · 已选 ${plan.stopCount} 站 · ${plan.totalKm}km`;
     document.getElementById('hero-route-sub').textContent = `${plan.recommendedTime}（按所选地点推算）｜${plan.paceLabel}`;
-    document.getElementById('btn-to-pack').textContent = `带上这 ${plan.stopCount} 个心愿地出发，整理后备箱 →`;
+    const step2Sub = document.getElementById('step2-sub');
+    if (step2Sub) {
+      step2Sub.textContent = `${dest.flag} ${dest.country} · 已选 ${plan.stopCount} 站（${plan.recommendedTime}）· 点地图标点或卡片自由增删`;
+    }
+    renderHomeDefaultSummary();
+    updateSetupFooter();
 
     const card = document.getElementById('route-preview-card');
     const presetsHtml = (dest.presets || [])
@@ -311,6 +317,93 @@
     });
   }
 
+  // ==================== 首页 3 步分步引导 + 默认配置速览 ====================
+  function renderHomeDefaultSummary() {
+    const box = document.getElementById('home-default-summary');
+    if (!box) return;
+    const plan = state.plan;
+    const ch = state.character || CHARACTERS[0];
+    const car = state.car || CARS[0];
+    box.innerHTML = `
+      <div class="summary-head-row">
+        <span class="summary-head-title">✨ 已配好默认出发方案</span>
+        <span class="summary-head-tip">可点下方微调，或直接跳过出发</span>
+      </div>
+      <div class="summary-chips-grid">
+        <button class="summary-chip-btn" data-jump-step="2" title="点击自由拼路线">
+          <span class="summary-chip-k"><span>🗺️ 路线</span><span>改 ›</span></span>
+          <span class="summary-chip-v">${plan.stopCount}站 · ${plan.totalKm}km</span>
+          <span class="summary-chip-sub">${plan.recommendedTime}</span>
+        </button>
+        <button class="summary-chip-btn" data-jump-step="3" title="点击更换旅行主角">
+          <span class="summary-chip-k"><span>🐾 主角</span><span>改 ›</span></span>
+          <span class="summary-chip-v">${ch.icon} ${ch.name}</span>
+          <span class="summary-chip-sub">${ch.tag}</span>
+        </button>
+        <button class="summary-chip-btn" data-jump-step="3" title="点击更换座驾与车漆">
+          <span class="summary-chip-k"><span>🚐 座驾</span><span>改 ›</span></span>
+          <span class="summary-chip-v">${car.name}</span>
+          <span class="summary-chip-sub">${car.paintName || '原厂漆'}</span>
+        </button>
+      </div>
+    `;
+    box.querySelectorAll('[data-jump-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SFX.click();
+        setSetupStep(Number(btn.dataset.jumpStep));
+      });
+    });
+  }
+
+  function updateSetupFooter() {
+    const step = state.setupStep || 1;
+    const btnBack = document.getElementById('btn-step-back');
+    const btnSkip = document.getElementById('btn-quick-launch');
+    const btnNext = document.getElementById('btn-step-next');
+    if (!btnBack || !btnSkip || !btnNext) return;
+
+    if (step === 1) {
+      btnBack.style.display = 'none';
+      btnSkip.style.display = 'inline-flex';
+      btnSkip.textContent = '⚡ 直接出发';
+      btnNext.textContent = '下一步：拼心愿路线 →';
+    } else if (step === 2) {
+      btnBack.style.display = 'inline-flex';
+      btnBack.textContent = '← 换地';
+      btnSkip.style.display = 'inline-flex';
+      btnSkip.textContent = '⚡ 跳过选车';
+      btnNext.textContent = '选主角与车 →';
+    } else {
+      btnBack.style.display = 'inline-flex';
+      btnBack.textContent = '← 调路线';
+      btnSkip.style.display = 'none';
+      btnNext.textContent = `带上 ${state.plan.stopCount} 站出发，去装箱 →`;
+    }
+  }
+
+  function setSetupStep(step) {
+    const target = Math.max(1, Math.min(3, Number(step) || 1));
+    state.setupStep = target;
+
+    document.querySelectorAll('.setup-step-pill').forEach((pill) => {
+      const s = Number(pill.dataset.stepTarget);
+      pill.classList.toggle('active', s === target);
+      pill.classList.toggle('done', s < target);
+      const numEl = pill.querySelector('.step-num');
+      if (numEl) numEl.textContent = s < target ? '✓' : String(s);
+    });
+
+    document.querySelectorAll('.setup-step-pane').forEach((pane) => {
+      pane.classList.toggle('active', Number(pane.dataset.step) === target);
+    });
+
+    const scrollEl = document.getElementById('select-scroll');
+    if (scrollEl) scrollEl.scrollTop = 0;
+
+    renderHomeDefaultSummary();
+    updateSetupFooter();
+  }
+
   function getActivePaint() {
     return CAR_PAINTS.find((p) => p.id === state.selectedPaintId) || CAR_PAINTS[0];
   }
@@ -392,6 +485,7 @@
         renderCharacterPicker();
         renderRoutePreview();
         renderCarList();
+        renderHomeDefaultSummary();
       });
     });
   }
@@ -427,6 +521,7 @@
         applyCarAndPaint(state.selectedCarId, btn.dataset.paint);
         renderPaintPicker();
         renderCarList();
+        renderHomeDefaultSummary();
       });
     });
   }
@@ -463,6 +558,7 @@
         applyCarAndPaint(car.id, null);
         renderPaintPicker();
         renderCarList();
+        renderHomeDefaultSummary();
       });
       list.appendChild(card);
     });
@@ -1783,10 +1879,33 @@
     e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
   });
 
-  document.getElementById('btn-to-pack').addEventListener('click', () => {
+  // 首页 3 步引导导航 & 跳过默认快捷出发
+  document.querySelectorAll('.setup-step-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      SFX.click();
+      setSetupStep(Number(pill.dataset.stepTarget));
+    });
+  });
+
+  document.getElementById('btn-step-back').addEventListener('click', () => {
+    SFX.click();
+    setSetupStep((state.setupStep || 1) - 1);
+  });
+
+  document.getElementById('btn-quick-launch').addEventListener('click', () => {
     SFX.click();
     initPacking();
     switchScreen('pack');
+  });
+
+  document.getElementById('btn-step-next').addEventListener('click', () => {
+    SFX.click();
+    if ((state.setupStep || 1) < 3) {
+      setSetupStep(state.setupStep + 1);
+    } else {
+      initPacking();
+      switchScreen('pack');
+    }
   });
 
   document.getElementById('btn-back-select').addEventListener('click', () => {
@@ -1851,11 +1970,13 @@
       activeMiniGameCleanup = null;
     }
     switchScreen('select');
+    setSetupStep(1);
   });
 
   document.getElementById('btn-restart').addEventListener('click', () => {
     SFX.click();
     switchScreen('select');
+    setSetupStep(1);
   });
 
   window.addEventListener('keydown', (e) => {
@@ -1888,4 +2009,5 @@
   renderCharacterPicker();
   renderPaintPicker();
   renderCarList();
+  setSetupStep(1);
 })();

@@ -208,7 +208,7 @@ html, body {
 .home-foreground {
   position: relative;
   z-index: 2;
-  padding-top: 14px;
+  padding-top: 4px;
 }
 
 .home-hero-head {
@@ -273,7 +273,259 @@ html, body {
 .home-footer-glass {
   position: relative;
   z-index: 3;
-  background: linear-gradient(180deg, rgba(24, 30, 27, 0) 0%, rgba(24, 30, 27, 0.68) 38%) !important;
+  background: linear-gradient(180deg, rgba(24, 30, 27, 0) 0%, rgba(24, 30, 27, 0.76) 34%) !important;
+}
+
+/* ==================== 首页 3 步分步引导 & 跳过默认快捷通道 ==================== */
+.setup-stepper {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: calc(10px + env(safe-area-inset-top)) 102px 6px 14px;
+  flex-shrink: 0;
+}
+
+.setup-step-pill {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 231, 0.28);
+  background: rgba(20, 28, 25, 0.48);
+  backdrop-filter: blur(10px);
+  color: rgba(255, 248, 231, 0.8);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.setup-step-pill:active { transform: scale(0.96); }
+
+.setup-step-pill .step-num {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 248, 231, 0.2);
+  color: #FFFDF8;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.setup-step-pill .step-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.setup-step-pill.active {
+  background: rgba(255, 251, 242, 0.94);
+  border-color: #FFE066;
+  color: var(--pine-dark);
+  box-shadow: 0 4px 14px rgba(15, 22, 19, 0.28);
+}
+
+.setup-step-pill.active .step-num {
+  background: var(--pine);
+  color: #FFFDF8;
+}
+
+.setup-step-pill.done {
+  background: rgba(47, 93, 80, 0.72);
+  border-color: rgba(154, 219, 194, 0.55);
+  color: #EBF7F2;
+}
+
+.setup-step-pill.done .step-num {
+  background: #6CC4A1;
+  color: #16332B;
+}
+
+.step-sep {
+  color: rgba(255, 248, 231, 0.45);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.setup-step-pane {
+  display: none;
+}
+
+.setup-step-pane.active {
+  display: block;
+  animation: stepPaneIn 0.22s ease;
+}
+
+@keyframes stepPaneIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.step-pane-head {
+  padding: 2px 16px 8px;
+  color: #FFFDF8;
+}
+
+.step-pane-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.step-pane-sub {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: rgba(255, 248, 231, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Step 1 默认配置速览卡（让跳过后续步骤直接出发心里有底，且点任意标签直达微调） */
+.home-default-summary {
+  margin: 4px 16px 10px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 253, 248, 0.65);
+}
+
+.summary-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.summary-head-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pine-dark);
+}
+
+.summary-head-tip {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.summary-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.summary-chip-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  border: 1.2px solid rgba(47, 93, 80, 0.16);
+  background: rgba(255, 253, 248, 0.82);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.summary-chip-btn:active {
+  transform: scale(0.97);
+  border-color: var(--pine);
+  background: #F1FAF6;
+}
+
+.summary-chip-k {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.summary-chip-v {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pine-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.summary-chip-sub {
+  font-size: 10px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+/* 底部多按钮快捷操作栏（返回 / 跳过默认直接出发 / 下一步） */
+.home-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-step-back {
+  padding: 12px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 248, 231, 0.42);
+  background: rgba(24, 34, 30, 0.62);
+  backdrop-filter: blur(8px);
+  color: #FFFDF8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-step-back:active { transform: scale(0.96); }
+
+.btn-skip-launch {
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 224, 102, 0.72);
+  background: rgba(255, 244, 206, 0.94);
+  color: #5C3D0E;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(15, 22, 19, 0.22);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-skip-launch:active { transform: scale(0.97); }
+
+.btn-step-next {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  padding: 12px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .select-scroll {
@@ -310,7 +562,7 @@ html, body {
 
 .dest-card {
   position: relative;
-  height: 102px;
+  height: 112px;
   border-radius: 16px;
   overflow: hidden;
   border: 2.5px solid rgba(255, 253, 248, 0.55);

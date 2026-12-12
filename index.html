@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>漫游 · Grand Tour｜可玩的旅行攻略副本 H5</title>
-  <link rel="stylesheet" href="style.css?v=20261212c" />
+  <link rel="stylesheet" href="style.css?v=20261212d" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,37 +21,79 @@
         <div class="home-bg-scrim"></div>
       </div>
 
-      <div class="select-scroll home-foreground">
-        <div class="home-hero-head">
-          <span id="hero-route-pill" class="route-pill">🇹🇷 土耳其攻略副本 · 6天5夜 · 980km</span>
-          <h1 class="game-title">漫游 · Grand Tour</h1>
-          <p id="hero-route-sub" class="game-sub">热气球 · 棉花堡 · 滑翔伞 · D400 沿海自驾</p>
+      <!-- 顶部 3 步引导进度条（可随时点击跳转，避让右上角全屏/音效按钮） -->
+      <nav class="setup-stepper" aria-label="出发设置步骤">
+        <button class="setup-step-pill active" data-step-target="1">
+          <span class="step-num">1</span>
+          <span class="step-label">选目的地</span>
+        </button>
+        <span class="step-sep">›</span>
+        <button class="setup-step-pill" data-step-target="2">
+          <span class="step-num">2</span>
+          <span class="step-label">拼路线</span>
+        </button>
+        <span class="step-sep">›</span>
+        <button class="setup-step-pill" data-step-target="3">
+          <span class="step-num">3</span>
+          <span class="step-label">主角与车</span>
+        </button>
+      </nav>
+
+      <div id="select-scroll" class="select-scroll home-foreground">
+        <!-- Step 1：选目的地（一眼全览 + 默认配置速览，可直接跳过后续步骤出发） -->
+        <div class="setup-step-pane active" data-step="1">
+          <div class="home-hero-head">
+            <span id="hero-route-pill" class="route-pill">🇹🇷 土耳其攻略副本 · 6天5夜 · 980km</span>
+            <h1 class="game-title">漫游 · Grand Tour</h1>
+            <p id="hero-route-sub" class="game-sub">热气球 · 棉花堡 · 滑翔伞 · D400 沿海自驾</p>
+          </div>
+
+          <!-- 全球攻略副本切换区 -->
+          <div id="dest-strip" class="dest-strip"></div>
+
+          <!-- 默认配置速览卡（让“直接出发”透明可控，点任意一项直达对应步骤微调） -->
+          <div id="home-default-summary" class="home-default-summary glass-panel"></div>
         </div>
 
-        <!-- 全球攻略副本切换区 -->
-        <div id="dest-strip" class="dest-strip"></div>
-
-        <!-- 当前副本灵活规划面板（毛玻璃浮层） -->
-        <div id="route-preview-card" class="route-preview-card glass-panel"></div>
-
-        <!-- 旅行主角形象选择（动物类 / 人类） -->
-        <div class="section-header home-glass-heading">
-          <h2>🧑‍🎨 选择旅行主角</h2>
-          <span id="char-active-hint" class="hint-text">卡皮巴拉 · 天生松弛</span>
+        <!-- Step 2：地图自由拼心愿路线 -->
+        <div class="setup-step-pane" data-step="2">
+          <div class="step-pane-head">
+            <div>
+              <h2 class="step-pane-title">🗺️ 地图拼心愿路线</h2>
+              <p id="step2-sub" class="step-pane-sub">点地图标点或写真卡片自由增删，顺路自动推算建议天数</p>
+            </div>
+          </div>
+          <div id="route-preview-card" class="route-preview-card glass-panel"></div>
         </div>
-        <div id="character-picker" class="character-picker glass-panel"></div>
 
-        <!-- 4 款四驱旅行车选择 + 车身车漆涂装色板 -->
-        <div class="section-header home-glass-heading">
-          <h2>🚐 选择座驾与车漆</h2>
-          <span class="hint-text">四驱旅行车 · 自由换色</span>
+        <!-- Step 3：定制旅行主角与四驱座驾（已有默认配置，可跳过） -->
+        <div class="setup-step-pane" data-step="3">
+          <div class="step-pane-head">
+            <div>
+              <h2 class="step-pane-title">🧑‍🎨 定制主角与四驱座驾</h2>
+              <p class="step-pane-sub">已为你配好默认主角与座驾，喜欢个性化可在这里自由更换</p>
+            </div>
+          </div>
+
+          <div class="section-header home-glass-heading">
+            <h2>🐾 旅行主角</h2>
+            <span id="char-active-hint" class="hint-text">卡皮巴拉 · 天生松弛</span>
+          </div>
+          <div id="character-picker" class="character-picker glass-panel"></div>
+
+          <div class="section-header home-glass-heading">
+            <h2>🚐 四驱旅行车与车漆</h2>
+            <span class="hint-text">自由换色 · 实时预览</span>
+          </div>
+          <div id="paint-picker" class="paint-picker glass-panel"></div>
+          <div id="car-list" class="car-list"></div>
         </div>
-        <div id="paint-picker" class="paint-picker glass-panel"></div>
-        <div id="car-list" class="car-list"></div>
       </div>
 
-      <div class="sticky-footer home-footer-glass">
-        <button id="btn-to-pack" class="btn-primary">开启土耳其攻略，整理后备箱 →</button>
+      <div id="home-footer-actions" class="sticky-footer home-footer-glass home-footer-actions">
+        <button id="btn-step-back" class="btn-step-back" style="display:none;">← 上一步</button>
+        <button id="btn-quick-launch" class="btn-skip-launch">⚡ 直接出发</button>
+        <button id="btn-step-next" class="btn-primary btn-step-next">下一步：拼心愿路线 →</button>
       </div>
     </section>
 
@@ -63,7 +105,7 @@
       </div>
 
       <div class="pack-topbar">
-        <button id="btn-back-select" class="btn-ghost">← 换车</button>
+        <button id="btn-back-select" class="btn-ghost">← 返回</button>
         <div class="pack-title-wrap">
           <div id="pack-car-name" class="pack-car-name">北欧极光 · 6天5夜</div>
           <div id="pack-slot-info" class="pack-slot-info">已装 0 件装备</div>
@@ -270,18 +312,18 @@
   </div>
 
   <!-- 模块脚本（先加载各国目的地副本与音频/规划引擎） -->
-  <script src="js/audio.js?v=20261212c"></script>
-  <script src="js/destinations/turkey.js?v=20261212c"></script>
-  <script src="js/destinations/japan.js?v=20261212c"></script>
-  <script src="js/destinations/yunnan.js?v=20261212c"></script>
-  <script src="js/destinations/index.js?v=20261212c"></script>
-  <script src="js/planner.js?v=20261212c"></script>
-  <script src="js/data.js?v=20261212c"></script>
-  <script src="js/liveMap.js?v=20261212c"></script>
-  <script src="js/roadCanvas.js?v=20261212c"></script>
-  <script src="js/minigames.js?v=20261212c"></script>
-  <script src="js/guideMap.js?v=20261212c"></script>
-  <script src="js/poster.js?v=20261212c"></script>
-  <script src="js/game.js?v=20261212c"></script>
+  <script src="js/audio.js?v=20261212d"></script>
+  <script src="js/destinations/turkey.js?v=20261212d"></script>
+  <script src="js/destinations/japan.js?v=20261212d"></script>
+  <script src="js/destinations/yunnan.js?v=20261212d"></script>
+  <script src="js/destinations/index.js?v=20261212d"></script>
+  <script src="js/planner.js?v=20261212d"></script>
+  <script src="js/data.js?v=20261212d"></script>
+  <script src="js/liveMap.js?v=20261212d"></script>
+  <script src="js/roadCanvas.js?v=20261212d"></script>
+  <script src="js/minigames.js?v=20261212d"></script>
+  <script src="js/guideMap.js?v=20261212d"></script>
+  <script src="js/poster.js?v=20261212d"></script>
+  <script src="js/game.js?v=20261212d"></script>
 </body>
 </html>
