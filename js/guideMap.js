@@ -56,14 +56,14 @@ window.GuideMapGenerator = {
     const schY = sec1Y + 26;
     const schH = scheduleRows.reduce((s, r) => s + r.rowH, 0) + 28;
 
-    // 测算实用避坑贴士区高度（全部 4 条完整展示）
+    // 测算实用避坑贴士区高度（全部 4 条完整展示 + 宽裕底部留白）
     ctx.font = '21px "PingFang SC", sans-serif';
     const tipBlocks = (map.practicalTips || []).map((tip) => this.wrapLines(ctx, `▸ ${tip}`, W - 184));
-    const tipBodyH = tipBlocks.reduce((s, lines) => s + lines.length * 33 + 16, 0);
+    const tipBodyH = tipBlocks.reduce((s, lines) => s + lines.length * 34 + 18, 0);
     const tipY = schY + schH + 38;
-    const tipH = 92 + tipBodyH + 18;
-    const footerY = tipY + tipH + 48;
-    const H = footerY + 46;
+    const tipH = 104 + tipBodyH + 26;
+    const footerY = tipY + tipH + 54;
+    const H = footerY + 52;
 
     canvas.width = W;
     canvas.height = H;

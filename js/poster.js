@@ -67,12 +67,12 @@ window.PosterGenerator = {
         ? 190
         : photoRowsMeta.reduce((s, r) => s + r.cardH, 0) + Math.max(0, photoRowsMeta.length - 1) * 32;
 
-    // 测算底部实用攻略贴士（完整展示全部贴士，绝不截断）
+    // 测算底部实用攻略贴士（完整展示全部贴士 + 宽裕底部留白，绝不截断）
     const posterTips = (dest.mapData && dest.mapData.practicalTips) || [];
     ctx.font = '21px "PingFang SC", sans-serif';
     const tipBlocks = posterTips.map((tip) => this.wrapLines(ctx, `▸ ${tip}`, W - 188));
-    const tipBodyH = tipBlocks.reduce((s, lines) => s + lines.length * 33 + 14, 0);
-    const fnH = 92 + tipBodyH + 18;
+    const tipBodyH = tipBlocks.reduce((s, lines) => s + lines.length * 34 + 18, 0);
+    const fnH = 104 + tipBodyH + 26;
 
     // 计算各区 Y 坐标与最终长图高度 H
     const heroY = 96;
