@@ -14,7 +14,7 @@ window.AudioEngine = (() => {
   let masterGain = null;
   let bgmGain = null;
   let sfxGain = null;
-  let muted = false;
+  let muted = true;
   let unlocked = false;
   let currentTrack = 'home';
   let stepIndex = 0;
@@ -311,11 +311,13 @@ window.AudioEngine = (() => {
 
   function toggleMute() {
     muted = !muted;
+    if (!muted) {
+      ensureContext();
+    }
     if (masterGain && ctx) {
       masterGain.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.04);
     }
     if (!muted) {
-      ensureContext();
       startLoop();
       if (onTrackToast) onTrackToast(TRACK_META[currentTrack].title);
     }
