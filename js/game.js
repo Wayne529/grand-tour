@@ -71,9 +71,15 @@
 
   let roadCanvas = null;
   let cruiseTimer = null;
+  let activeCruiseMapCancel = null;
   let activeMiniGameCleanup = null;
 
   function switchScreen(name) {
+    clearTimeout(cruiseTimer);
+    if (activeCruiseMapCancel) {
+      activeCruiseMapCancel();
+      activeCruiseMapCancel = null;
+    }
     if (activeMiniGameCleanup) {
       activeMiniGameCleanup();
       activeMiniGameCleanup = null;
@@ -219,6 +225,8 @@
     const isAllSelected = selectedIds.size >= pool.length;
 
     card.innerHTML = `
+      <div id="home-route-map" class="home-route-map"></div>
+
       <div class="custom-stops-box place-first">
         <div class="custom-stops-head">
           <span class="stops-head-title">📍 自由勾选你想去的地点 <small>（已选 ${plan.stopCount}/${pool.length} 站 · 顺路排线）</small></span>
@@ -237,10 +245,36 @@
       <div class="rp-stops">${stopsHtml}</div>
       <div class="rp-tags">${tagsHtml}</div>
       <div class="rp-foot">
-        <span style="font-size:10.5px;color:var(--ink-soft);">按所选地点自动反推建议时长 · 时间不设限</span>
+        <span style="font-size:10.5px;color:var(--ink-soft);">点地图或卡片均可自由拼线 · 时间不设限</span>
         <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存路书</button>
       </div>
     `;
+
+    // 统一的地点开关回调（首页交互地图标点 & 下方照片卡片双向同步！）
+    const toggleStopById = (sid) => {
+      const nextIds = new Set(plan.itinerary.map((s) => s.id));
+      if (nextIds.has(sid)) {
+        if (nextIds.size <= 1) {
+          SFX.tone(180, 0.08, 'sawtooth', 0.05);
+          return;
+        }
+        nextIds.delete(sid);
+      } else {
+        nextIds.add(sid);
+      }
+      SFX.click();
+      state.plan = PLANNER.buildPlan(dest, { customStopIds: [...nextIds] });
+      renderRoutePreview();
+    };
+
+    if (window.LiveRouteMap) {
+      window.LiveRouteMap.renderHomeInteractiveMap(
+        card.querySelector('#home-route-map'),
+        dest,
+        plan,
+        toggleStopById
+      );
+    }
 
     // 绑定主题灵感切换（仅作为快速选点灵感，可继续自由增删）
     card.querySelectorAll('.preset-btn').forEach((btn) => {
@@ -268,22 +302,7 @@
 
     // 绑定自由勾选/取消景点写真卡片（最少保留 1 个心愿地即可出发！）
     card.querySelectorAll('.stop-photo-card').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const sid = chip.dataset.stop;
-        const nextIds = new Set(plan.itinerary.map((s) => s.id));
-        if (nextIds.has(sid)) {
-          if (nextIds.size <= 1) {
-            SFX.tone(180, 0.08, 'sawtooth', 0.05);
-            return;
-          }
-          nextIds.delete(sid);
-        } else {
-          nextIds.add(sid);
-        }
-        SFX.click();
-        state.plan = PLANNER.buildPlan(dest, { customStopIds: [...nextIds] });
-        renderRoutePreview();
-      });
+      chip.addEventListener('click', () => toggleStopById(chip.dataset.stop));
     });
 
     card.querySelector('#btn-home-map').addEventListener('click', (e) => {
@@ -923,6 +942,24 @@
     document.getElementById('hud-km').textContent = `${state.km} / ${plan.totalKm} km`;
     document.getElementById('hud-progress').style.width = `${pct}%`;
 
+    // 更新顶部实时路线流转节点条（已走 -> 当前站 -> 下一站）
+    const ribbon = document.getElementById('hud-route-ribbon');
+    if (ribbon) {
+      ribbon.innerHTML = plan.itinerary
+        .map((st, idx) => {
+          const cls = idx < state.stopIndex ? 'done' : idx === state.stopIndex ? 'current' : 'upcoming';
+          const lineCls = idx < state.stopIndex ? 'done' : '';
+          return `
+            <span class="ribbon-node ${cls}">
+              <span class="ribbon-dot"></span>
+              <span class="ribbon-name">${st.shortName.slice(0, 4)}</span>
+            </span>
+            ${idx < plan.itinerary.length - 1 ? `<span class="ribbon-line ${lineCls}"></span>` : ''}
+          `;
+        })
+        .join('');
+    }
+
     const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(v)));
     state.fuel = clamp(state.fuel, car.stats.fuelMax);
     state.energy = clamp(state.energy, car.stats.energyMax);
@@ -981,6 +1018,10 @@
 
   function beginLegToNextStop() {
     clearTimeout(cruiseTimer);
+    if (activeCruiseMapCancel) {
+      activeCruiseMapCancel();
+      activeCruiseMapCancel = null;
+    }
     const plan = state.plan;
 
     if (state.fuel <= 0 || state.energy <= 0) {
@@ -994,25 +1035,35 @@
       return;
     }
 
+    const fromIndex = state.stopIndex - 1;
+    const prevStop = fromIndex >= 0 ? plan.itinerary[fromIndex] : null;
     const nextStop = plan.itinerary[state.stopIndex];
     if (roadCanvas) {
       roadCanvas.paused = false;
       roadCanvas.configure({ biome: nextStop.biome, speed: 1.35 });
     }
+    updateDriveHUD();
 
     const card = document.getElementById('event-card');
-    card.classList.add('cruising');
+    card.classList.add('cruising', 'cruising-map');
+    const routeHeadline = prevStop
+      ? `${prevStop.shortName} ━━▶ ${nextStop.shortName}`
+      : `首站抵达 · ${nextStop.shortName}`;
     card.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:22px;">${nextStop.emoji}</span>
-        <div>
-          <div style="font-size:13.5px;font-weight:800;color:var(--pine);">驶向第 ${nextStop.day} 站 · ${nextStop.location}</div>
-          <div style="font-size:11px;color:var(--ink-soft);">「${state.car.name}」全屏巡航中…</div>
-        </div>
+      <div class="cruise-map-head">
+        <span class="cruise-map-title">🚐 ${routeHeadline}</span>
+        <span class="cruise-map-leg">${nextStop.legLabel}</span>
+      </div>
+      <div class="cruise-map-canvas-wrap">
+        <canvas id="cruise-map-canvas" class="cruise-map-canvas"></canvas>
+      </div>
+      <div class="cruise-map-foot">
+        <span>「${state.car.name}」正沿真实路线驶向第 ${nextStop.day}/${plan.stopCount} 站…</span>
       </div>
     `;
 
-    cruiseTimer = setTimeout(() => {
+    const arriveAtStop = () => {
+      activeCruiseMapCancel = null;
       state.km = nextStop.kmTarget;
       const fuelCost = state.stopIndex === 0 ? 6 : 10 + (state.awd ? Math.round(state.car.stats.awdFuelCost * 0.4) : 0);
       const energySave = (hasItem('sunscreen') ? 1 : 0) + (hasItem('powerbank') ? 1 : 0);
@@ -1025,7 +1076,24 @@
         return;
       }
       renderStopCard(nextStop);
-    }, 1050);
+    };
+
+    const mapCanvas = card.querySelector('#cruise-map-canvas');
+    if (window.LiveRouteMap && mapCanvas) {
+      activeCruiseMapCancel = window.LiveRouteMap.animateLegTransition(mapCanvas, {
+        dest: state.destination,
+        plan,
+        fromIndex,
+        toIndex: state.stopIndex,
+        car: state.car,
+        durationMs: 1650,
+        onDone: () => {
+          cruiseTimer = setTimeout(arriveAtStop, 180);
+        },
+      });
+    } else {
+      cruiseTimer = setTimeout(arriveAtStop, 1100);
+    }
   }
 
   function renderStopCard(stop) {
@@ -1034,7 +1102,7 @@
       roadCanvas.configure({ biome: stop.biome });
     }
     const cardEl = document.getElementById('event-card');
-    if (cardEl) cardEl.classList.remove('cruising');
+    if (cardEl) cardEl.classList.remove('cruising', 'cruising-map');
 
     // 热气球 / 滑翔伞专属入口卡
     if (stop.type === 'minigame_balloon') {
@@ -1661,6 +1729,8 @@
   }
 
   document.getElementById('btn-drive-map').addEventListener('click', openGuideMapModal);
+  const hudRibbonEl = document.getElementById('hud-route-ribbon');
+  if (hudRibbonEl) hudRibbonEl.addEventListener('click', openGuideMapModal);
   document.getElementById('btn-open-map-result').addEventListener('click', openGuideMapModal);
   document.getElementById('btn-close-map').addEventListener('click', closeGuideMapModal);
   mapModal.addEventListener('click', (e) => {
