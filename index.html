@@ -229,10 +229,12 @@
         <div class="result-header">
           <h2 id="result-heading">🎉 顺利通关土耳其攻略！</h2>
           <p id="result-sub" class="result-sub">你的专属自驾行程单与拍立得手账已生成</p>
+          <div class="save-hint-pill">👇 上下滑动浏览完整长图 · 长按图片或点下方按钮直接「存到相册」</div>
         </div>
 
         <div class="poster-frame">
-          <canvas id="poster-canvas"></canvas>
+          <canvas id="poster-canvas" style="display:none;"></canvas>
+          <img id="poster-preview-img" class="poster-preview-img" alt="漫游专属手账长图" />
         </div>
       </div>
 
@@ -248,16 +250,16 @@
       <div class="map-sheet">
         <div class="map-sheet-head">
           <div>
-            <div class="map-sheet-title">🗺️ GRAND TOUR · 定制高清路书地图</div>
-            <div class="map-sheet-sub">手机端可长按下方地图直接「保存到相册」</div>
+            <div class="map-sheet-title">🗺️ GRAND TOUR · 定制高清路书长图</div>
+            <div class="map-sheet-sub">👇 上下滑动看完整行程 · 长按图片或点下方按钮直接「存到相册」</div>
           </div>
           <button id="btn-close-map" class="map-close-btn" aria-label="关闭">✕</button>
         </div>
         <div class="map-img-scroll">
-          <img id="map-preview-img" class="map-preview-img" alt="土耳其6日自驾攻略地图" />
+          <img id="map-preview-img" class="map-preview-img" alt="定制高清自驾攻略路书地图" />
         </div>
         <div class="map-sheet-foot">
-          <button id="btn-download-map" class="btn-primary">📥 一键保存攻略地图到手机 (PNG)</button>
+          <button id="btn-download-map" class="btn-primary">📥 一键保存到手机相册 (高清长图)</button>
         </div>
       </div>
     </div>

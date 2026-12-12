@@ -2147,11 +2147,25 @@ html, body {
   z-index: 2;
   flex: 1;
   overflow-y: auto;
-  padding: max(16px, env(safe-area-inset-top)) 14px 14px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: max(16px, env(safe-area-inset-top)) 14px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
+}
+
+.save-hint-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(230, 197, 133, 0.16);
+  border: 1px solid rgba(230, 197, 133, 0.42);
+  color: #F6E2B3;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .result-header {
@@ -2181,6 +2195,7 @@ html, body {
   max-width: 720px;
   border-radius: 14px;
   overflow: hidden;
+  flex-shrink: 0;
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(230, 197, 133, 0.45);
   background: #FBF8F1;
 }
@@ -2189,6 +2204,17 @@ html, body {
   width: 100%;
   height: auto;
   display: block;
+}
+
+.poster-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  /* 放行手机端长按手账长图直接「保存到相册」并允许丝滑纵向滚动 */
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+  touch-action: pan-y;
 }
 
 .result-footer-glass {
@@ -2333,7 +2359,9 @@ html, body {
 .map-img-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 14px 12px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 14px 12px 24px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -2343,12 +2371,15 @@ html, body {
 .map-preview-img {
   width: 100%;
   max-width: 750px;
+  height: auto;
+  flex-shrink: 0;
   border-radius: 12px;
   box-shadow: 0 24px 58px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(230, 197, 133, 0.48);
   /* 仅在手机攻略地图预览图上放行长按保存到相册 */
   -webkit-touch-callout: default;
   -webkit-user-select: auto;
   user-select: auto;
+  touch-action: pan-y;
 }
 
 .map-sheet-foot {

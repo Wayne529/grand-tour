@@ -1,15 +1,12 @@
 // ============================================================
-// 杂志级拍立得互动攻略手账海报生成器（1080×1620 高清视网膜画幅）
-// 视觉风格：Monocle × Kinfolk 旅行志 · 胶片拍立得 · 纸面肌理与烫金线框
+// 杂志级长图旅行手账海报生成器（宽度 1080px · 高度自适应，零挤压/零截断！）
+// 支持自动换行、完整行程单、和纸胶带拍立得画廊、全量避坑贴士，支持长按与一键存相册
 // ============================================================
 
 window.PosterGenerator = {
-  render(canvas, state) {
+  render(canvas, state, onRendered) {
     const ctx = canvas.getContext('2d');
     const W = 1080;
-    const H = 1620;
-    canvas.width = W;
-    canvas.height = H;
 
     const dest = state.destination;
     const plan = state.plan;
@@ -24,9 +21,79 @@ window.PosterGenerator = {
     const isLuxury = state.car.id === 'shootingbrake';
     const loadedImages = {};
 
+    // ---------- 1. 先动态测算每一块的精确高度，彻底杜绝文字挤压与截断 ----------
+    canvas.width = W;
+    canvas.height = 100;
+
+    const logs =
+      state.scheduleLogs && state.scheduleLogs.length > 0
+        ? state.scheduleLogs
+        : plan.itinerary.map((st) => `${st.title}（${st.shortName}）`);
+
+    // 测算行程单每行换行结果
+    ctx.font = '22px "PingFang SC", "Hiragino Sans GB", sans-serif';
+    const logTextMaxW = W - 112 - 26 - 70 - 178 - 28; // 左右边距 + D徽章 + 右侧里程胶囊
+    const logRows = logs.map((raw, idx) => {
+      const clean = raw.replace(/^Day\s*\d+\s*/i, '');
+      const lines = this.wrapLines(ctx, clean, logTextMaxW);
+      const stopMeta = plan.itinerary[idx];
+      const legBadge = stopMeta ? stopMeta.legLabel : '';
+      const rowH = Math.max(66, lines.length * 32 + 30);
+      return { lines, legBadge, rowH, day: idx + 1 };
+    });
+    const logBoxH = logRows.reduce((s, r) => s + r.rowH, 0) + 28;
+
+    // 测算拍立得画廊（2 列宽幅拍立得，彻底告别 3 列窄卡文字被裁！）
+    const photosToShow = (state.photos || []).slice(0, 6);
+    const photoCols = photosToShow.length === 1 ? 1 : 2;
+    const pGap = 28;
+    const pCardW = photoCols === 1 ? 540 : Math.floor((W - 112 - pGap) / 2);
+    const pImgH = photoCols === 1 ? 260 : 210;
+    ctx.font = '18px "PingFang SC", sans-serif';
+    const photoRowsMeta = [];
+    for (let r = 0; r < Math.ceil(photosToShow.length / photoCols); r++) {
+      const slice = photosToShow.slice(r * photoCols, r * photoCols + photoCols);
+      let maxCapLines = 1;
+      slice.forEach((ph) => {
+        const capLines = this.wrapLines(ctx, ph.caption || '', pCardW - 44);
+        ph._capLines = capLines;
+        if (capLines.length > maxCapLines) maxCapLines = capLines.length;
+      });
+      const cardH = pImgH + 92 + maxCapLines * 26;
+      photoRowsMeta.push({ items: slice, cardH });
+    }
+    const galleryTotalH =
+      photosToShow.length === 0
+        ? 190
+        : photoRowsMeta.reduce((s, r) => s + r.cardH, 0) + Math.max(0, photoRowsMeta.length - 1) * 32;
+
+    // 测算底部实用攻略贴士（完整展示全部贴士，绝不截断）
+    const posterTips = (dest.mapData && dest.mapData.practicalTips) || [];
+    ctx.font = '21px "PingFang SC", sans-serif';
+    const tipBlocks = posterTips.map((tip) => this.wrapLines(ctx, `▸ ${tip}`, W - 188));
+    const tipBodyH = tipBlocks.reduce((s, lines) => s + lines.length * 33 + 14, 0);
+    const fnH = 92 + tipBodyH + 18;
+
+    // 计算各区 Y 坐标与最终长图高度 H
+    const heroY = 96;
+    const heroH = 290;
+    const idY = heroY + heroH + 26;
+    const idH = 166;
+    const railY = idY + idH + 54;
+    const sec1Y = railY + 74;
+    const logBoxY = sec1Y + 26;
+    const sec2Y = logBoxY + logBoxH + 56;
+    const galleryY = sec2Y + 30;
+    const fnY = galleryY + galleryTotalH + 46;
+    const footerY = fnY + fnH + 48;
+    const H = footerY + 46;
+
+    canvas.width = W;
+    canvas.height = H;
+
     const drawAll = () => {
       ctx.save();
-      // 1. 高级棉纸底色 + 细微纸张肌理
+      // 1. 高级棉纸底色 + 细腻纸纹 + 双层画报框
       const paperGrad = ctx.createLinearGradient(0, 0, 0, H);
       paperGrad.addColorStop(0, '#FBF8F1');
       paperGrad.addColorStop(0.55, '#F7F2E6');
@@ -35,7 +102,6 @@ window.PosterGenerator = {
       ctx.fillRect(0, 0, W, H);
       this.drawPaperGrain(ctx, W, H);
 
-      // 双层烫金 / 墨绿画报细线边框 + 四角裁切定位角标
       const outerColor = isLuxury ? '#C49A45' : '#244038';
       const innerColor = isLuxury ? 'rgba(196, 154, 69, 0.55)' : 'rgba(196, 154, 69, 0.65)';
       ctx.strokeStyle = outerColor;
@@ -51,82 +117,81 @@ window.PosterGenerator = {
       const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
       ctx.fillStyle = '#5D6A64';
       ctx.font = '600 17px "Georgia", "Times New Roman", serif';
-      ctx.fillText(`GRAND TOUR  ·  TRAVEL JOURNAL`, 62, 74);
+      ctx.fillText('GRAND TOUR  ·  TRAVEL JOURNAL', 62, 74);
       ctx.textAlign = 'right';
-      ctx.fillText(`ISSUE ${dateStr}  ·  ${dest.country.toUpperCase()}`, W - 62, 74);
+      ctx.fillText(`ISSUE ${dateStr}  ·  ${dest.country}`, W - 62, 74);
       ctx.textAlign = 'left';
 
-      // 2. 杂志级全宽风景封面头图（Hero Masthead Banner）
+      // 2. 全宽风景封面头图（Hero Masthead Banner）
       const hx = 56;
-      const hy = 94;
       const hw = W - 112;
-      const hh = 266;
       ctx.save();
-      this.roundRect(ctx, hx, hy, hw, hh, 18);
+      this.roundRect(ctx, hx, heroY, hw, heroH, 18);
       ctx.clip();
 
       const heroImg = loadedImages.__hero;
       if (heroImg) {
-        const sc = Math.max(hw / heroImg.width, hh / heroImg.height);
+        const sc = Math.max(hw / heroImg.width, heroH / heroImg.height);
         const dw = heroImg.width * sc;
         const dh = heroImg.height * sc;
         const imgX = hx + (hw - dw) / 2;
-        const imgY = hy + (hh - dh) / 2;
+        const imgY = heroY + (heroH - dh) / 2;
         ctx.drawImage(heroImg, imgX, imgY, dw, dh);
         if (window.GAME_DATA && window.GAME_DATA.drawCharacterInPhoto) {
           window.GAME_DATA.drawCharacterInPhoto(ctx, dest.heroImage, ch.id, imgX, imgY, dw, dh);
         }
       } else {
-        const hg = ctx.createLinearGradient(hx, hy, hx + hw, hy + hh);
+        const hg = ctx.createLinearGradient(hx, heroY, hx + hw, heroY + heroH);
         hg.addColorStop(0, '#203E36');
         hg.addColorStop(0.55, '#3E6B5C');
         hg.addColorStop(1, '#C97B59');
         ctx.fillStyle = hg;
-        ctx.fillRect(hx, hy, hw, hh);
+        ctx.fillRect(hx, heroY, hw, heroH);
       }
 
-      // 电影感暗角渐变遮罩，让白色排版清晰高级
-      const scrim = ctx.createLinearGradient(hx, hy, hx, hy + hh);
-      scrim.addColorStop(0, 'rgba(14, 24, 22, 0.18)');
-      scrim.addColorStop(0.45, 'rgba(14, 24, 22, 0.34)');
-      scrim.addColorStop(1, 'rgba(14, 24, 22, 0.84)');
+      const scrim = ctx.createLinearGradient(hx, heroY, hx, heroY + heroH);
+      scrim.addColorStop(0, 'rgba(14, 24, 22, 0.16)');
+      scrim.addColorStop(0.45, 'rgba(14, 24, 22, 0.32)');
+      scrim.addColorStop(1, 'rgba(14, 24, 22, 0.86)');
       ctx.fillStyle = scrim;
-      ctx.fillRect(hx, hy, hw, hh);
+      ctx.fillRect(hx, heroY, hw, heroH);
 
-      // 头图内左上胶囊
-      ctx.fillStyle = 'rgba(255, 250, 240, 0.2)';
-      this.roundRect(ctx, hx + 26, hy + 24, 248, 34, 17);
+      // 头图左上胶囊（动态宽度不裁字）
+      const badgeTxt = `${dest.flag} ${plan.presetName} · ${plan.durationLabel}`;
+      ctx.font = 'bold 17px "PingFang SC", sans-serif';
+      const badgeW = Math.min(hw - 120, ctx.measureText(badgeTxt).width + 34);
+      ctx.fillStyle = 'rgba(255, 250, 240, 0.22)';
+      this.roundRect(ctx, hx + 26, heroY + 24, badgeW, 36, 18);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 250, 240, 0.45)';
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.48)';
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.fillStyle = '#FFFDF7';
-      ctx.font = 'bold 16px "PingFang SC", sans-serif';
-      ctx.fillText(`${dest.flag} ${plan.presetName} · ${plan.durationLabel}`, hx + 42, hy + 47);
+      ctx.fillText(badgeTxt, hx + 43, heroY + 48);
 
-      // 头图底部大标题与副标
+      // 头图底部大标题与两行宽裕副标
       ctx.fillStyle = '#FFFDF8';
       ctx.font = 'bold 48px "PingFang SC", "Hiragino Sans GB", sans-serif';
-      ctx.fillText(`${dest.country}漫游手账`, hx + 28, hy + hh - 64);
+      ctx.fillText(`${dest.country}漫游手账`, hx + 28, heroY + heroH - 72);
 
-      ctx.fillStyle = 'rgba(244, 236, 218, 0.92)';
+      ctx.fillStyle = 'rgba(244, 236, 218, 0.94)';
       ctx.font = '21px "PingFang SC", sans-serif';
-      const subSummary = `${state.km} km 全程自驾  ·  车程约 ${plan.totalHoursLabel}  ·  ${state.car.name}（${state.car.paintName || '原厂漆'}）`;
-      ctx.fillText(this.fitText(ctx, subSummary, hw - 210), hx + 28, hy + hh - 26);
+      ctx.fillText(
+        `${state.km} km 全程自驾  ·  车程约 ${plan.totalHoursLabel}  ·  ${state.car.name}（${state.car.paintName || '经典漆'}）`,
+        hx + 28,
+        heroY + heroH - 30
+      );
       ctx.restore();
 
-      // 头图外细金线描边
       ctx.strokeStyle = 'rgba(196, 154, 69, 0.5)';
       ctx.lineWidth = 1.5;
-      this.roundRect(ctx, hx, hy, hw, hh, 18);
+      this.roundRect(ctx, hx, heroY, hw, heroH, 18);
       ctx.stroke();
 
-      // 复古倾斜通关邮戳（压在头图右下角，极有手账质感）
-      this.drawWaxStamp(ctx, W - 140, hy + hh - 30, state.victory ? '攻略通关' : '野营留念', dest.country);
+      // 复古通关邮戳
+      this.drawWaxStamp(ctx, W - 140, heroY + heroH - 36, state.victory ? '攻略通关' : '野营留念', dest.country);
 
-      // 3. 登机牌式旅人身份卡（深墨绿高级配色 + 烫金分数 + 主角头像）
-      const idY = 382;
-      const idH = 148;
+      // 3. 登机牌式旅人身份卡
       ctx.save();
       ctx.shadowColor = 'rgba(20, 34, 29, 0.14)';
       ctx.shadowBlur = 22;
@@ -139,30 +204,28 @@ window.PosterGenerator = {
       ctx.fill();
       ctx.restore();
 
-      // 票券内部虚线分割
       ctx.save();
       ctx.strokeStyle = 'rgba(230, 197, 133, 0.35)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      ctx.moveTo(W - 278, idY + 18);
-      ctx.lineTo(W - 278, idY + idH - 18);
+      ctx.moveTo(W - 278, idY + 20);
+      ctx.lineTo(W - 278, idY + idH - 20);
       ctx.stroke();
       ctx.restore();
 
-      // 票券左右半圆缺口（纸面背景色切出真实登机牌质感）
       ctx.fillStyle = '#F7F2E6';
       ctx.beginPath();
       ctx.arc(56, idY + idH / 2, 11, 0, Math.PI * 2);
       ctx.arc(W - 56, idY + idH / 2, 11, 0, Math.PI * 2);
       ctx.fill();
 
-      // 主角徽章圆盘
+      // 主角头像徽章
       const avX = 136;
       const avY = idY + idH / 2;
       ctx.fillStyle = ch.bg || '#F7E7CE';
       ctx.beginPath();
-      ctx.arc(avX, avY, 44, 0, Math.PI * 2);
+      ctx.arc(avX, avY, 45, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#E6C585';
       ctx.lineWidth = 3;
@@ -171,43 +234,46 @@ window.PosterGenerator = {
         window.GAME_DATA.drawCharacterCanvas(ctx, ch.id, avX, avY + 5, 2.0, { mode: 'head' });
       }
 
-      // 主角名称与车漆胶囊
       ctx.fillStyle = '#E6C585';
-      ctx.font = '600 17px "Georgia", "PingFang SC", sans-serif';
+      ctx.font = '600 18px "Georgia", "PingFang SC", sans-serif';
       ctx.fillText(`TRAVELER  ·  ${ch.name}（${ch.tag || ch.nickname || '漫游家'}）`, 204, idY + 46);
 
+      // 称号自动适配字号，绝不截断
+      let titleSize = 34;
+      ctx.font = `bold ${titleSize}px "PingFang SC", sans-serif`;
+      while (ctx.measureText(state.title).width > 560 && titleSize > 22) {
+        titleSize -= 2;
+        ctx.font = `bold ${titleSize}px "PingFang SC", sans-serif`;
+      }
       ctx.fillStyle = '#FFFDF8';
-      ctx.font = 'bold 34px "PingFang SC", sans-serif';
-      ctx.fillText(this.fitText(ctx, state.title, 560), 204, idY + 94);
+      ctx.fillText(state.title, 204, idY + 98);
 
-      // 车漆小圆点 + 座驾铭牌
       ctx.fillStyle = state.car.color || '#3D6B59';
       ctx.beginPath();
-      ctx.arc(212, idY + 122, 6.5, 0, Math.PI * 2);
+      ctx.arc(212, idY + 134, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,253,248,0.85)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.fillStyle = 'rgba(244, 236, 218, 0.85)';
-      ctx.font = '17px "PingFang SC", sans-serif';
-      ctx.fillText(`${state.car.name} · ${state.car.paintName || '经典漆'} · ${state.car.badge}`, 228, idY + 128);
+      ctx.fillStyle = 'rgba(244, 236, 218, 0.88)';
+      ctx.font = '18px "PingFang SC", sans-serif';
+      ctx.fillText(`${state.car.name} · ${state.car.paintName || '经典漆'} · ${state.car.badge}`, 230, idY + 140);
 
-      // 右侧分数区
+      // 右侧评分
       ctx.textAlign = 'center';
       ctx.fillStyle = '#E6C585';
-      ctx.font = '600 15px "Georgia", serif';
-      ctx.fillText('TRIP SCORE', W - 166, idY + 44);
+      ctx.font = '600 16px "Georgia", serif';
+      ctx.fillText('TRIP SCORE', W - 166, idY + 46);
       ctx.fillStyle = '#FFFDF8';
-      ctx.font = 'bold 56px "Georgia", "PingFang SC", sans-serif';
-      ctx.fillText(String(state.score), W - 166, idY + 104);
-      ctx.fillStyle = 'rgba(230, 197, 133, 0.86)';
-      ctx.font = '16px "PingFang SC", sans-serif';
-      ctx.fillText(`收录 ${state.photos.length} 张明信片`, W - 166, idY + 130);
+      ctx.font = 'bold 58px "Georgia", "PingFang SC", sans-serif';
+      ctx.fillText(String(state.score), W - 166, idY + 110);
+      ctx.fillStyle = 'rgba(230, 197, 133, 0.9)';
+      ctx.font = '17px "PingFang SC", sans-serif';
+      ctx.fillText(`收录 ${state.photos.length} 张明信片`, W - 166, idY + 142);
       ctx.textAlign = 'left';
 
-      // 4. 路线轨条（横向航点轨迹）
+      // 4. 路线节点轨条（错落排布防多站点碰撞）
       const stops = plan.routeStops || [];
-      const railY = 574;
       ctx.strokeStyle = 'rgba(47, 93, 80, 0.28)';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -227,228 +293,255 @@ window.PosterGenerator = {
         ctx.arc(sx, railY, 3, 0, Math.PI * 2);
         ctx.fill();
 
+        const staggerY = stops.length >= 7 && idx % 2 === 1 ? railY + 46 : railY + 28;
         ctx.fillStyle = '#333C38';
-        ctx.font = `bold ${stops.length > 6 ? 16 : 18}px "PingFang SC", sans-serif`;
+        ctx.font = `bold ${stops.length >= 7 ? 15.5 : 18}px "PingFang SC", sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText(st.slice(0, 6), sx, railY + 30);
+        ctx.fillText(st, sx, staggerY);
       });
       ctx.textAlign = 'left';
 
-      // 5. SECTION 01 · 定制手账行程单（印刷级分栏网格线）
-      this.drawSectionHeader(ctx, 56, 650, W - 112, '01', 'ITINERARY LOG', `专属 ${plan.durationLabel}自驾行程单`);
+      // 5. SECTION 01 · 完整不截断的自驾行程单
+      this.drawSectionHeader(ctx, 56, sec1Y, W - 112, '01', 'ITINERARY LOG', `专属 ${plan.durationLabel}自驾行程单`);
 
-      const logBoxY = 674;
-      const logBoxH = 342;
       ctx.save();
       ctx.shadowColor = 'rgba(40, 34, 26, 0.06)';
       ctx.shadowBlur = 16;
       ctx.shadowOffsetY = 5;
       ctx.fillStyle = '#FFFDF9';
-      this.roundRect(ctx, 56, logBoxY, W - 112, logBoxH, 16);
+      this.roundRect(ctx, 56, logBoxY, W - 112, logBoxH, 18);
       ctx.fill();
       ctx.restore();
       ctx.strokeStyle = '#E4D8C3';
       ctx.lineWidth = 1.5;
-      this.roundRect(ctx, 56, logBoxY, W - 112, logBoxH, 16);
+      this.roundRect(ctx, 56, logBoxY, W - 112, logBoxH, 18);
       ctx.stroke();
 
-      const logs = state.scheduleLogs.slice(0, 8);
-      const count = Math.max(1, logs.length);
-      const rowH = Math.min(48, (logBoxH - 36) / count);
-      const startRowY = logBoxY + 26 + rowH / 2;
-
-      logs.forEach((log, idx) => {
-        const cy = startRowY + idx * rowH;
-        const stopMeta = plan.itinerary[idx];
-        const legBadge = stopMeta ? stopMeta.legLabel : '';
-
-        // 行间极细分割线
+      let curRowTop = logBoxY + 14;
+      logRows.forEach((row, idx) => {
         if (idx > 0) {
-          ctx.strokeStyle = 'rgba(218, 206, 186, 0.55)';
+          ctx.strokeStyle = 'rgba(218, 206, 186, 0.6)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(82, cy - rowH / 2);
-          ctx.lineTo(W - 82, cy - rowH / 2);
+          ctx.moveTo(82, curRowTop);
+          ctx.lineTo(W - 82, curRowTop);
           ctx.stroke();
         }
+        const midY = curRowTop + row.rowH / 2;
 
         // 左侧 DAY 序号徽章
         ctx.fillStyle = idx === 0 ? '#C94B38' : '#244038';
-        this.roundRect(ctx, 80, cy - 13, 52, 26, 7);
+        this.roundRect(ctx, 82, midY - 15, 56, 30, 8);
         ctx.fill();
         ctx.fillStyle = '#FFFDF8';
-        ctx.font = 'bold 13px "Georgia", sans-serif';
+        ctx.font = 'bold 15px "Georgia", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`D${idx + 1}`, 106, cy + 5);
+        ctx.fillText(`D${row.day}`, 110, midY + 5.5);
         ctx.textAlign = 'left';
 
-        // 行程文字
-        ctx.fillStyle = '#2B2F2D';
-        ctx.font = `${count > 6 ? 19 : 21}px "PingFang SC", sans-serif`;
-        const cleanLog = log.replace(/^Day\s*\d+\s*/i, '');
-        const maxW = legBadge ? W - 365 : W - 210;
-        ctx.fillText(this.fitText(ctx, cleanLog, maxW), 148, cy + 7);
+        // 完整换行行程文字（零截断）
+        ctx.fillStyle = '#262C2A';
+        ctx.font = '22px "PingFang SC", "Hiragino Sans GB", sans-serif';
+        const textBlockH = row.lines.length * 32;
+        const firstLineY = curRowTop + (row.rowH - textBlockH) / 2 + 23;
+        row.lines.forEach((ln, li) => {
+          ctx.fillText(ln, 156, firstLineY + li * 32);
+        });
 
-        // 右侧里程与车程标签
-        if (legBadge) {
-          const bw = 136;
-          const bx = W - 80 - bw;
+        // 右侧里程与车程胶囊
+        if (row.legBadge) {
+          ctx.font = 'bold 15.5px "PingFang SC", sans-serif';
+          const bw = Math.max(146, Math.ceil(ctx.measureText(row.legBadge).width) + 26);
+          const bx = W - 82 - bw;
           ctx.fillStyle = idx === 0 ? '#F6EFE2' : '#EAF3EE';
-          this.roundRect(ctx, bx, cy - 13, bw, 26, 13);
+          this.roundRect(ctx, bx, midY - 16, bw, 32, 16);
           ctx.fill();
           ctx.fillStyle = idx === 0 ? '#877258' : '#244038';
-          ctx.font = 'bold 14.5px "PingFang SC", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(legBadge, bx + bw / 2, cy + 5);
+          ctx.fillText(row.legBadge, bx + bw / 2, midY + 6);
           ctx.textAlign = 'left';
         }
+
+        curRowTop += row.rowH;
       });
 
-      // 6. SECTION 02 · 和纸胶带微倾拍立得墙（3 张实景明信片）
+      // 6. SECTION 02 · 宽幅和纸胶带拍立得画廊（2 列不挤压，完整配文）
       this.drawSectionHeader(
         ctx,
         56,
-        1064,
+        sec2Y,
         W - 112,
         '02',
         'POLAROID GALLERY',
         `沿途胶片拍立得（已收录 ${state.photos.length} 张）`
       );
 
-      const photosToShow = state.photos.slice(0, 3);
-      const cardW = 294;
-      const cardH = 278;
-      const cardGap = 32;
-      const tilts = [-0.032, 0.018, -0.025];
-      const tapeColors = ['rgba(224, 168, 120, 0.72)', 'rgba(130, 178, 158, 0.72)', 'rgba(218, 146, 134, 0.72)'];
+      const tilts = [-0.022, 0.018, 0.015, -0.02, -0.016, 0.022];
+      const tapeColors = [
+        'rgba(224, 168, 120, 0.72)',
+        'rgba(130, 178, 158, 0.72)',
+        'rgba(218, 146, 134, 0.72)',
+        'rgba(154, 174, 212, 0.72)',
+      ];
 
       if (photosToShow.length === 0) {
         ctx.fillStyle = '#F4EEE1';
-        this.roundRect(ctx, 56, 1094, W - 112, 240, 16);
+        this.roundRect(ctx, 56, galleryY, W - 112, 190, 16);
         ctx.fill();
         ctx.strokeStyle = '#DDD1BC';
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.fillStyle = '#8A7E6E';
-        ctx.font = '24px "PingFang SC", sans-serif';
+        ctx.font = '23px "PingFang SC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('下次带好 📸 相机，定格热气球、逆富士与沿途胶片大片', W / 2, 1222);
+        ctx.fillText('下次带好 📸 相机，解锁沿途全部风景拍立得大片！', W / 2, galleryY + 104);
         ctx.textAlign = 'left';
       } else {
-        photosToShow.forEach((phItem, idx) => {
-          const x = 66 + idx * (cardW + cardGap);
-          const y = 1096;
-          const cx = x + cardW / 2;
-          const cy = y + cardH / 2;
+        let curGalY = galleryY;
+        let globalIdx = 0;
+        photoRowsMeta.forEach((rowMeta) => {
+          const rowItems = rowMeta.items;
+          const totalRowW = rowItems.length * pCardW + (rowItems.length - 1) * pGap;
+          const startX = (W - totalRowW) / 2;
 
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(tilts[idx % tilts.length]);
+          rowItems.forEach((phItem, colIdx) => {
+            const idx = globalIdx++;
+            const x = startX + colIdx * (pCardW + pGap);
+            const y = curGalY;
+            const cardH = rowMeta.cardH;
+            const cx = x + pCardW / 2;
+            const cy = y + cardH / 2;
 
-          // 立体投影与纯白相纸
-          ctx.save();
-          ctx.shadowColor = 'rgba(24, 28, 26, 0.16)';
-          ctx.shadowBlur = 20;
-          ctx.shadowOffsetY = 9;
-          ctx.fillStyle = '#FFFFFF';
-          this.roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 8);
-          ctx.fill();
-          ctx.restore();
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(tilts[idx % tilts.length]);
 
-          ctx.strokeStyle = '#E6DDD0';
-          ctx.lineWidth = 1.2;
-          this.roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 8);
-          ctx.stroke();
+            ctx.save();
+            ctx.shadowColor = 'rgba(24, 28, 26, 0.16)';
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetY = 9;
+            ctx.fillStyle = '#FFFFFF';
+            this.roundRect(ctx, -pCardW / 2, -cardH / 2, pCardW, cardH, 10);
+            ctx.fill();
+            ctx.restore();
 
-          // 相片内容框
-          const px = -cardW / 2 + 16;
-          const py = -cardH / 2 + 18;
-          const pw = cardW - 32;
-          const ph = 174;
-          ctx.save();
-          this.roundRect(ctx, px, py, pw, ph, 4);
-          ctx.clip();
-          const imgObj = loadedImages[`photo_${idx}`];
-          if (imgObj) {
-            const sc = Math.max(pw / imgObj.width, ph / imgObj.height);
-            const dw = imgObj.width * sc;
-            const dh = imgObj.height * sc;
-            const imgX = px + (pw - dw) / 2;
-            const imgY = py + (ph - dh) / 2;
-            ctx.drawImage(imgObj, imgX, imgY, dw, dh);
-            if (window.GAME_DATA && window.GAME_DATA.drawCharacterInPhoto) {
-              window.GAME_DATA.drawCharacterInPhoto(ctx, phItem.image, ch.id, imgX, imgY, dw, dh);
+            ctx.strokeStyle = '#E6DDD0';
+            ctx.lineWidth = 1.2;
+            this.roundRect(ctx, -pCardW / 2, -cardH / 2, pCardW, cardH, 10);
+            ctx.stroke();
+
+            const px = -pCardW / 2 + 18;
+            const py = -cardH / 2 + 20;
+            const pw = pCardW - 36;
+            ctx.save();
+            this.roundRect(ctx, px, py, pw, pImgH, 6);
+            ctx.clip();
+            const imgObj = loadedImages[`photo_${idx}`];
+            if (imgObj) {
+              const sc = Math.max(pw / imgObj.width, pImgH / imgObj.height);
+              const dw = imgObj.width * sc;
+              const dh = imgObj.height * sc;
+              const imgX = px + (pw - dw) / 2;
+              const imgY = py + (pImgH - dh) / 2;
+              ctx.drawImage(imgObj, imgX, imgY, dw, dh);
+              if (window.GAME_DATA && window.GAME_DATA.drawCharacterInPhoto) {
+                window.GAME_DATA.drawCharacterInPhoto(ctx, phItem.image, ch.id, imgX, imgY, dw, dh);
+              }
+            } else {
+              const pal = phItem.palette || ['#5A8D7A', '#E6C585'];
+              const g = ctx.createLinearGradient(px, py, px + pw, py + pImgH);
+              g.addColorStop(0, pal[0]);
+              g.addColorStop(1, pal[1]);
+              ctx.fillStyle = g;
+              ctx.fillRect(px, py, pw, pImgH);
             }
-          } else {
-            const pal = phItem.palette || ['#5A8D7A', '#E6C585'];
-            const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
-            g.addColorStop(0, pal[0]);
-            g.addColorStop(1, pal[1]);
-            ctx.fillStyle = g;
-            ctx.fillRect(px, py, pw, ph);
-            ctx.font = '64px sans-serif';
+            ctx.restore();
+
+            // 拍立得底部完整标题 + 完整多行配文（零截断）
             ctx.textAlign = 'center';
-            ctx.fillText(phItem.icon || '📸', 0, py + 108);
-          }
-          ctx.restore();
+            ctx.fillStyle = '#222826';
+            ctx.font = 'bold 23px "PingFang SC", sans-serif';
+            ctx.fillText(phItem.title, 0, py + pImgH + 38);
 
-          // 拍立得底部手写感标题
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#262C2A';
-          ctx.font = 'bold 21px "PingFang SC", sans-serif';
-          ctx.fillText(this.fitText(ctx, phItem.title, pw), 0, py + ph + 36);
+            ctx.fillStyle = '#7A7165';
+            ctx.font = '18px "PingFang SC", sans-serif';
+            (phItem._capLines || []).forEach((ln, li) => {
+              ctx.fillText(ln, 0, py + pImgH + 68 + li * 26);
+            });
+            ctx.textAlign = 'left';
 
-          ctx.fillStyle = '#857B6E';
-          ctx.font = '15.5px "PingFang SC", sans-serif';
-          ctx.fillText(this.fitText(ctx, phItem.caption || '', pw), 0, py + ph + 62);
-          ctx.textAlign = 'left';
+            // 顶部半透明和纸胶带
+            ctx.save();
+            ctx.translate(0, -cardH / 2 - 2);
+            ctx.rotate(idx % 2 === 0 ? 0.07 : -0.07);
+            ctx.fillStyle = tapeColors[idx % tapeColors.length];
+            ctx.fillRect(-52, -11, 104, 24);
+            ctx.restore();
 
-          // 顶部半透明和纸胶带（Washi Tape）
-          ctx.save();
-          ctx.translate(0, -cardH / 2 - 2);
-          ctx.rotate(idx === 1 ? -0.08 : 0.09);
-          ctx.fillStyle = tapeColors[idx % tapeColors.length];
-          ctx.fillRect(-44, -10, 88, 22);
-          ctx.restore();
+            ctx.restore();
+          });
 
-          ctx.restore();
+          curGalY += rowMeta.cardH + 32;
         });
       }
 
-      // 7. 底部深色烫金 Field Notes 备忘栏 + 期刊落款
-      const fnY = 1412;
-      const fnH = 128;
-      ctx.fillStyle = '#1E3830';
-      this.roundRect(ctx, 56, fnY, W - 112, fnH, 14);
+      // 7. 深墨绿烫金 Field Notes（自动增高，全部贴士完整呈现！）
+      ctx.save();
+      ctx.shadowColor = 'rgba(20, 34, 29, 0.16)';
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 8;
+      const noteGrad = ctx.createLinearGradient(56, fnY, W - 56, fnY + fnH);
+      noteGrad.addColorStop(0, '#19332B');
+      noteGrad.addColorStop(1, '#26493E');
+      ctx.fillStyle = noteGrad;
+      this.roundRect(ctx, 56, fnY, W - 112, fnH, 18);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(230, 197, 133, 0.55)';
-      ctx.lineWidth = 1.5;
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(230, 197, 133, 0.58)';
+      ctx.lineWidth = 1.6;
+      this.roundRect(ctx, 56, fnY, W - 112, fnH, 18);
       ctx.stroke();
 
       ctx.fillStyle = '#E6C585';
-      ctx.font = 'bold 18px "Georgia", "PingFang SC", sans-serif';
-      ctx.fillText(`FIELD NOTES  ·  ${dest.country}旅行实用备忘`, 84, fnY + 38);
+      ctx.font = 'bold 21px "Georgia", "PingFang SC", sans-serif';
+      ctx.fillText(`FIELD NOTES  ·  ${dest.country}旅行实用备忘`, 88, fnY + 46);
+      ctx.strokeStyle = 'rgba(230, 197, 133, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(88, fnY + 64);
+      ctx.lineTo(W - 88, fnY + 64);
+      ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 251, 242, 0.92)';
-      ctx.font = '18.5px "PingFang SC", sans-serif';
-      const posterTips = (dest.mapData && dest.mapData.practicalTips) || [];
-      if (posterTips[0]) ctx.fillText(this.fitText(ctx, `▸ ${posterTips[0]}`, W - 170), 84, fnY + 74);
-      if (posterTips[1]) ctx.fillText(this.fitText(ctx, `▸ ${posterTips[1]}`, W - 170), 84, fnY + 104);
+      ctx.fillStyle = 'rgba(255, 251, 242, 0.94)';
+      ctx.font = '21px "PingFang SC", sans-serif';
+      let curTipY = fnY + 100;
+      tipBlocks.forEach((lines) => {
+        lines.forEach((ln) => {
+          ctx.fillText(ln, 88, curTipY);
+          curTipY += 33;
+        });
+        curTipY += 14;
+      });
 
       // 底部刊号落款
       ctx.fillStyle = '#8A7E6E';
-      ctx.font = '600 16px "Georgia", "PingFang SC", sans-serif';
+      ctx.font = '600 17px "Georgia", "PingFang SC", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
-        `漫游 · GRAND TOUR ARCHIVE  ·  最佳季节 ${dest.bestSeason}  ·  ${dest.country}自驾典藏版`,
+        `漫游 · GRAND TOUR ARCHIVE  ·  最佳季节 ${dest.bestSeason}  ·  长按可保存到手机相册`,
         W / 2,
-        1576
+        footerY
       );
       ctx.textAlign = 'left';
       ctx.restore();
+
+      if (typeof onRendered === 'function') {
+        try {
+          onRendered(canvas.toDataURL('image/png'));
+        } catch (_) {}
+      }
     };
 
-    // 先同步绘制一帧，图片加载完成后自动高清刷新
     drawAll();
 
     if (dest.heroImage) {
@@ -460,7 +553,7 @@ window.PosterGenerator = {
       heroIm.src = dest.heroImage;
     }
 
-    state.photos.slice(0, 3).forEach((phItem, idx) => {
+    photosToShow.forEach((phItem, idx) => {
       if (!phItem.image) return;
       const im = new Image();
       im.onload = () => {
@@ -471,10 +564,35 @@ window.PosterGenerator = {
     });
   },
 
+  wrapLines(ctx, text, maxW) {
+    if (!text) return [];
+    const noStartPunct = /^[，。；、！？,.!?）)】》：:]/;
+    const lines = [];
+    let line = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxW && line) {
+        if (noStartPunct.test(ch)) {
+          lines.push(test);
+          line = '';
+        } else {
+          lines.push(line);
+          line = ch;
+        }
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  },
+
   drawPaperGrain(ctx, W, H) {
     ctx.save();
     ctx.fillStyle = 'rgba(120, 102, 76, 0.032)';
-    for (let i = 0; i < 420; i++) {
+    const count = Math.round((W * H) / 4000);
+    for (let i = 0; i < count; i++) {
       const x = (i * 197.3) % W;
       const y = (i * 311.7) % H;
       ctx.fillRect(x, y, 2.2, 2.2);
@@ -506,10 +624,10 @@ window.PosterGenerator = {
   drawSectionHeader(ctx, x, y, w, num, enTitle, cnTitle) {
     ctx.save();
     ctx.fillStyle = '#C94B38';
-    ctx.font = 'bold 17px "Georgia", serif';
-    ctx.fillText(`${num}`, x, y);
+    ctx.font = 'bold 18px "Georgia", serif';
+    ctx.fillText(num, x, y);
     ctx.fillStyle = '#8C7E6A';
-    ctx.font = '600 15px "Georgia", serif';
+    ctx.font = '600 15.5px "Georgia", serif';
     ctx.fillText(enTitle, x + 32, y);
 
     ctx.fillStyle = '#1E3830';
@@ -559,15 +677,6 @@ window.PosterGenerator = {
     ctx.font = '600 13px "Georgia", "PingFang SC", sans-serif';
     ctx.fillText(`${subText} · 认证`, 0, 21);
     ctx.restore();
-  },
-
-  fitText(ctx, text, maxW) {
-    if (ctx.measureText(text).width <= maxW) return text;
-    let out = text;
-    while (out.length > 0 && ctx.measureText(out + '…').width > maxW) {
-      out = out.slice(0, -1);
-    }
-    return out + '…';
   },
 
   roundRect(ctx, x, y, w, h, r) {

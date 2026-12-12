@@ -1597,17 +1597,54 @@
       : `${state.fuel <= 0 ? '油箱见底' : `${state.character.name}有点犯困`}，记得下次多带油桶或当地热饮哦`;
 
     switchScreen('result');
-    window.PosterGenerator.render(document.getElementById('poster-canvas'), state);
+    const resultScroll = document.querySelector('#screen-result .result-scroll');
+    if (resultScroll) resultScroll.scrollTop = 0;
+    const posterImg = document.getElementById('poster-preview-img');
+    window.PosterGenerator.render(document.getElementById('poster-canvas'), state, (dataUrl) => {
+      lastPosterDataUrl = dataUrl;
+      if (posterImg) posterImg.src = dataUrl;
+    });
   }
 
-  // ==================== 5. 攻略地图预览与手机保存 ====================
+  // ==================== 5. 攻略地图与手账直存手机相册引擎 ====================
+  let lastPosterDataUrl = '';
   let lastMapDataUrl = '';
   const mapModal = document.getElementById('map-modal');
+
+  // 优先调用系统原生分享面板（iOS/Android 一步「存储图像」直接进相册），不支持则降级为 PNG 下载并提示长按保存
+  async function saveImageToAlbum(dataUrl, filename, title) {
+    if (!dataUrl) return;
+    try {
+      const resp = await fetch(dataUrl);
+      const blob = await resp.blob();
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = dataUrl;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    if (isTouch) {
+      alert('📸 高清长图已准备就绪！\n若未自动进入手机相册，请直接「长按上方图片」→ 选择「存储图像 / 保存到相册」。');
+    }
+  }
 
   function openGuideMapModal() {
     SFX.shutter();
     lastMapDataUrl = window.GuideMapGenerator.renderDataUrl(state);
     document.getElementById('map-preview-img').src = lastMapDataUrl;
+    const scroller = mapModal.querySelector('.map-img-scroll');
+    if (scroller) scroller.scrollTop = 0;
     mapModal.classList.add('open');
     mapModal.setAttribute('aria-hidden', 'false');
   }
@@ -1628,10 +1665,11 @@
   document.getElementById('btn-download-map').addEventListener('click', () => {
     if (!lastMapDataUrl) return;
     SFX.pack();
-    const link = document.createElement('a');
-    link.download = `${state.destination.id}-roadtrip-guide-map-${Date.now()}.png`;
-    link.href = lastMapDataUrl;
-    link.click();
+    saveImageToAlbum(
+      lastMapDataUrl,
+      `${state.destination.id}-grand-tour-map-${Date.now()}.png`,
+      `漫游 · ${state.destination.country}${state.plan.durationLabel}自驾路书`
+    );
   });
 
   // ==================== 按钮绑定 ====================
@@ -1721,11 +1759,12 @@
 
   document.getElementById('btn-download-poster').addEventListener('click', () => {
     SFX.shutter();
-    const canvas = document.getElementById('poster-canvas');
-    const link = document.createElement('a');
-    link.download = `${state.destination.id}-grand-tour-journal-${Date.now()}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    const url = lastPosterDataUrl || document.getElementById('poster-canvas').toDataURL('image/png');
+    saveImageToAlbum(
+      url,
+      `${state.destination.id}-grand-tour-journal-${Date.now()}.png`,
+      `漫游 · ${state.destination.country}${state.plan.durationLabel}旅行手账`
+    );
   });
 
   document.getElementById('btn-exit-drive').addEventListener('click', () => {
@@ -1752,17 +1791,18 @@
     }
   });
 
-  // 移动端防误触：全局禁止长按弹出文本复制/右键菜单（仅放行手机攻略地图长按保存相册）
+  // 移动端防误触：全局禁止长按弹出文本复制/右键菜单（放行手账长图与路书地图长按直接保存到手机相册）
+  const isSaveableImage = (el) => el && (el.id === 'map-preview-img' || el.id === 'poster-preview-img');
   document.addEventListener('contextmenu', (e) => {
-    if (e.target && e.target.id === 'map-preview-img') return;
+    if (isSaveableImage(e.target)) return;
     e.preventDefault();
   });
   document.addEventListener('selectstart', (e) => {
-    if (e.target && e.target.id === 'map-preview-img') return;
+    if (isSaveableImage(e.target)) return;
     e.preventDefault();
   });
   document.addEventListener('dragstart', (e) => {
-    if (e.target && e.target.id === 'map-preview-img') return;
+    if (isSaveableImage(e.target)) return;
     e.preventDefault();
   });
 
