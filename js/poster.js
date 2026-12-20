@@ -74,12 +74,19 @@ window.PosterGenerator = {
     const tipBodyH = tipBlocks.reduce((s, lines) => s + lines.length * 34 + 18, 0);
     const fnH = 104 + tipBodyH + 26;
 
+    // 测算旅途评分鼓励寄语高度（放在登机牌下方，让保存的手账也满载情绪价值）
+    const rating = state.rating || { tier: 'S', stars: '★★★★☆', label: '宝藏漫游大师', praise: '不赶路、只感受路，每一站都是值得珍藏的好风景。' };
+    ctx.font = 'italic 20px "PingFang SC", "Georgia", sans-serif';
+    const praiseLines = this.wrapLines(ctx, `“${rating.praise}”`, W - 180);
+    const praiseBoxH = Math.max(70, praiseLines.length * 30 + 34);
+
     // 计算各区 Y 坐标与最终长图高度 H
     const heroY = 96;
     const heroH = 290;
     const idY = heroY + heroH + 26;
     const idH = 166;
-    const railY = idY + idH + 54;
+    const praiseY = idY + idH + 18;
+    const railY = praiseY + praiseBoxH + 44;
     const sec1Y = railY + 74;
     const logBoxY = sec1Y + 26;
     const sec2Y = logBoxY + logBoxH + 56;
@@ -259,18 +266,36 @@ window.PosterGenerator = {
       ctx.font = '18px "PingFang SC", sans-serif';
       ctx.fillText(`${state.car.name} · ${state.car.paintName || '经典漆'} · ${state.car.badge}`, 230, idY + 140);
 
-      // 右侧评分
+      // 右侧评分 + 星级评定
       ctx.textAlign = 'center';
       ctx.fillStyle = '#E6C585';
-      ctx.font = '600 16px "Georgia", serif';
-      ctx.fillText('TRIP SCORE', W - 166, idY + 46);
+      ctx.font = 'bold 16px "Georgia", "PingFang SC", sans-serif';
+      ctx.fillText(`${rating.tier} · ${rating.stars}`, W - 166, idY + 42);
       ctx.fillStyle = '#FFFDF8';
-      ctx.font = 'bold 58px "Georgia", "PingFang SC", sans-serif';
-      ctx.fillText(String(state.score), W - 166, idY + 110);
-      ctx.fillStyle = 'rgba(230, 197, 133, 0.9)';
-      ctx.font = '17px "PingFang SC", sans-serif';
-      ctx.fillText(`收录 ${state.photos.length} 张明信片`, W - 166, idY + 142);
+      ctx.font = 'bold 54px "Georgia", "PingFang SC", sans-serif';
+      ctx.fillText(String(state.score), W - 166, idY + 104);
+      ctx.fillStyle = 'rgba(230, 197, 133, 0.92)';
+      ctx.font = '16.5px "PingFang SC", sans-serif';
+      ctx.fillText(`${rating.label} · ${state.photos.length}张照片`, W - 166, idY + 140);
       ctx.textAlign = 'left';
+
+      // 3.5 温暖情绪价值寄语条
+      ctx.save();
+      ctx.fillStyle = '#FFFDF7';
+      ctx.strokeStyle = 'rgba(196, 154, 69, 0.45)';
+      ctx.lineWidth = 1.4;
+      this.roundRect(ctx, 56, praiseY, W - 112, praiseBoxH, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#C49A45';
+      this.roundRect(ctx, 74, praiseY + 18, 5, praiseBoxH - 36, 3);
+      ctx.fill();
+      ctx.fillStyle = '#3B4842';
+      ctx.font = 'italic 20px "PingFang SC", "Georgia", sans-serif';
+      praiseLines.forEach((ln, li) => {
+        ctx.fillText(ln, 96, praiseY + 38 + li * 30);
+      });
+      ctx.restore();
 
       // 4. 路线节点轨条（错落排布防多站点碰撞）
       const stops = plan.routeStops || [];

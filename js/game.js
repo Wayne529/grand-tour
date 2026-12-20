@@ -1201,6 +1201,8 @@
     awdBtn.classList.toggle('active', state.awd);
     awdBtn.setAttribute('aria-pressed', String(state.awd));
     document.getElementById('awd-sub').textContent = state.awd ? '四驱已开启' : '标准两驱';
+    const scoreEl = document.getElementById('hud-score');
+    if (scoreEl) scoreEl.textContent = `⭐ ${state.score}`;
     document.getElementById('dock-photo-count').textContent = `📸 ${state.photos.length}`;
 
     if (roadCanvas) {
@@ -1297,8 +1299,12 @@
       updateDriveHUD();
 
       if (state.fuel <= 0 || state.energy <= 0) {
-        finishTrip(false);
-        return;
+        // 永不阻塞行程：油量/精力见底时触发温馨路边驿站补给，继续轻松漫游！
+        const rescuedFuel = state.fuel <= 0;
+        if (state.fuel <= 0) state.fuel = 35;
+        if (state.energy <= 0) state.energy = 35;
+        updateDriveHUD();
+        showToast(rescuedFuel ? '⛽ 路边热心驿站送来应急油！轻松继续前行～' : '☕ 路边风景咖啡馆小憩回血！慢下来继续漫游～');
       }
       renderStopCard(nextStop);
     };
@@ -1970,20 +1976,77 @@
     renderOutcomeCard(stop, { result: ch.result, fuel, energy, mood, score, photo: ch.photo });
   }
 
+  // ==================== 旅途星级评分与情绪价值文案（无排行，高分鼓励、低分不卡关） ====================
+  function evaluateTripRating(st) {
+    const stops = Math.max(1, (st.plan && st.plan.stopCount) || 1);
+    const avg = Math.round((st.score || 0) / stops);
+    if (avg >= 420) {
+      return {
+        tier: 'SSR',
+        stars: '★★★★★',
+        label: '满星神仙旅途',
+        tone: 'gold',
+        praise: '这一趟简直像电影主角本人！风、光线、山海和好运全都偏爱你，值得把这份手账珍藏一辈子！',
+      };
+    }
+    if (avg >= 320) {
+      return {
+        tier: 'S',
+        stars: '★★★★☆',
+        label: '宝藏漫游大师',
+        tone: 'emerald',
+        praise: '节奏松弛又满满高光！既拍到了人生大片，也留住了路上的温柔，你真的太会玩啦！',
+      };
+    }
+    if (avg >= 230) {
+      return {
+        tier: 'A',
+        stars: '★★★★',
+        label: '治愈风景收藏家',
+        tone: 'teal',
+        praise: '不赶路、只感受路！每一站都留下了属于自己的小确幸，这就是旅行最棒的样子。',
+      };
+    }
+    if (avg >= 150) {
+      return {
+        tier: 'B',
+        stars: '★★★☆',
+        label: '随性慢游生活家',
+        tone: 'warm',
+        praise: '随心所欲逛吃看景，不被攻略绑架！哪怕错过几个打卡点，松弛快乐才是最高分！',
+      };
+    }
+    return {
+      tier: 'C',
+      stars: '★★★',
+      label: '佛系云端漫步者',
+      tone: 'soft',
+      praise: '分数只是数字，出发本身就已经赢过 99% 的人！只要心里装着远方，每一步都是好风景。',
+    };
+  }
+
   function renderOutcomeCard(stop, { result, fuel, energy, mood, score, photo }) {
     const pills = [];
     if (fuel) pills.push(`<span class="delta-pill ${fuel < 0 ? 'neg' : ''}">⛽ ${fuel > 0 ? '+' : ''}${fuel}</span>`);
     if (energy) pills.push(`<span class="delta-pill ${energy < 0 ? 'neg' : ''}">🔋 ${energy > 0 ? '+' : ''}${energy}</span>`);
     if (mood) pills.push(`<span class="delta-pill ${mood < 0 ? 'neg' : ''}">😊 ${mood > 0 ? '+' : ''}${mood}</span>`);
-    if (score) pills.push(`<span class="delta-pill">⭐ +${score} 分</span>`);
+    if (score) pills.push(`<span class="delta-pill score-pop">⭐ +${score} 分</span>`);
     if (photo) pills.push(`<span class="delta-pill">📸 已收录《${photo.title}》</span>`);
+
+    const cheerLine =
+      score >= 280
+        ? '🌟 哇塞高光表现！这一站美得像电影画面！'
+        : score >= 170
+          ? '✨ 节奏拿捏得超稳，继续奔赴下一站风景！'
+          : '☁️ 慢下来看风景本身就超治愈，轻松继续出发！';
 
     const isLast = state.stopIndex >= state.plan.itinerary.length - 1;
     const card = document.getElementById('event-card');
     card.innerHTML = `
       <div class="outcome-box">
         <div>
-          <div style="font-size:14px;font-weight:800;color:var(--pine);margin-bottom:7px;">${stop.emoji} 第 ${stop.day} 站 · ${stop.shortName}打卡完成</div>
+          <div style="font-size:14px;font-weight:800;color:var(--pine);margin-bottom:5px;">${stop.emoji} 第 ${stop.day} 站 · ${stop.shortName}打卡完成</div>
+          <div class="outcome-cheer-pill">${cheerLine}</div>
           <div class="outcome-text">${result}</div>
           <div class="delta-pills" style="margin-top:9px;">${pills.join('')}</div>
         </div>
@@ -2033,12 +2096,32 @@
     } else if (state.awdUses >= 2 || state.awd) state.title = 'D400 瓦罐四驱老司机';
     else state.title = '星月环线松弛感旅人';
 
-    document.getElementById('result-heading').textContent = victory
-      ? `🎉 完成${state.destination.country} ${state.plan.stopCount} 站自由漫游！`
-      : '⛺ 半路停靠，提前开启野营！';
-    document.getElementById('result-sub').textContent = victory
-      ? `主角 ${state.character.name} · ${state.plan.recommendedTime} · ${state.km} km · 收录 ${state.photos.length} 张明信片`
-      : `${state.fuel <= 0 ? '油箱见底' : `${state.character.name}有点犯困`}，记得下次多带油桶或当地热饮哦`;
+    const rating = evaluateTripRating(state);
+    state.rating = rating;
+
+    document.getElementById('result-heading').textContent = `🎉 完成${state.destination.country} ${state.plan.stopCount} 站自由漫游！`;
+    document.getElementById('result-sub').textContent = `主角 ${state.character.name} · ${state.plan.recommendedTime} · ${state.km} km · 收录 ${state.photos.length} 张明信片`;
+
+    const ratingCard = document.getElementById('result-rating-card');
+    if (ratingCard) {
+      ratingCard.className = `result-rating-card tone-${rating.tone}`;
+      ratingCard.innerHTML = `
+        <div class="rating-top-row">
+          <div class="rating-badge-group">
+            <span class="rating-tier-pill">${rating.tier}</span>
+            <div>
+              <div class="rating-stars">${rating.stars}</div>
+              <div class="rating-label">${rating.label}</div>
+            </div>
+          </div>
+          <div class="rating-score-box">
+            <span class="rating-score-k">漫游评分</span>
+            <span class="rating-score-v">⭐ ${state.score}</span>
+          </div>
+        </div>
+        <p class="rating-praise-quote">“${rating.praise}”</p>
+      `;
+    }
 
     switchScreen('result');
     const resultScroll = document.querySelector('#screen-result .result-scroll');

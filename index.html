@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>漫游 · Grand Tour｜可玩的旅行攻略副本 H5</title>
-  <link rel="stylesheet" href="style.css?v=20261220e" />
+  <link rel="stylesheet" href="style.css?v=20261220f" />
 </head>
 <body>
   <div class="app-shell">
@@ -235,6 +235,7 @@
                 <div class="mini-stat-track"><div id="bar-mood" class="stat-fill mood"></div></div>
                 <span id="val-mood" class="mini-stat-num">100</span>
               </div>
+              <span id="hud-score" class="mini-score-pill" title="当前漫游评分">⭐ 0</span>
               <span id="dock-photo-count" class="mini-photo-pill">📸 0</span>
             </div>
           </div>
@@ -274,6 +275,9 @@
           <p id="result-sub" class="result-sub">你的专属自驾行程单与拍立得手账已生成</p>
           <div class="save-hint-pill">👇 上下滑动浏览完整长图 · 长按图片或点下方按钮直接「存到相册」</div>
         </div>
+
+        <!-- 旅途星级评分与情绪价值鼓励卡（无排行压力，高分礼赞、低分同样温柔治愈） -->
+        <div id="result-rating-card" class="result-rating-card"></div>
 
         <div class="poster-frame">
           <canvas id="poster-canvas" style="display:none;"></canvas>
@@ -324,7 +328,7 @@
   <script src="js/roadCanvas.js?v=20261220c"></script>
   <script src="js/minigames.js?v=20261220c"></script>
   <script src="js/guideMap.js?v=20261220c"></script>
-  <script src="js/poster.js?v=20261220c"></script>
-  <script src="js/game.js?v=20261220e"></script>
+  <script src="js/poster.js?v=20261220f"></script>
+  <script src="js/game.js?v=20261220f"></script>
 </body>
 </html>
