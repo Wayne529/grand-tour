@@ -834,9 +834,19 @@
     document.getElementById('pack-slot-info').textContent = `必备品 ${packedEssentials}/${essentialItems.length} · 已装 ${placedCount}/${ITEMS.length} 件`;
     document.getElementById('btn-start-drive').disabled = placedCount === 0;
 
-    const cellW = window.innerWidth >= 820 ? 62 : 44;
-    const cellH = window.innerWidth >= 820 ? 56 : 36;
-    const gap = window.innerWidth >= 820 ? 5 : 4;
+    const isWide = window.innerWidth >= 820;
+    const gap = isWide ? 5 : 4;
+    const bayAvailW = isWide ? 360 : Math.max(260, Math.min(window.innerWidth, 480) - 72);
+    const cellW = isWide
+      ? 64
+      : Math.max(48, Math.min(68, Math.floor((bayAvailW - (car.trunkCols - 1) * gap) / car.trunkCols)));
+    const cellH = isWide ? 54 : 42;
+    const packScreen = document.getElementById('screen-pack');
+    if (packScreen) {
+      packScreen.style.setProperty('--pack-cell-w', `${cellW}px`);
+      packScreen.style.setProperty('--pack-cell-h', `${cellH}px`);
+      packScreen.style.setProperty('--pack-gap', `${gap}px`);
+    }
 
     if (car.roofCols > 0) {
       const roofEl = document.getElementById('roof-grid');
@@ -929,12 +939,13 @@
       el.className = `tray-item ${isActive ? 'active' : ''} ${isPlaced ? 'placed' : ''}`;
       const cols = shapeToDraw[0].length;
       const cellsHtml = shapeToDraw.flat().map((v) => `<span class="mini-cell ${v ? 'on' : 'off'}"></span>`).join('');
+      const shortBadge = item.group === 'essential' ? '必' : item.group === 'supply' ? '补' : '趣';
       el.innerHTML = `
-        <span class="group-badge ${item.group}">${item.groupLabel}</span>
-        ${item.roofAllowed && car.roofCols > 0 ? '<span class="roof-pill">可上顶</span>' : ''}
-        <div class="tray-top" style="margin-top:8px;">
+        <span class="group-badge ${item.group}">${shortBadge}</span>
+        ${item.roofAllowed && car.roofCols > 0 ? '<span class="roof-pill">顶</span>' : ''}
+        <div class="tray-top">
           <span class="tray-emoji">${item.icon}</span>
-          <div class="mini-shape" style="grid-template-columns: repeat(${cols}, 7px);">${cellsHtml}</div>
+          <div class="mini-shape" style="grid-template-columns: repeat(${cols}, 5px);">${cellsHtml}</div>
         </div>
         <div class="tray-name">${item.shortName || item.name}</div>
       `;
@@ -942,7 +953,7 @@
       el.addEventListener('pointerdown', (e) => {
         if (isPlaced) {
           SFX.click();
-          removeItem(item.id);
+          removePlacedItem(item.id);
           renderPackingUI();
           return;
         }
@@ -1039,7 +1050,9 @@
 
       if (isRectangular) {
         const block = document.createElement('div');
-        block.className = `placed-block ${spanR >= 2 && spanC >= 2 ? 'large' : ''}`;
+        const isLarge = spanR >= 2 && spanC >= 2;
+        const isWideRow = spanR === 1 && spanC >= 2;
+        block.className = `placed-block ${isLarge ? 'large' : ''} ${isWideRow ? 'wide-row' : ''}`;
         block.style.left = `${minC * (cellW + gap)}px`;
         block.style.top = `${minR * (cellH + gap)}px`;
         block.style.width = `${spanC * cellW + (spanC - 1) * gap}px`;
