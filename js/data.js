@@ -81,15 +81,16 @@ window.GAME_DATA = (() => {
     {
       id: 'athlete',
       name: '运动男',
-      nickname: '硬核型男',
+      nickname: '清爽型男',
       category: 'human',
       categoryLabel: '人类',
-      tag: '寸头肌肉',
+      tag: '清爽健壮',
       icon: '💪',
       bg: '#DCECEB',
       accent: '#1F2E3D',
       handColor: '#E5AE82',
       sleeveColor: '#1F2E3D',
+      avatarImage: 'assets/char_athlete.jpg',
       perkText: '体能拉满 · 户外项目 +8😊',
     },
     {
@@ -426,9 +427,21 @@ window.GAME_DATA = (() => {
     },
   ];
 
-  // 6 款主角高颜值插画风矢量头像 SVG（动物软萌治愈 · 人类帅气美丽）
+  // 预加载角色精绘头像图（供手账/路书圆形徽章与选人卡片使用）
+  const CHAR_AVATAR_IMGS = {};
+  CHARACTERS.forEach((c) => {
+    if (!c.avatarImage) return;
+    const im = new Image();
+    im.src = `${c.avatarImage}?v=20261220h`;
+    CHAR_AVATAR_IMGS[c.id] = im;
+  });
+
+  // 6 款主角高颜值插画风头像（支持精绘头像图与矢量立绘无缝混排）
   function getCharacterSVG(charId) {
     const c = CHARACTERS.find((item) => item.id === charId) || CHARACTERS[0];
+    if (c.avatarImage) {
+      return `<img src="${c.avatarImage}?v=20261220h" alt="${c.name}" class="char-avatar-svg char-avatar-img" />`;
+    }
     const uid = `av_${c.id}`;
     let defs = '';
     let inner = '';
@@ -893,28 +906,37 @@ window.GAME_DATA = (() => {
       ctx.strokeStyle = '#9C6550'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(0, 4.8, 2.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     } else if (id === 'athlete') {
-      // 寸头肌肉运动男头像
-      ctx.fillStyle = '#EAB58A';
-      ctx.beginPath();
-      ctx.ellipse(0, 0.5, 11.4, 12.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // 利落平寸头
-      ctx.fillStyle = '#1C2229';
-      ctx.beginPath();
-      ctx.arc(0, -3.5, 11.6, Math.PI * 1.02, Math.PI * 1.98);
-      ctx.lineTo(10.5, -5.8);
-      ctx.lineTo(-10.5, -5.8);
-      ctx.closePath();
-      ctx.fill();
-      // 浓密剑眉与深眸
-      ctx.strokeStyle = '#1C2229'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-7.8, -3.2); ctx.lineTo(-2.6, -3.4); ctx.moveTo(2.6, -3.4); ctx.lineTo(7.8, -3.2); ctx.stroke();
-      ctx.fillStyle = '#1B2128';
-      ctx.beginPath(); ctx.arc(-5.2, -0.4, 1.6, 0, Math.PI * 2); ctx.arc(5.2, -0.4, 1.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.arc(-4.7, -0.9, 0.6, 0, Math.PI * 2); ctx.arc(5.7, -0.9, 0.6, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#7A4528'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(0.3, 4.4, 3, 0.12 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      // 优先在圆形徽章/头像模式下渲染精绘头像图，保持全端高颜值一致
+      const avImg = CHAR_AVATAR_IMGS.athlete;
+      if (mode === 'head' && avImg && avImg.complete && avImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, -1, 14.5, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(avImg, -16, -17, 32, 32);
+        ctx.restore();
+      } else {
+        // 清爽健壮运动男矢量头像（全身模式或图片未就绪兜底）
+        ctx.fillStyle = '#EAB58A';
+        ctx.beginPath();
+        ctx.ellipse(0, 0.5, 11.4, 12.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1C2229';
+        ctx.beginPath();
+        ctx.arc(0, -3.5, 11.6, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.lineTo(10.5, -5.8);
+        ctx.lineTo(-10.5, -5.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1C2229'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-7.8, -3.2); ctx.lineTo(-2.6, -3.4); ctx.moveTo(2.6, -3.4); ctx.lineTo(7.8, -3.2); ctx.stroke();
+        ctx.fillStyle = '#1B2128';
+        ctx.beginPath(); ctx.arc(-5.2, -0.4, 1.6, 0, Math.PI * 2); ctx.arc(5.2, -0.4, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(-4.7, -0.9, 0.6, 0, Math.PI * 2); ctx.arc(5.7, -0.9, 0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#7A4528'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0.3, 4.4, 3, 0.12 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      }
     } else {
       ctx.fillStyle = '#5C3426';
       ctx.beginPath(); ctx.ellipse(0, 2, 14, 14.5, 0, 0, Math.PI * 2); ctx.fill();
