@@ -302,6 +302,33 @@ window.GuideMapGenerator = {
       ctx.beginPath(); ctx.moveTo(px, py - 24); ctx.lineTo(px + 17, py - 2); ctx.lineTo(px, py - 8); ctx.lineTo(px - 17, py - 2); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
+    if (map.vatnaGlacier) {
+      ctx.save();
+      ctx.fillStyle = '#DCF4FF';
+      ctx.strokeStyle = '#7CC6E6';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(mx + map.vatnaGlacier.x * mw, my + map.vatnaGlacier.y * mh, map.vatnaGlacier.rx * mw, map.vatnaGlacier.ry * mh, -0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (map.auroraArc) {
+      const a = map.auroraArc;
+      ctx.save();
+      const ag = ctx.createLinearGradient(mx + a.x1 * mw, my, mx + a.x2 * mw, my);
+      ag.addColorStop(0, 'rgba(56, 249, 215, 0.15)');
+      ag.addColorStop(0.5, 'rgba(67, 233, 123, 0.65)');
+      ag.addColorStop(1, 'rgba(155, 107, 255, 0.25)');
+      ctx.strokeStyle = ag;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(mx + a.x1 * mw, my + a.y1 * mh);
+      ctx.quadraticCurveTo(mx + a.cx * mw, my + a.cy * mh, mx + a.x2 * mw, my + a.y2 * mh);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.fillStyle = 'rgba(26, 72, 92, 0.5)';
     ctx.font = 'italic bold 20px "Georgia", "PingFang SC", sans-serif';

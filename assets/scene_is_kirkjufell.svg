@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B1E36"/>
+      <stop offset="52%" stop-color="#1A3C58"/>
+      <stop offset="100%" stop-color="#356478"/>
+    </linearGradient>
+    <linearGradient id="aur" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0%" stop-color="#38F9D7" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#43E97B" stop-opacity="0.78"/>
+      <stop offset="78%" stop-color="#9B6BFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#9B6BFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E465E"/>
+      <stop offset="100%" stop-color="#10293A"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 极光光带 -->
+  <path d="M40 165 Q230 55 430 118 T760 72 L760 154 Q550 182 370 156 T40 218 Z" fill="url(#aur)" filter="url(#glow)"/>
+  <g fill="#EAF8FF">
+    <circle cx="120" cy="60" r="1.4" opacity="0.8"/>
+    <circle cx="268" cy="48" r="1.6" opacity="0.9"/>
+    <circle cx="620" cy="54" r="1.5" opacity="0.85"/>
+    <circle cx="725" cy="96" r="1.2" opacity="0.7"/>
+  </g>
+
+  <!-- 标志性草帽山 Kirkjufell 锥形山峰 -->
+  <polygon points="245,315 398,118 424,118 575,315" fill="#233747"/>
+  <polygon points="398,118 424,118 468,186 420,174 398,192 362,176" fill="#DCEFF7" opacity="0.9"/>
+  <!-- 水平岩层纹理 -->
+  <line x1="335" y1="205" x2="486" y2="205" stroke="#395469" stroke-width="3" opacity="0.7"/>
+  <line x1="302" y1="248" x2="518" y2="248" stroke="#395469" stroke-width="3" opacity="0.65"/>
+
+  <!-- 远方峡湾水面与极光倒影 -->
+  <rect x="0" y="305" width="800" height="195" fill="url(#water)"/>
+  <ellipse cx="410" cy="340" rx="180" ry="18" fill="#46ED9D" opacity="0.22" filter="url(#glow)"/>
+
+  <!-- 教会山瀑布岩台 + 双层跌水 -->
+  <path d="M0 335 Q180 318 320 344 L310 420 L0 420 Z" fill="#1D2B36"/>
+  <path d="M510 340 Q660 320 800 342 L800 420 L500 420 Z" fill="#1D2B36"/>
+
+  <!-- 双股银白瀑布 -->
+  <g opacity="0.9">
+    <path d="M295 344 L335 344 L344 432 L286 432 Z" fill="#DDF6FF"/>
+    <path d="M306 344 L314 432 M324 344 L328 432" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M462 344 L506 344 L516 432 L454 432 Z" fill="#DDF6FF"/>
+    <path d="M476 344 L482 432 M494 344 L498 432" stroke="#FFFFFF" stroke-width="3"/>
+  </g>
+  <!-- 瀑布水雾 -->
+  <ellipse cx="315" cy="434" rx="46" ry="14" fill="#EBF9FF" opacity="0.75" filter="url(#glow)"/>
+  <ellipse cx="485" cy="434" rx="50" ry="14" fill="#EBF9FF" opacity="0.75" filter="url(#glow)"/>
+</svg>

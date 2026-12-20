@@ -910,6 +910,11 @@ window.GAME_DATA = (() => {
     scene_yn_lijiang: { x: 0.22, y: 0.81, scale: 0.88, cheer: false, prop: 'camera' },
     scene_yn_shangrila: { x: 0.77, y: 0.79, scale: 0.88, cheer: true, prop: 'scarf' },
     scene_yn_meili: { x: 0.76, y: 0.77, scale: 0.90, cheer: true, prop: 'scarf' },
+    scene_is_aurora: { x: 0.78, y: 0.79, scale: 0.88, cheer: true, prop: 'scarf' },
+    scene_is_bluelagoon: { x: 0.78, y: 0.79, scale: 0.86, cheer: false, prop: 'scarf' },
+    scene_is_blacksand: { x: 0.24, y: 0.79, scale: 0.90, cheer: false, prop: 'camera' },
+    scene_is_glacier: { x: 0.76, y: 0.80, scale: 0.88, cheer: false, prop: 'camera' },
+    scene_is_kirkjufell: { x: 0.77, y: 0.78, scale: 0.88, cheer: true, prop: 'scarf' },
   };
 
   function resolveSceneSpot(imagePath) {

@@ -3686,6 +3686,784 @@ window.AttractionMiniGames = (() => {
     return cleanup;
   }
 
+  // ==================== 11. 🇮🇸 🖤 维克黑沙滩：异星玄武岩与极地海鹦摄影 ====================
+  function runIcelandBlackSandPhotoGame(overlay, { hasCamera, character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🖤 维克 · 雷尼斯黑沙滩</div>
+          <div id="mg-score-pill" class="mg-pill-glass">📸 成片 0/3</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">16.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">拖动画面移动取景框，对准飞掠的极地海鹦与玄武岩柱变绿立刻按快门！</div>
+          <button id="btn-snap-vik" class="mg-action-btn snap">📸 按下快门定格黑沙滩大片</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const snapBtn = overlay.querySelector('#btn-snap-vik');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let elapsed = 0;
+    const duration = 16.0;
+    let vfX = 0.5;
+    let vfY = 0.44;
+    let shots = 0;
+    let perfectShots = 0;
+    let flash = 0;
+    let snapToast = null;
+    let stopped = false;
+
+    const puffin = { xf: 0.25, yf: 0.36, vx: 0.22, phase: 0 };
+
+    function moveVF(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      vfX = Math.max(0.18, Math.min(0.82, (clientX - rect.left) / rect.width));
+      vfY = Math.max(0.24, Math.min(0.68, (clientY - rect.top) / rect.height));
+    }
+
+    let dragging = false;
+    const onDown = (e) => { dragging = true; moveVF(e.clientX, e.clientY); };
+    const onMove = (e) => { if (dragging) moveVF(e.clientX, e.clientY); };
+    const onUp = () => { dragging = false; };
+    canvas.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    function isLocked() {
+      const dx = Math.abs(vfX - puffin.xf);
+      const dy = Math.abs(vfY - puffin.yf);
+      return dx < 0.14 && dy < 0.13;
+    }
+
+    function takeShot() {
+      if (stopped) return;
+      flash = 1;
+      const locked = isLocked();
+      shots++;
+      if (locked) {
+        perfectShots++;
+        if (sfx) sfx.shutter();
+        snapToast = { title: '维克黑沙滩 · 海鹦掠影', sub: '玄武岩柱与北大西洋白浪完美构图', badge: 'PERFECT', life: 1.4 };
+      } else {
+        if (sfx) sfx.click();
+        snapToast = { title: '黑沙滩纪实随拍', sub: '再往极地海鹦方向微调一点会更绝', badge: 'GOOD', life: 1.2 };
+      }
+      scoreEl.textContent = `📸 成片 ${shots}/3`;
+      if (shots >= 3) {
+        setTimeout(() => finishVik(), 420);
+      }
+    }
+
+    snapBtn.addEventListener('click', takeShot);
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishVik() {
+      if (stopped) return;
+      cleanup();
+      const base = 180 + perfectShots * 75 + shots * 30;
+      const score = Math.round(base * (hasCamera ? 1.25 : 1));
+      const grade = perfectShots >= 2 ? 'S' : shots >= 2 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 22 + perfectShots * 4,
+        energy: -4,
+        summary:
+          grade === 'S'
+            ? `异星大片出炉！精准定格 ${perfectShots} 张极地海鹦飞掠玄武岩柱的末日构图，随手一发都是冰岛杂志封面！`
+            : `拍下了维克黑沙滩与北大西洋巨浪的冷峻氛围，玄武岩柱质感拉满！`,
+        photo: {
+          id: 'is_vik_blacksand',
+          title: grade === 'S' ? '雷尼斯黑沙滩·海鹦掠影' : '维克玄武岩与白浪',
+          location: 'Reynisfjara Black Sand Beach',
+          scene: 'assets/scene_is_blacksand.svg',
+          caption: grade === 'S' ? '六角玄武岩柱、翻涌白浪与极地海鹦同框的异星电影感大片。' : '踩在乌黑火山沙滩上直面北大西洋的凛冽海风。',
+        },
+      });
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+
+      // 海鹦巡飞运动
+      puffin.phase += dt * 5.2;
+      puffin.xf += puffin.vx * dt;
+      if (puffin.xf > 0.80) { puffin.xf = 0.80; puffin.vx = -0.22 - Math.random() * 0.06; }
+      if (puffin.xf < 0.20) { puffin.xf = 0.20; puffin.vx = 0.22 + Math.random() * 0.06; }
+      puffin.yf = 0.36 + Math.sin(elapsed * 2.1) * 0.08;
+
+      // 天空
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.56);
+      sky.addColorStop(0, '#3C5264');
+      sky.addColorStop(0.6, '#7C93A3');
+      sky.addColorStop(1, '#CED6DC');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 丁达尔冷光束
+      ctx.save();
+      ctx.globalAlpha = 0.14 + Math.sin(elapsed * 1.4) * 0.04;
+      ctx.fillStyle = '#FFF7E0';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.58, 0);
+      ctx.lineTo(W * 0.72, 0);
+      ctx.lineTo(W * 0.52, H * 0.62);
+      ctx.lineTo(W * 0.34, H * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 深海
+      const seaY = H * 0.50;
+      ctx.fillStyle = '#203848';
+      ctx.fillRect(0, seaY, W, H * 0.24);
+
+      // 三座雷尼斯海蚀柱
+      ctx.fillStyle = '#1B2228';
+      ctx.beginPath(); ctx.moveTo(W * 0.56, seaY + 34); ctx.lineTo(W * 0.59, seaY - 72); ctx.lineTo(W * 0.62, seaY + 34); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(W * 0.63, seaY + 38); ctx.lineTo(W * 0.67, seaY - 96); ctx.lineTo(W * 0.71, seaY + 38); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(W * 0.72, seaY + 34); ctx.lineTo(W * 0.75, seaY - 52); ctx.lineTo(W * 0.78, seaY + 34); ctx.fill();
+
+      // 左侧六角玄武岩柱群
+      const colW = Math.max(18, W * 0.055);
+      for (let i = 0; i < 6; i++) {
+        const cx = i * colW;
+        const topY = H * (0.24 + i * 0.055);
+        ctx.fillStyle = i % 2 === 0 ? '#2A3238' : '#364048';
+        ctx.strokeStyle = '#14191D';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(cx, topY, colW, H * 0.48 - topY + H * 0.22);
+        ctx.strokeRect(cx, topY, colW, H * 0.48 - topY + H * 0.22);
+      }
+
+      // 动态大西洋白浪
+      const waveOffset = Math.sin(elapsed * 2.2) * 14;
+      ctx.fillStyle = 'rgba(236, 245, 249, 0.88)';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.68 + waveOffset);
+      ctx.quadraticCurveTo(W * 0.35, H * 0.64 - waveOffset * 0.5, W * 0.7, H * 0.69 + waveOffset);
+      ctx.lineTo(W, H * 0.67);
+      ctx.lineTo(W, H * 0.75);
+      ctx.lineTo(0, H * 0.75);
+      ctx.closePath();
+      ctx.fill();
+
+      // 黑色火山沙滩
+      ctx.fillStyle = '#191D21';
+      ctx.fillRect(0, H * 0.70, W, H * 0.30);
+
+      // 主角站在黑沙滩岩石上眺望
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, W * 0.24, H * 0.72, 1.0, {
+          mode: 'full',
+          cheer: isLocked(),
+          wave: Math.sin(elapsed * 4) * 3,
+        });
+      }
+
+      // 手绘极地海鹦（Puffin）矢量造型（零 emoji！）
+      const px = puffin.xf * W;
+      const py = puffin.yf * H;
+      const dir = puffin.vx >= 0 ? 1 : -1;
+      const flap = Math.sin(puffin.phase) * 14;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(dir, 1);
+      // 翅膀
+      ctx.fillStyle = '#1C2228';
+      ctx.beginPath();
+      ctx.moveTo(-4, -2);
+      ctx.quadraticCurveTo(-22, -18 + flap, -30, -4 + flap);
+      ctx.quadraticCurveTo(-16, 6, -4, 4);
+      ctx.fill();
+      // 黑背白肚身体
+      ctx.fillStyle = '#1E242B';
+      ctx.beginPath(); ctx.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F7F9FA';
+      ctx.beginPath(); ctx.ellipse(2, 4, 13, 8, 0, 0, Math.PI * 2); ctx.fill();
+      // 头部 + 白脸颊
+      ctx.fillStyle = '#1E242B';
+      ctx.beginPath(); ctx.arc(14, -6, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F7F9FA';
+      ctx.beginPath(); ctx.arc(16, -5, 5.5, 0, Math.PI * 2); ctx.fill();
+      // 标志性红橙彩喙
+      ctx.fillStyle = '#F0652F';
+      ctx.beginPath(); ctx.moveTo(21, -9); ctx.lineTo(32, -5); ctx.lineTo(21, -1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#F7C948';
+      ctx.beginPath(); ctx.moveTo(21, -8); ctx.lineTo(25, -6); ctx.lineTo(21, -3); ctx.closePath(); ctx.fill();
+      // 眼睛
+      ctx.fillStyle = '#121518';
+      ctx.beginPath(); ctx.arc(16, -6, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      const locked = isLocked();
+      drawProViewfinder(ctx, {
+        x: vfX * W,
+        y: vfY * H,
+        w: Math.min(W * 0.56, 250),
+        h: Math.min(H * 0.28, 180),
+        locked,
+        statusText: locked ? '● 锁定极地海鹦 · 立刻按快门!' : '拖动对准飞掠的极地海鹦',
+        film: 'ILFORD NORDIC',
+        meta: 'f/2.8  1/1000s  ISO 400',
+        progress: shots / 3,
+        elapsed,
+        dimOutside: true,
+        accentColor: '#66E3C4',
+      });
+
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${flash * 0.72})`;
+        ctx.fillRect(0, 0, W, H);
+        flash = Math.max(0, flash - dt * 3.8);
+      }
+
+      if (snapToast) {
+        snapToast.life -= dt;
+        drawPolaroidSnapToast(ctx, W, H, snapToast);
+        if (snapToast.life <= 0) snapToast = null;
+      }
+
+      if (elapsed >= duration) {
+        finishVik();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 12. 🇮🇸 🧊 杰古沙龙冰河湖：皮划艇穿梭浮冰寻海豹 ====================
+  function runIcelandIcebergGame(overlay, { character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🧊 杰古沙龙 · 蓝冰河湖</div>
+          <div id="mg-score-pill" class="mg-pill-glass">💎 蓝冰 0 · 🦭 海豹 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">15.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">左右切道躲避巨型冰山，收集晶莹蓝冰钻、靠近探头小海豹打卡！</div>
+          <div class="mg-dual-btns">
+            <button id="ice-left" class="mg-action-btn snap">⬅️ 左划桨</button>
+            <button id="ice-right" class="mg-action-btn fire">右划桨 ➡️</button>
+          </div>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const btnLeft = overlay.querySelector('#ice-left');
+    const btnRight = overlay.querySelector('#ice-right');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    const laneX = [0.24, 0.5, 0.76];
+    let lane = 1;
+    let boatX = 0.5;
+    let elapsed = 0;
+    const duration = 15.0;
+    let crystals = 0;
+    let seals = 0;
+    let bumps = 0;
+    let spawnTimer = 0.5;
+    let stopped = false;
+    const objects = [];
+    const popups = [];
+
+    function shift(dir) {
+      lane = Math.max(0, Math.min(2, lane + dir));
+      if (sfx) sfx.click();
+    }
+    btnLeft.addEventListener('click', () => shift(-1));
+    btnRight.addEventListener('click', () => shift(1));
+
+    const onCanvasTap = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const rx = (e.clientX - rect.left) / rect.width;
+      if (rx < 0.45) shift(-1);
+      else if (rx > 0.55) shift(1);
+    };
+    canvas.addEventListener('pointerdown', onCanvasTap);
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', onCanvasTap);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishIceberg() {
+      if (stopped) return;
+      cleanup();
+      const score = Math.max(120, 170 + crystals * 38 + seals * 65 - bumps * 25);
+      const grade = score >= 360 ? 'S' : score >= 260 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 24 + seals * 3,
+        energy: -5,
+        summary: `冰河湖破冰航行完成！收集 ${crystals} 颗千年蓝冰钻、近距离偶遇 ${seals} 只冰湖小海豹${bumps ? `（轻碰浮冰 ${bumps} 次）` : '（零碰撞丝滑穿行！）'}`,
+        photo: {
+          id: 'is_jokulsarlon_blueice',
+          title: seals > 0 ? '杰古沙龙蓝冰与小海豹' : '瓦特纳千年蓝冰河湖',
+          location: 'Jökulsárlón Glacier Lagoon',
+          scene: 'assets/scene_is_glacier.svg',
+          caption: '划着皮划艇穿梭在万年瓦特纳蓝冰山之间，仿佛驶入异星秘境。',
+        },
+      });
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+      boatX += (laneX[lane] - boatX) * Math.min(1, dt * 12);
+
+      // 生成冰山 / 蓝冰晶 / 海豹
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnTimer = 0.62;
+        const r = Math.random();
+        const kind = r < 0.44 ? 'berg' : r < 0.78 ? 'crystal' : 'seal';
+        objects.push({
+          lane: Math.floor(Math.random() * 3),
+          y: 0.24,
+          kind,
+          speed: 0.40 + Math.random() * 0.14,
+          hit: false,
+        });
+      }
+
+      // 顶部瓦特纳冰川天际线
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.30);
+      sky.addColorStop(0, '#4682B4');
+      sky.addColorStop(1, '#DDF3FC');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H * 0.30);
+
+      // 远景冰川墙
+      ctx.fillStyle = '#EBF8FF';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.30);
+      ctx.lineTo(W * 0.18, H * 0.18);
+      ctx.lineTo(W * 0.40, H * 0.24);
+      ctx.lineTo(W * 0.62, H * 0.15);
+      ctx.lineTo(W * 0.84, H * 0.22);
+      ctx.lineTo(W, H * 0.17);
+      ctx.lineTo(W, H * 0.30);
+      ctx.closePath();
+      ctx.fill();
+
+      // 冰河湖水域
+      const water = ctx.createLinearGradient(0, H * 0.28, 0, H);
+      water.addColorStop(0, '#4CA8CE');
+      water.addColorStop(0.55, '#256F90');
+      water.addColorStop(1, '#14445B');
+      ctx.fillStyle = water;
+      ctx.fillRect(0, H * 0.28, W, H * 0.72);
+
+      // 航道水波纹
+      ctx.strokeStyle = 'rgba(210, 245, 255, 0.22)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const wy = H * 0.32 + (((elapsed * 110 + i * 75) % (H * 0.68)));
+        ctx.beginPath();
+        ctx.moveTo(W * 0.12, wy);
+        ctx.quadraticCurveTo(W * 0.5, wy + 8, W * 0.88, wy);
+        ctx.stroke();
+      }
+
+      const boatPy = H * 0.73;
+
+      // 更新并绘制漂浮物（全手绘矢量）
+      objects.forEach((o) => {
+        o.y += o.speed * dt;
+        const ox = laneX[o.lane] * W;
+        const oy = o.y * H;
+
+        if (!o.hit && Math.abs(oy - boatPy) < 34 && Math.abs(ox - boatX * W) < 38) {
+          o.hit = true;
+          if (o.kind === 'berg') {
+            bumps++;
+            if (sfx) sfx.tone(150, 0.12, 'sawtooth', 0.08);
+            popups.push({ x: ox, y: oy - 24, text: '🧊 擦碰浮冰!', color: '#FFD6A5', life: 0.8 });
+          } else if (o.kind === 'crystal') {
+            crystals++;
+            if (sfx) sfx.pack();
+            popups.push({ x: ox, y: oy - 24, text: '💎 蓝冰钻 +1', color: '#B8F2FF', life: 0.85 });
+          } else {
+            seals++;
+            if (sfx) sfx.shutter();
+            popups.push({ x: ox, y: oy - 28, text: '📸 抓拍小海豹 +65', color: '#FFF9C4', life: 0.95 });
+          }
+          scoreEl.textContent = `💎 蓝冰 ${crystals} · 🦭 海豹 ${seals}`;
+        }
+
+        if (o.hit) return;
+
+        ctx.save();
+        ctx.translate(ox, oy);
+        if (o.kind === 'berg') {
+          // 锯齿状蓝冰山
+          ctx.fillStyle = '#E8FAFF';
+          ctx.beginPath(); ctx.moveTo(-28, 12); ctx.lineTo(-14, -22); ctx.lineTo(6, -14); ctx.lineTo(20, -26); ctx.lineTo(30, 12); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#5CC5EA';
+          ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(6, -14); ctx.lineTo(20, -26); ctx.lineTo(26, 12); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(200, 245, 255, 0.35)';
+          ctx.beginPath(); ctx.ellipse(0, 14, 30, 5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (o.kind === 'crystal') {
+          // 透亮钻石蓝冰晶
+          ctx.fillStyle = '#B8F2FF';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(13, 0); ctx.lineTo(0, 16); ctx.lineTo(-13, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          // 探出水面圆滚滚小海豹
+          ctx.fillStyle = 'rgba(200, 245, 255, 0.45)';
+          ctx.beginPath(); ctx.ellipse(0, 10, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#7F8C96';
+          ctx.beginPath(); ctx.arc(0, -2, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#CFD8DC';
+          ctx.beginPath(); ctx.ellipse(0, 3, 8, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1E2429';
+          ctx.beginPath(); ctx.arc(-4.5, -4, 2, 0, Math.PI * 2); ctx.arc(4.5, -4, 2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 1, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // 绘制探险橙色皮划艇 + 旅行主角
+      const bx = boatX * W;
+      ctx.save();
+      ctx.translate(bx, boatPy);
+      // 划桨水花
+      ctx.strokeStyle = 'rgba(220, 248, 255, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-16, 26); ctx.lineTo(-24, 42); ctx.moveTo(16, 26); ctx.lineTo(24, 42); ctx.stroke();
+      // 船桨
+      const paddleAng = Math.sin(elapsed * 8) * 0.22;
+      ctx.save();
+      ctx.rotate(paddleAng);
+      ctx.strokeStyle = '#2C353D';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-36, 4); ctx.lineTo(36, 4); ctx.stroke();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.ellipse(-38, 4, 8, 4, 0, 0, Math.PI * 2); ctx.ellipse(38, 4, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // 皮划艇船体
+      ctx.fillStyle = '#E86A33';
+      ctx.strokeStyle = '#8F3312';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.quadraticCurveTo(18, -8, 15, 28);
+      ctx.quadraticCurveTo(0, 36, -15, 28);
+      ctx.quadraticCurveTo(-18, -8, 0, -34);
+      ctx.fill();
+      ctx.stroke();
+      // 主角头像坐舱
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, 0, -2, 0.92, { mode: 'head' });
+      }
+      ctx.restore();
+
+      // 飘字提示
+      popups.forEach((p) => {
+        p.life -= dt;
+        p.y -= 28 * dt;
+        if (p.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.4);
+          ctx.font = 'bold 14px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      });
+
+      if (elapsed >= duration) {
+        finishIceberg();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 13. 🇮🇸 🌌 草帽山极光：长曝光追踪欧若拉大爆发 ====================
+  function runIcelandAuroraGame(overlay, { hasCamera, character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🌌 草帽山 · 欧若拉极光大爆发</div>
+          <div id="mg-score-pill" class="mg-pill-glass">⚡ 长曝光 0%</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">15.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">左右拖动取景框紧跟最亮的绿紫极光核心，曝光攒满 100% 立刻按快门！</div>
+          <button id="btn-snap-aurora" class="mg-action-btn fire">🌌 释放长曝光快门（需先追光）</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const snapBtn = overlay.querySelector('#btn-snap-aurora');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let elapsed = 0;
+    const duration = 15.0;
+    let vfX = 0.5;
+    let exposure = 0;
+    let ready = false;
+    let stopped = false;
+
+    const stars = Array.from({ length: 42 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 37) % 52) / 100,
+      r: 0.9 + (i % 3) * 0.5,
+      tw: i * 0.7,
+    }));
+
+    function moveX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      vfX = Math.max(0.20, Math.min(0.80, (clientX - rect.left) / rect.width));
+    }
+
+    let dragging = false;
+    const onDown = (e) => { dragging = true; moveX(e.clientX); };
+    const onMove = (e) => { if (dragging) moveX(e.clientX); };
+    const onUp = () => { dragging = false; };
+    canvas.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishAurora(perfect) {
+      if (stopped) return;
+      cleanup();
+      const pct = Math.min(100, Math.round(exposure));
+      const base = perfect ? 340 : 190 + Math.round(pct * 1.1);
+      const score = Math.round(base * (hasCamera ? 1.25 : 1));
+      const grade = perfect ? 'S' : pct >= 70 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: perfect ? 34 : 24,
+        energy: -4,
+        summary: perfect
+          ? '天选欧若拉时刻！在草帽山教会瀑布前完成 100% 完美长曝光，翡翠绿与紫罗兰极光漫天倾泻！'
+          : `记录下了草帽山夜空的流动极光（曝光完成度 ${pct}%），冰岛此行无憾！`,
+        photo: {
+          id: 'is_aurora_ssr',
+          title: perfect ? 'SSR · 草帽山欧若拉大爆发' : '斯奈山极光守候夜',
+          location: 'Kirkjufellsfoss · Iceland',
+          scene: 'assets/scene_is_kirkjufell.svg',
+          caption: perfect ? 'KP5 极光大爆发，绿紫光帘与草帽山瀑布交相辉映的人生级大片。' : '极地繁星之下，翡翠色极光轻轻掠过草帽山巅。',
+        },
+      });
+    }
+
+    snapBtn.addEventListener('click', () => {
+      if (stopped) return;
+      if (sfx) sfx.shutter();
+      finishAurora(exposure >= 95);
+    });
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+
+      // 极光爆发核心水平游走
+      const coreX = 0.5 + Math.sin(elapsed * 0.95) * 0.24 + Math.cos(elapsed * 0.45) * 0.08;
+      const locked = Math.abs(vfX - coreX) < 0.14;
+      if (locked) {
+        exposure = Math.min(100, exposure + dt * 24);
+      }
+      const pct = Math.round(exposure);
+      scoreEl.textContent = `⚡ 长曝光 ${pct}%`;
+      if (pct >= 98 && !ready) {
+        ready = true;
+        snapBtn.textContent = '📸 极光满曝光！立刻按下快门！';
+        if (sfx) sfx.win();
+      }
+
+      // 极地深空
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+      sky.addColorStop(0, '#050C1B');
+      sky.addColorStop(0.55, '#0D243C');
+      sky.addColorStop(1, '#1A4054');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 繁星闪烁
+      stars.forEach((s) => {
+        ctx.fillStyle = `rgba(235, 248, 255, ${0.45 + Math.sin(elapsed * 2.4 + s.tw) * 0.4})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 多层舞动欧若拉光帘
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.save();
+        const grad = ctx.createLinearGradient(0, H * 0.12, 0, H * 0.48);
+        grad.addColorStop(0, layer === 2 ? 'rgba(162, 107, 255, 0.05)' : 'rgba(130, 92, 255, 0.35)');
+        grad.addColorStop(0.5, 'rgba(67, 233, 123, 0.68)');
+        grad.addColorStop(1, 'rgba(56, 249, 215, 0.02)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        const baseY = H * (0.24 + layer * 0.05);
+        ctx.moveTo(0, baseY);
+        for (let x = 0; x <= W; x += 24) {
+          const nx = x / W;
+          const dist = Math.abs(nx - coreX);
+          const boost = Math.max(0, 1 - dist * 2.6) * 48;
+          const wave = Math.sin(nx * 6 + elapsed * (1.6 + layer * 0.4) + layer) * 22;
+          ctx.lineTo(x, baseY + wave - boost);
+        }
+        ctx.lineTo(W, baseY + 115);
+        ctx.lineTo(0, baseY + 115);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 极光爆发核心垂直光柱
+      const cx = coreX * W;
+      const coreGrad = ctx.createRadialGradient(cx, H * 0.28, 6, cx, H * 0.28, 95);
+      coreGrad.addColorStop(0, 'rgba(182, 255, 218, 0.82)');
+      coreGrad.addColorStop(0.5, 'rgba(67, 233, 123, 0.36)');
+      coreGrad.addColorStop(1, 'rgba(67, 233, 123, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath(); ctx.arc(cx, H * 0.28, 95, 0, Math.PI * 2); ctx.fill();
+
+      // 草帽山剪影 + 瀑布水面
+      const baseY = H * 0.68;
+      ctx.fillStyle = '#182A38';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.24, baseY);
+      ctx.lineTo(W * 0.48, baseY - H * 0.22);
+      ctx.lineTo(W * 0.52, baseY - H * 0.22);
+      ctx.lineTo(W * 0.76, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 瀑布与水面反光
+      ctx.fillStyle = '#0E2434';
+      ctx.fillRect(0, baseY, W, H - baseY);
+      ctx.fillStyle = 'rgba(72, 238, 155, 0.22)';
+      ctx.beginPath(); ctx.ellipse(cx, baseY + 26, 90, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 主角站在前景看极光
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, W * 0.78, H * 0.73, 1.0, {
+          mode: 'full',
+          cheer: ready,
+          wave: Math.sin(elapsed * 3.5) * 3,
+        });
+      }
+
+      drawProViewfinder(ctx, {
+        x: vfX * W,
+        y: H * 0.34,
+        w: Math.min(W * 0.62, 270),
+        h: Math.min(H * 0.30, 195),
+        locked,
+        statusText: ready ? '● 100% 满曝光 · 立刻按快门!' : locked ? `● 正在追踪欧若拉光核 (${pct}%)` : '左右拖动追住最亮极光核心',
+        film: 'ASTRA 3200',
+        meta: 'f/1.4  8.0s  ISO 1600',
+        progress: pct / 100,
+        elapsed,
+        dimOutside: false,
+        accentColor: '#5CF29F',
+      });
+
+      if (elapsed >= duration) {
+        finishAurora(exposure >= 80);
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
   function wrapWithExit(fn) {
     return (overlay, opts) => {
       const cleanup = fn(overlay, opts);
@@ -3708,5 +4486,8 @@ window.AttractionMiniGames = (() => {
     runErhaiDriveGame: wrapWithExit(runErhaiDriveGame),
     runPrayerWheelGame: wrapWithExit(runPrayerWheelGame),
     runMeiliSunriseGame: wrapWithExit(runMeiliSunriseGame),
+    runIcelandBlackSandPhotoGame: wrapWithExit(runIcelandBlackSandPhotoGame),
+    runIcelandIcebergGame: wrapWithExit(runIcelandIcebergGame),
+    runIcelandAuroraGame: wrapWithExit(runIcelandAuroraGame),
   };
 })();

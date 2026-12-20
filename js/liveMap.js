@@ -45,6 +45,13 @@ window.LiveRouteMap = (() => {
         <polygon points="${mx - 18},${my + 12} ${mx},${my - 13} ${mx + 18},${my + 12}" fill="#4A556E"/>
         <polygon points="${mx},${my - 13} ${mx + 9},${my - 1} ${mx},${my - 4} ${mx - 9},${my - 1}" fill="#FFB347"/>`;
     }
+    if (map.vatnaGlacier) {
+      landmarksSvg += `<ellipse cx="${(map.vatnaGlacier.x * W).toFixed(1)}" cy="${(map.vatnaGlacier.y * H).toFixed(1)}" rx="${(map.vatnaGlacier.rx * W).toFixed(1)}" ry="${(map.vatnaGlacier.ry * H).toFixed(1)}" transform="rotate(-8 ${(map.vatnaGlacier.x * W).toFixed(1)} ${(map.vatnaGlacier.y * H).toFixed(1)})" fill="#DDF5FF" stroke="#85CBE8" stroke-width="1.6"/>`;
+    }
+    if (map.auroraArc) {
+      const a = map.auroraArc;
+      landmarksSvg += `<path d="M ${(a.x1 * W).toFixed(1)} ${(a.y1 * H).toFixed(1)} Q ${(a.cx * W).toFixed(1)} ${(a.cy * H).toFixed(1)} ${(a.x2 * W).toFixed(1)} ${(a.y2 * H).toFixed(1)}" fill="none" stroke="#43E97B" stroke-width="5" stroke-linecap="round" opacity="0.52"/>`;
+    }
 
     // 已选站点的动态流动连线
     const orderedSelected = (plan.itinerary || []).filter((s) => pinsMap[s.id]);

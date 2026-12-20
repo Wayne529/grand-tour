@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A89B8"/>
+      <stop offset="60%" stop-color="#A9D4EC"/>
+      <stop offset="100%" stop-color="#E7F4FA"/>
+    </linearGradient>
+    <linearGradient id="lagoon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4AA4C8"/>
+      <stop offset="55%" stop-color="#2D7D9E"/>
+      <stop offset="100%" stop-color="#1E5C78"/>
+    </linearGradient>
+    <linearGradient id="iceLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#B8ECFF"/>
+    </linearGradient>
+    <linearGradient id="iceBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7FD7F7"/>
+      <stop offset="100%" stop-color="#2B8BB8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+
+  <!-- 瓦特纳冰川远景冰舌 -->
+  <path d="M-20 265 L140 165 L285 215 L445 148 L630 198 L820 162 L820 290 L-20 290 Z" fill="#C4E3F2"/>
+  <path d="M60 265 L195 190 L330 240 L485 182 L670 232 L820 212 L820 290 L60 290 Z" fill="#EBF8FF"/>
+  <path d="M445 148 L485 182 L415 210 Z" fill="#8CC5E3" opacity="0.65"/>
+
+  <!-- 杰古沙龙冰河湖 -->
+  <rect x="0" y="268" width="800" height="145" fill="url(#lagoon)"/>
+
+  <!-- 漂浮蓝冰山 1（左大冰山） -->
+  <g>
+    <polygon points="105,342 162,256 226,282 268,342" fill="url(#iceLight)"/>
+    <polygon points="162,256 226,282 204,342 148,342" fill="url(#iceBlue)"/>
+    <ellipse cx="186" cy="346" rx="84" ry="8" fill="#B6ECFF" opacity="0.35"/>
+  </g>
+
+  <!-- 漂浮蓝冰山 2（中右拱门蓝冰） -->
+  <g>
+    <polygon points="440,334 510,248 588,266 635,334" fill="url(#iceLight)"/>
+    <polygon points="510,248 588,266 565,334 495,334" fill="url(#iceBlue)"/>
+    <path d="M518 334 Q535 294 552 334 Z" fill="#2A7494"/>
+    <ellipse cx="538" cy="338" rx="96" ry="8" fill="#A5E5FF" opacity="0.32"/>
+  </g>
+
+  <!-- 小浮冰 -->
+  <polygon points="315,326 346,304 378,326" fill="#E6F8FF"/>
+  <polygon points="685,318 722,292 756,318" fill="#BCEBFF"/>
+
+  <!-- 钻石沙滩前景（黑沙 + 晶莹透亮钻石冰块） -->
+  <path d="M0 398 Q260 384 520 404 T800 392 L800 500 L0 500 Z" fill="#1D2328"/>
+  <path d="M0 404 Q260 392 520 412 T800 400" fill="none" stroke="#D9F4FF" stroke-width="4" opacity="0.72"/>
+
+  <!-- 沙滩上的钻石冰块 -->
+  <g>
+    <polygon points="135,455 158,424 196,432 208,458 164,468" fill="#DDF6FF" opacity="0.92"/>
+    <polygon points="158,424 196,432 178,458 152,452" fill="#82D5F5" opacity="0.82"/>
+    <polygon points="420,466 446,438 482,448 474,474 434,478" fill="#E8FAFF" opacity="0.9"/>
+    <polygon points="446,438 482,448 456,472" fill="#70CCF0" opacity="0.78"/>
+    <polygon points="610,446 632,424 662,434 654,454" fill="#DFF7FF" opacity="0.88"/>
+  </g>
+</svg>

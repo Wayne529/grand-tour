@@ -26,6 +26,7 @@ window.AudioEngine = (() => {
     turkey: { title: '🎵 土耳其 · 安纳托利亚乌德琴', bpm: 108 },
     japan: { title: '🎵 日本 · 筝与樱吹雪风铃', bpm: 96 },
     yunnan: { title: '🎵 云南 · 葫芦丝与彩云古筝', bpm: 98 },
+    iceland: { title: '🎵 冰岛 · 极光空灵弦乐与冰晶钢琴', bpm: 78 },
     action: { title: '🎵 迎风起飞 · 云端轻快变奏', bpm: 126 },
     result: { title: '🎵 日落明信片 · 治愈八音盒', bpm: 84 },
   };
@@ -239,6 +240,27 @@ window.AudioEngine = (() => {
       if (step % 2 === 0) playKoto(guzheng[(step / 2) % 8], 0.5, 0.11);
       if (step % 8 === 0) playDarbuka(true, 0.09);
       if (step % 8 === 4 || step % 8 === 6) playDarbuka(false, 0.06);
+    },
+
+    // 🇮🇸 冰岛 · 极光空灵弦乐与冰晶钢琴（北欧 Post-Rock / Ambient 氛围）
+    iceland(step) {
+      const chords = [
+        [52, 59, 64, 67], // Em9
+        [48, 55, 60, 64], // Cmaj7
+        [55, 62, 67, 71], // Gmaj7
+        [50, 57, 62, 66], // Dmaj7
+      ];
+      if (step % 8 === 0) playPadChord(chords[Math.floor(step / 8) % 4], 3.2, 0.14);
+
+      const crystal = [
+        79, null, null, 76, null, 74, null, null,
+        79, null, 83, null, 81, null, 76, null,
+        74, null, null, 71, null, 74, null, null,
+        78, null, 76, null, 74, null, null, null,
+      ];
+      const n = crystal[step % 32];
+      if (n) playKoto(n, 1.35, 0.11);
+      if (step % 16 === 6) playFlute(86, 1.2, 0.07);
     },
 
     // 🎈🪂 迎风起飞（高空热气球/滑翔伞/江之电/D400 明快节奏）

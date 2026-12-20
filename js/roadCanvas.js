@@ -104,6 +104,10 @@ window.RoadCanvas = class RoadCanvas {
       skyTop = '#3B8FD2'; skyBot = '#DDF2FA'; sunColor = '#FFF8D2';
     } else if (b === 'yn_snow') {
       skyTop = '#255EA6'; skyBot = '#F2D8C4'; sunColor = '#FFE082';
+    } else if (b === 'is_glacier') {
+      skyTop = '#2E5B7D'; skyBot = '#C9E7F2'; sunColor = '#FFF8DC';
+    } else if (b === 'is_aurora') {
+      skyTop = '#061121'; skyBot = '#193C52'; sunColor = '#D9F4FF'; isDusk = true;
     } else if (b === 'antalya_dusk') {
       skyTop = '#3B4D71'; skyBot = '#F1948A'; sunColor = '#FFD166'; isDusk = true;
     }
@@ -327,6 +331,60 @@ window.RoadCanvas = class RoadCanvas {
           ctx.fillStyle = flagCols[i % flagCols.length];
           ctx.fillRect(fx + 2.5, roadTop - 40, 14, 10);
         }
+      }
+    } else if (b === 'is_glacier' || b === 'is_aurora') {
+      // 冰岛专属两大地貌：瓦特纳冰川黑沙苔原 / 斯奈山极光夜空一号公路
+      if (b === 'is_aurora') {
+        // 舞动翡翠绿与紫罗兰极光带
+        ctx.save();
+        const ag = ctx.createLinearGradient(0, h * 0.06, w, h * 0.36);
+        ag.addColorStop(0, 'rgba(56, 249, 215, 0)');
+        ag.addColorStop(0.35, 'rgba(67, 233, 123, 0.65)');
+        ag.addColorStop(0.7, 'rgba(155, 107, 255, 0.45)');
+        ag.addColorStop(1, 'rgba(56, 249, 215, 0)');
+        ctx.fillStyle = ag;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.24);
+        for (let x = 0; x <= w + 24; x += 24) {
+          const wy = h * 0.20 + Math.sin(x * 0.014 + this.time * 1.4) * 16;
+          ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(w, h * 0.42);
+        ctx.lineTo(0, h * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      // 火山冰川雪峰
+      ctx.fillStyle = b === 'is_aurora' ? '#1B3144' : '#3C586E';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY + 12);
+      for (let x = 0; x <= w + 36; x += 36) {
+        const peak = Math.abs(Math.sin((x + this.offset * 0.14) * 0.015)) * 46 + 16;
+        ctx.lineTo(x, horizonY - peak);
+      }
+      ctx.lineTo(w, horizonY + 12);
+      ctx.closePath();
+      ctx.fill();
+      // 冰川蓝白雪冠
+      ctx.fillStyle = b === 'is_aurora' ? 'rgba(182, 238, 255, 0.45)' : 'rgba(235, 249, 255, 0.88)';
+      for (let i = 0; i < 4; i++) {
+        const px = ((w + 150) - ((this.offset * 0.14 + i * 160) % (w + 150))) - 50;
+        ctx.beginPath();
+        ctx.moveTo(px, horizonY - 56);
+        ctx.lineTo(px + 20, horizonY - 30);
+        ctx.lineTo(px - 20, horizonY - 30);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // 火山苔原与黑沙地貌
+      ctx.fillStyle = b === 'is_aurora' ? '#132431' : '#3A4A42';
+      ctx.fillRect(0, horizonY + 2, w, roadTop - horizonY);
+      // 冰岛经典黄色反光路桩
+      for (let i = 0; i < 6; i++) {
+        const px = ((w + 110) - ((this.offset * 0.92 + i * 95) % (w + 110))) - 30;
+        ctx.fillStyle = '#F6C85F';
+        ctx.fillRect(px, roadTop - 18, 3, 16);
       }
       for (let i = 0; i < 5; i++) {
         const tx = ((w + 120) - ((this.offset * 0.85 + i * 125) % (w + 120))) - 40;

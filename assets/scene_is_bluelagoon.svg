@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#355C7D"/>
+      <stop offset="55%" stop-color="#8FA9C0"/>
+      <stop offset="100%" stop-color="#F6D5C0"/>
+    </linearGradient>
+    <linearGradient id="lagoon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BE7F5"/>
+      <stop offset="50%" stop-color="#6DD5ED"/>
+      <stop offset="100%" stop-color="#48BFE3"/>
+    </linearGradient>
+    <filter id="steamBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 低垂极地暖阳 -->
+  <circle cx="620" cy="150" r="46" fill="#FFE8C2" opacity="0.65"/>
+  <circle cx="620" cy="150" r="24" fill="#FFF8E7" opacity="0.92"/>
+
+  <!-- 远方火山熔岩山脊 -->
+  <path d="M-20 265 L120 205 L240 245 L390 192 L540 238 L680 198 L820 250 L820 310 L-20 310 Z" fill="#3C4A57"/>
+  <path d="M-20 290 L180 248 L340 278 L520 242 L700 274 L820 256 L820 320 L-20 320 Z" fill="#2A343D"/>
+
+  <!-- 乳蓝色蓝湖地热温泉水面 -->
+  <rect x="0" y="290" width="800" height="210" fill="url(#lagoon)"/>
+  <ellipse cx="400" cy="365" rx="340" ry="44" fill="#D5FAFF" opacity="0.52"/>
+  <ellipse cx="320" cy="430" rx="220" ry="26" fill="#E8FDFF" opacity="0.45"/>
+
+  <!-- 袅袅地热蒸汽 -->
+  <g fill="#FFFFFF" filter="url(#steamBlur)">
+    <ellipse cx="180" cy="275" rx="95" ry="34" opacity="0.58"/>
+    <ellipse cx="380" cy="260" rx="135" ry="42" opacity="0.62"/>
+    <ellipse cx="590" cy="272" rx="115" ry="36" opacity="0.54"/>
+    <ellipse cx="460" cy="215" rx="90" ry="30" opacity="0.34"/>
+  </g>
+
+  <!-- 黑色火山玄武岩礁石岸边 + 栈桥 -->
+  <path d="M-10 345 Q75 318 155 348 Q125 380 85 398 L-10 415 Z" fill="#24292E"/>
+  <path d="M640 336 Q720 310 810 335 L810 418 Q715 398 655 372 Z" fill="#24292E"/>
+  <path d="M250 316 Q290 302 330 318 Q305 332 258 330 Z" fill="#2F363C"/>
+
+  <!-- 木质温泉小桥 -->
+  <path d="M510 348 Q565 316 622 348" fill="none" stroke="#5E4634" stroke-width="10" stroke-linecap="round"/>
+  <path d="M516 334 Q565 304 616 334" fill="none" stroke="#7A5C45" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- 前景黑色熔岩礁 -->
+  <path d="M0 448 Q95 432 175 466 L160 500 L0 500 Z" fill="#1C2126"/>
+  <path d="M615 462 Q710 434 800 452 L800 500 L600 500 Z" fill="#1C2126"/>
+</svg>

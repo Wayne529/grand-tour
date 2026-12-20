@@ -88,7 +88,7 @@
     Object.values(screens).forEach((el) => el.classList.remove('active'));
     screens[name].classList.add('active');
     if (name === 'drive') {
-      const destTrack = state.destination.id === 'japan' ? 'japan' : state.destination.id === 'yunnan' ? 'yunnan' : 'turkey';
+      const destTrack = ['japan', 'yunnan', 'iceland'].includes(state.destination.id) ? state.destination.id : 'turkey';
       SFX.setTrack(destTrack);
       if (!roadCanvas) {
         roadCanvas = new window.RoadCanvas(document.getElementById('road-canvas'));
@@ -100,7 +100,7 @@
     } else {
       if (roadCanvas) roadCanvas.stop();
       if (name === 'select' || name === 'pack') {
-        const bgTrack = state.destination.id === 'japan' ? 'japan' : state.destination.id === 'yunnan' ? 'yunnan' : 'home';
+        const bgTrack = ['japan', 'yunnan', 'iceland'].includes(state.destination.id) ? state.destination.id : 'home';
         SFX.setTrack(bgTrack, false);
       } else if (name === 'result') {
         SFX.setTrack('result', false);
@@ -140,7 +140,9 @@
           ? '🚃江之电 · 🏔️逆富士 · 🦌喂鹿'
           : dest.id === 'yunnan'
             ? '🌊洱海S弯 · ☸️香格里拉 · 🌅日照金山'
-            : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
+            : dest.id === 'iceland'
+              ? '🖤黑沙滩 · 🧊蓝冰河湖 · 🌌草帽山极光'
+              : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
         : (dest.highlights || []).slice(0, 2).join(' · ');
       const badgeText = isActive ? '✓ 当前选中' : isPlayable ? `${(dest.itineraryPool || []).length}大地点自由拼` : '敬请期待';
 
@@ -165,7 +167,7 @@
         state.destinationId = dest.id;
         state.destination = REGISTRY.getById(dest.id);
         state.plan = PLANNER.buildPlan(state.destination, { presetId: state.destination.presets[1]?.id });
-        SFX.setTrack(dest.id === 'japan' ? 'japan' : dest.id === 'yunnan' ? 'yunnan' : 'turkey', false);
+        SFX.setTrack(['japan', 'yunnan', 'iceland'].includes(dest.id) ? dest.id : 'turkey', false);
         renderDestinations();
         renderRoutePreview();
       });
@@ -1662,6 +1664,75 @@
       });
       return;
     }
+    if (ch.minigame === 'is_blacksand_photo') {
+      SFX.shutter();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runIcelandBlackSandPhotoGame(overlay, {
+        hasCamera: hasItem('camera'),
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          if (state.characterId === 'film_girl') bonusScore = Math.round(bonusScore * 1.1);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 维克黑沙滩海鹦玄武岩摄影（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'is_iceberg_kayak') {
+      SFX.awd(true);
+      SFX.setTrack('action', false);
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runIcelandIcebergGame(overlay, {
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          SFX.setTrack('iceland', false);
+          let bonusScore = res.score;
+          if (state.characterId === 'athlete') bonusScore = Math.round(bonusScore * 1.12);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 杰古沙龙冰河湖破冰航行（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'is_aurora_chase') {
+      SFX.shutter();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runIcelandAuroraGame(overlay, {
+        hasCamera: hasItem('camera'),
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          if (state.characterId === 'film_girl') bonusScore = Math.round(bonusScore * 1.15);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 草帽山追欧若拉极光大爆发（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
 
     if (ch.requireAwdOrAuto && !state.awd) {
       state.awd = true;
@@ -1742,7 +1813,12 @@
     }
 
     if (!victory) state.title = `${state.destination.country}佛系野营旅人`;
-    else if (state.destination.id === 'yunnan') {
+    else if (state.destination.id === 'iceland') {
+      if (state.photos.some((p) => p.id === 'is_aurora_ssr')) state.title = '草帽山欧若拉追光猎人';
+      else if (state.photos.length >= 4) state.title = '冰与火之歌摄影大师';
+      else if (state.awdUses >= 1 || state.awd) state.title = '冰岛 F 路四驱冰原行者';
+      else state.title = '一号公路北欧松弛漫游家';
+    } else if (state.destination.id === 'yunnan') {
       if (state.photos.some((p) => p.id === 'yn_meili_gold')) state.title = '梅里日照金山天选之子';
       else if (state.photos.length >= 4) state.title = '彩云之南雪山摄影大师';
       else if (state.awdUses >= 1 || state.awd) state.title = '滇藏线四驱雪山行者';
