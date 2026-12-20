@@ -80,16 +80,16 @@ window.GAME_DATA = (() => {
     },
     {
       id: 'athlete',
-      name: '时尚运动男',
-      nickname: '机能型男',
+      name: '运动男',
+      nickname: '硬核型男',
       category: 'human',
       categoryLabel: '人类',
-      tag: '户外潮搭',
-      icon: '🕶️',
+      tag: '寸头肌肉',
+      icon: '💪',
       bg: '#DCECEB',
-      accent: '#24313A',
-      handColor: '#F0C09B',
-      sleeveColor: '#F5F2EB',
+      accent: '#1F2E3D',
+      handColor: '#E5AE82',
+      sleeveColor: '#1F2E3D',
       perkText: '体能拉满 · 户外项目 +8😊',
     },
     {
@@ -595,45 +595,53 @@ window.GAME_DATA = (() => {
     } else if (c.id === 'athlete') {
       defs = `
         <linearGradient id="${uid}_bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#E7F4F3"/><stop offset="100%" stop-color="#CBE2E0"/>
+          <stop offset="0%" stop-color="#E6F4F3"/><stop offset="100%" stop-color="#C5DFDD"/>
         </linearGradient>
         <linearGradient id="${uid}_skin" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#F7CEA9"/><stop offset="100%" stop-color="#E4AC80"/>
+          <stop offset="0%" stop-color="#F2C096"/><stop offset="100%" stop-color="#D99B6C"/>
         </linearGradient>
-        <linearGradient id="${uid}_visor" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#1E3446" stop-opacity="0.86"/><stop offset="50%" stop-color="#152330" stop-opacity="0.92"/><stop offset="100%" stop-color="#284A5E" stop-opacity="0.84"/>
+        <linearGradient id="${uid}_arm" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F0BC90"/><stop offset="60%" stop-color="#DC9E6F"/><stop offset="100%" stop-color="#C48354"/>
+        </linearGradient>
+        <linearGradient id="${uid}_tee" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#273A4D"/><stop offset="100%" stop-color="#172330"/>
         </linearGradient>
       `;
       inner = `
-        <!-- 宽肩 Gorpcore 潮男穿搭：米白 × 曜石灰拼色机能冲锋衣 + 落日橙拉链 + 斜挎胸包 -->
-        <path d="M13 80 C15 61, 27 55, 44 55 C61 55, 73 61, 75 80 Z" fill="#F6F3EC" stroke="#232B33" stroke-width="1.2"/>
-        <path d="M13 80 C15 62, 23 57, 32 56 L30 80 Z" fill="#232B33"/>
-        <path d="M75 80 C73 62, 65 57, 56 56 L58 80 Z" fill="#232B33"/>
-        <path d="M35 53 L44 59.5 L53 53 L52 62.5 L44 65.5 L36 62.5 Z" fill="#232B33"/>
-        <line x1="44" y1="59.5" x2="44" y2="77" stroke="#E86A33" stroke-width="2.3" stroke-linecap="round"/>
-        <path d="M26 57 L60 80" stroke="#1B2229" stroke-width="5.2" stroke-linecap="round"/>
-        <rect x="40" y="65" width="6.5" height="4.5" rx="1.2" transform="rotate(33 43 67)" fill="#E86A33"/>
-        <!-- 阳光修长脖颈 + 无线运动耳机 -->
-        <path d="M38.5 48 L49.5 48 L49.5 58 Q44 61 38.5 58 Z" fill="#DDA379"/>
-        <ellipse cx="28.5" cy="39.5" rx="3" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="0.9"/>
-        <ellipse cx="59.5" cy="39.5" rx="3" ry="4.5" fill="#EBB991" stroke="#A6744E" stroke-width="0.9"/>
-        <circle cx="59.5" cy="41" r="1.5" fill="#FFFDF8"/>
-        <!-- 雕塑感帅气下颌线 -->
-        <path d="M29.5 34 C29.5 21.5, 58.5 21.5, 58.5 34 C58.5 43.5, 52.8 52.2, 44 53.2 C35.2 52.2, 29.5 43.5, 29.5 34 Z" fill="url(#${uid}_skin)" stroke="#AA7752" stroke-width="1.1"/>
-        <!-- 层次感立体偏分背头 + 银灰光泽发丝 -->
-        <path d="M28 36 C26.5 24, 31 13.5, 44.5 13 C56.5 12.8, 62 20.5, 60 36 C58.5 29, 56 25.5, 51 24.5 C45 23.5, 38 25, 32.5 28 C30 29.5, 29 32.5, 28 36 Z" fill="#1A1F26"/>
-        <path d="M34 19.5 C40.5 15, 50 15.5, 56 20.8" fill="none" stroke="#4D5A68" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M38.5 22.8 C44 20.5, 50 21, 53.5 23.8" fill="none" stroke="#3B4754" stroke-width="1.2" stroke-linecap="round"/>
-        <!-- 利落剑眉若隐若现于风镜上方 -->
-        <path d="M32 32.2 Q36.5 30.8 41 32" fill="none" stroke="#1E232A" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M47 32 Q51.5 30.8 56 32.2" fill="none" stroke="#1E232A" stroke-width="1.7" stroke-linecap="round"/>
-        <!-- 半透冰蓝炫彩一体运动墨镜 -->
-        <path d="M29.5 34 C34.5 32.2, 53.5 32.2, 58.5 34 L57.4 39.8 C54.5 42.2, 47.6 41.8, 45.2 39.2 L44 38.2 L42.8 39.2 C40.4 41.8, 33.5 42.2, 30.6 39.8 Z" fill="url(#${uid}_visor)" stroke="#2F4152" stroke-width="1.15"/>
-        <path d="M33 35.4 L38.5 39.5 M48.2 35 L53.8 39.2" stroke="#8CE4FF" stroke-width="1.8" stroke-linecap="round" opacity="0.88"/>
-        <path d="M31.5 34.3 Q44 33 56.5 34.3" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.95"/>
-        <!-- 立体挺鼻与阳光自信挑唇笑 -->
-        <path d="M44 41 L43.6 43.4 L45.2 43.6" fill="none" stroke="#B8815B" stroke-width="1.1" stroke-linecap="round"/>
-        <path d="M39.5 46.8 Q44.8 49.8 49.5 46.2" fill="none" stroke="#854F32" stroke-width="1.65" stroke-linecap="round"/>
+        <!-- 结实小麦色三角肌与二头肌手臂（短袖裸露肌肉线条） -->
+        <path d="M9 80 C9 66, 15 58, 25 57 L28 80 Z" fill="url(#${uid}_arm)" stroke="#A66D45" stroke-width="1"/>
+        <path d="M16 64 C13 69, 14 75, 18 79" fill="none" stroke="#B6794F" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M18 63 C20 66, 20 71, 18 74" fill="none" stroke="#FAD4B2" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+        <path d="M79 80 C79 66, 73 58, 63 57 L60 80 Z" fill="url(#${uid}_arm)" stroke="#A66D45" stroke-width="1"/>
+        <path d="M72 64 C75 69, 74 75, 70 79" fill="none" stroke="#B6794F" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M70 63 C68 66, 68 71, 70 74" fill="none" stroke="#FAD4B2" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+        <!-- 紧身速干运动短袖 T 恤（宽肩 + 胸肌暗影 + 活力橙滚边） -->
+        <path d="M21 63 C24 55, 32 53, 44 53 C56 53, 64 55, 67 63 L64 67 L62 80 L26 80 L24 67 Z" fill="url(#${uid}_tee)" stroke="#121B24" stroke-width="1.15"/>
+        <path d="M21 63 L25 68 M67 63 L63 68" stroke="#E86A33" stroke-width="2" stroke-linecap="round"/>
+        <path d="M31 66 Q37.5 70.5 43.2 66.5 M44.8 66.5 Q50.5 70.5 57 66" fill="none" stroke="#3B536B" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+        <!-- 圆领口 + 粗壮健硕脖颈与锁骨 -->
+        <path d="M35.5 53 Q44 61 52.5 53 Z" fill="#D59566"/>
+        <path d="M37 46 L51 46 L51 56 Q44 59.5 37 56 Z" fill="#D59566"/>
+        <path d="M35.5 53 Q44 61 52.5 53" fill="none" stroke="#E86A33" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- 硬朗双耳 -->
+        <ellipse cx="29" cy="37.5" rx="2.9" ry="4.4" fill="#E3AA7E" stroke="#A66D45" stroke-width="0.95"/>
+        <ellipse cx="59" cy="37.5" rx="2.9" ry="4.4" fill="#E3AA7E" stroke="#A66D45" stroke-width="0.95"/>
+        <!-- 雕塑感硬朗方下颌脸庞 -->
+        <path d="M30 33 C30 20.5, 58 20.5, 58 33 C58 42.5, 53 50.8, 44 51.8 C35 50.8, 30 42.5, 30 33 Z" fill="url(#${uid}_skin)" stroke="#A66D45" stroke-width="1.1"/>
+        <!-- 利落短寸头（贴合头型平寸 + 两侧清爽渐变青茬） -->
+        <path d="M29.5 31 C29.5 18.5, 35.5 15.5, 44 15.5 C52.5 15.5, 58.5 18.5, 58.5 31 C57.2 26.5, 55.2 24.5, 51.5 24 L36.5 24 C32.8 24.5, 30.8 26.5, 29.5 31 Z" fill="#1D232A"/>
+        <path d="M30 31.5 L30.8 26.8 M58 31.5 L57.2 26.8" stroke="#3D4854" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+        <path d="M35 19.5 Q44 17.5 53 19.5" fill="none" stroke="#45515E" stroke-width="1.4" stroke-dasharray="2 2.5" stroke-linecap="round" opacity="0.7"/>
+        <!-- 浓密剑眉 + 炯炯有神深眸（无遮挡阳光帅气） -->
+        <path d="M33 32.5 Q36.8 30.8 40.8 32.2" fill="none" stroke="#1C2128" stroke-width="2" stroke-linecap="round"/>
+        <path d="M47.2 32.2 Q51.2 30.8 55 32.5" fill="none" stroke="#1C2128" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="37" cy="36.8" rx="2.1" ry="2.2" fill="#1B2128"/>
+        <circle cx="37.6" cy="36.1" r="0.85" fill="#FFFFFF"/>
+        <ellipse cx="51" cy="36.8" rx="2.1" ry="2.2" fill="#1B2128"/>
+        <circle cx="51.6" cy="36.1" r="0.85" fill="#FFFFFF"/>
+        <!-- 立体挺鼻 + 爽朗自信笑 -->
+        <path d="M44 38.5 L43.5 41.8 L45.4 42" fill="none" stroke="#A66D45" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M39.2 45.2 Q44.2 48.6 49.2 45" fill="none" stroke="#7A4528" stroke-width="1.7" stroke-linecap="round"/>
       `;
     } else {
       defs = `
@@ -708,7 +716,7 @@ window.GAME_DATA = (() => {
         panda: { coat: '#262A2E', pants: '#262A2E', scarf: '#E05A47' },
         shiba: { coat: '#DF9342', pants: '#8C4E19', scarf: '#D94B3D' },
         coder: { coat: '#2F4D6D', pants: '#262E38', scarf: '#4D7A67' },
-        athlete: { coat: '#F5F2EB', pants: '#252D35', scarf: '#252D35' },
+        athlete: { coat: '#1F2E3D', pants: '#222A33', scarf: 'none' },
         film_girl: { coat: '#FFF3E0', pants: '#5C4B3B', scarf: '#E05A47' },
       };
       const o = outfitMap[id] || outfitMap.capybara;
@@ -739,16 +747,18 @@ window.GAME_DATA = (() => {
         ctx.moveTo(-14, -4); ctx.lineTo(14, -4);
         ctx.stroke();
       } else if (id === 'athlete') {
-        // 拼色机能冲锋衣拉链 + 斜挎胸包带
-        ctx.strokeStyle = '#E86A33';
-        ctx.lineWidth = 2.2;
+        // 紧身深蓝运动短袖胸肌线条 + 活力橙袖口滚边
+        ctx.strokeStyle = '#3B556E';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(0, -19); ctx.lineTo(0, 6);
+        ctx.moveTo(-10, -8); ctx.quadraticCurveTo(-5, -4, -1, -7);
+        ctx.moveTo(1, -7); ctx.quadraticCurveTo(5, -4, 10, -8);
         ctx.stroke();
-        ctx.strokeStyle = '#252D35';
-        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#E86A33';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-12, -17); ctx.lineTo(12, 11);
+        ctx.moveTo(-16, -15); ctx.lineTo(-16, -9);
+        ctx.moveTo(16, -15); ctx.lineTo(16, -9);
         ctx.stroke();
       } else if (id === 'film_girl') {
         ctx.fillStyle = '#2E3439';
@@ -761,9 +771,9 @@ window.GAME_DATA = (() => {
         ctx.fill();
       }
 
-      // 手臂（欢呼/比耶举起）
-      ctx.strokeStyle = o.coat;
-      ctx.lineWidth = 6.5;
+      // 手臂（运动男为短袖裸露结实肌肉臂，其余为外套袖）
+      ctx.strokeStyle = id === 'athlete' ? '#E3AA7E' : o.coat;
+      ctx.lineWidth = id === 'athlete' ? 8.2 : 6.5;
       ctx.lineCap = 'round';
       if (cheer) {
         ctx.beginPath();
@@ -777,16 +787,18 @@ window.GAME_DATA = (() => {
         ctx.stroke();
       }
 
-      // 飘扬围巾/领巾
-      ctx.fillStyle = o.scarf;
-      ctx.beginPath();
-      ctx.roundRect(-13, -22, 26, 7, 3);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(10, -18);
-      ctx.quadraticCurveTo(24, -15 + wave, 29, -6 + wave);
-      ctx.quadraticCurveTo(17, -7, 10, -13);
-      ctx.fill();
+      // 飘扬围巾/领巾（短袖运动男不围围巾，露清爽圆领）
+      if (o.scarf !== 'none') {
+        ctx.fillStyle = o.scarf;
+        ctx.beginPath();
+        ctx.roundRect(-13, -22, 26, 7, 3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(10, -18);
+        ctx.quadraticCurveTo(24, -15 + wave, 29, -6 + wave);
+        ctx.quadraticCurveTo(17, -7, 10, -13);
+        ctx.fill();
+      }
 
       // 在顶部画头
       ctx.translate(0, -33);
@@ -855,29 +867,28 @@ window.GAME_DATA = (() => {
       ctx.strokeStyle = '#9C6550'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(0, 4.8, 2.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     } else if (id === 'athlete') {
-      ctx.fillStyle = '#F2C49E';
+      // 寸头肌肉运动男头像
+      ctx.fillStyle = '#EAB58A';
       ctx.beginPath();
-      ctx.ellipse(0, 0.5, 11.4, 12.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0.5, 11.4, 12.4, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#1A1F26';
+      // 利落平寸头
+      ctx.fillStyle = '#1C2229';
       ctx.beginPath();
-      ctx.moveTo(-12, -2);
-      ctx.quadraticCurveTo(-13, -15.5, 0, -16);
-      ctx.quadraticCurveTo(13, -15.5, 12, -2);
-      ctx.quadraticCurveTo(6, -8.5, -12, -2);
+      ctx.arc(0, -3.5, 11.6, Math.PI * 1.02, Math.PI * 1.98);
+      ctx.lineTo(10.5, -5.8);
+      ctx.lineTo(-10.5, -5.8);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = 'rgba(22, 35, 48, 0.9)';
-      ctx.beginPath();
-      ctx.roundRect(-11, -4.5, 22, 5.8, 3);
-      ctx.fill();
-      ctx.strokeStyle = '#8CE4FF';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-8, -3); ctx.lineTo(-4, 0.2);
-      ctx.moveTo(3, -3); ctx.lineTo(7, 0.2);
-      ctx.stroke();
-      ctx.strokeStyle = '#854F32'; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.arc(0.4, 4.5, 3, 0.12 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+      // 浓密剑眉与深眸
+      ctx.strokeStyle = '#1C2229'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-7.8, -3.2); ctx.lineTo(-2.6, -3.4); ctx.moveTo(2.6, -3.4); ctx.lineTo(7.8, -3.2); ctx.stroke();
+      ctx.fillStyle = '#1B2128';
+      ctx.beginPath(); ctx.arc(-5.2, -0.4, 1.6, 0, Math.PI * 2); ctx.arc(5.2, -0.4, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(-4.7, -0.9, 0.6, 0, Math.PI * 2); ctx.arc(5.7, -0.9, 0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#7A4528'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0.3, 4.4, 3, 0.12 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     } else {
       ctx.fillStyle = '#5C3426';
       ctx.beginPath(); ctx.ellipse(0, 2, 14, 14.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -1025,7 +1036,7 @@ window.GAME_DATA = (() => {
       panda: { coat: '#262A2E', pants: '#262A2E', scarf: '#E05A47' },
       shiba: { coat: '#DF9342', pants: '#8C4E19', scarf: '#D94B3D' },
       coder: { coat: '#2F4D6D', pants: '#262E38', scarf: '#4D7A67' },
-      athlete: { coat: '#F5F2EB', pants: '#252D35', scarf: '#252D35' },
+      athlete: { coat: '#1F2E3D', pants: '#222A33', scarf: 'none' },
       film_girl: { coat: '#FFF3E0', pants: '#5C4B3B', scarf: '#E05A47' },
     };
     const o = outfitMap[id] || outfitMap.capybara;
@@ -1068,10 +1079,10 @@ window.GAME_DATA = (() => {
         <line x1="-1.5" y1="-0.5" x2="1.5" y2="-0.5" stroke="#1E242B" stroke-width="1.6"/>`;
     } else if (id === 'athlete') {
       headSvg = `
-        <ellipse cx="0" cy="0.5" rx="11.5" ry="12.5" fill="#F0C09B" stroke="#A6744E" stroke-width="1"/>
-        <path d="M-12 -2 Q-13 -15 0 -15.5 Q13 -15 12 -2 Q6 -8 -12 -2 Z" fill="#1D2228"/>
-        <rect x="-11" y="-4.5" width="22" height="6" rx="3" fill="#16212B"/>
-        <path d="M-8 -3 L-4 0.2 M3 -3 L7 0.2" stroke="#7AD9F5" stroke-width="1.4" stroke-linecap="round"/>`;
+        <ellipse cx="0" cy="0.5" rx="11.4" ry="12.2" fill="#EAB58A" stroke="#A66D45" stroke-width="1"/>
+        <path d="M-11.2 -4 C-11 -13, 11 -13, 11.2 -4 L9.5 -6.5 L-9.5 -6.5 Z" fill="#1C2229"/>
+        <path d="M-7.5 -3 L-2.5 -3.3 M2.5 -3.3 L7.5 -3" stroke="#1C2229" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="-5" cy="-0.4" r="1.5" fill="#1B2128"/><circle cx="5" cy="-0.4" r="1.5" fill="#1B2128"/>`;
     } else {
       headSvg = `
         <circle cx="0" cy="1" r="13.5" fill="#5C3828"/>
@@ -1081,9 +1092,11 @@ window.GAME_DATA = (() => {
         <circle cx="4.5" cy="0" r="1.5" fill="#2C2220"/>`;
     }
 
+    const armCol = id === 'athlete' ? '#E3AA7E' : o.coat;
+    const armW = id === 'athlete' ? '8' : '6.5';
     const armsSvg = spot.cheer
-      ? `<path d="M-15 -14 L-27 -36 M15 -14 L27 -36" stroke="${o.coat}" stroke-width="6.5" stroke-linecap="round"/>`
-      : `<path d="M-15 -10 L-23 3 M15 -10 L23 3" stroke="${o.coat}" stroke-width="6.5" stroke-linecap="round"/>`;
+      ? `<path d="M-15 -14 L-27 -36 M15 -14 L27 -36" stroke="${armCol}" stroke-width="${armW}" stroke-linecap="round"/>`
+      : `<path d="M-15 -10 L-23 3 M15 -10 L23 3" stroke="${armCol}" stroke-width="${armW}" stroke-linecap="round"/>`;
 
     let propSvg = '';
     if (spot.prop === 'umbrella') {
@@ -1101,7 +1114,7 @@ window.GAME_DATA = (() => {
       id === 'coder'
         ? `<path d="M-7 -18 L-7 12 M7 -18 L7 12 M-14 -4 L14 -4" stroke="#6FA38D" stroke-width="1.6"/>`
         : id === 'athlete'
-          ? `<line x1="0" y1="-19" x2="0" y2="6" stroke="#E86A33" stroke-width="2.2"/><line x1="-12" y1="-17" x2="12" y2="11" stroke="#252D35" stroke-width="3.5" stroke-linecap="round"/>`
+          ? `<path d="M-10 -8 Q-5 -4 -1 -7 M1 -7 Q5 -4 10 -8" fill="none" stroke="#3B556E" stroke-width="1.6" stroke-linecap="round"/><line x1="-16" y1="-15" x2="-16" y2="-9" stroke="#E86A33" stroke-width="2"/><line x1="16" y1="-15" x2="16" y2="-9" stroke="#E86A33" stroke-width="2"/>`
           : id === 'film_girl'
             ? `<rect x="-7" y="-7" width="14" height="9" rx="2" fill="#2E3439"/><circle cx="0" cy="-2.5" r="2.5" fill="#70A9C7"/>`
             : '';
@@ -1115,8 +1128,7 @@ window.GAME_DATA = (() => {
           ${armsSvg}
           <rect x="-16" y="-20" width="32" height="34" rx="8" fill="${o.coat}" stroke="rgba(30,30,30,0.45)" stroke-width="1.4"/>
           ${detailSvg}
-          <rect x="-13" y="-22" width="26" height="7" rx="3" fill="${o.scarf}"/>
-          <path d="M10 -18 Q24 -13 29 -4 Q17 -7 10 -13 Z" fill="${o.scarf}"/>
+          ${o.scarf !== 'none' ? `<rect x="-13" y="-22" width="26" height="7" rx="3" fill="${o.scarf}"/><path d="M10 -18 Q24 -13 29 -4 Q17 -7 10 -13 Z" fill="${o.scarf}"/>` : ''}
           <g transform="translate(0, -33) scale(0.92)">${headSvg}</g>
           ${propSvg}
         </g>
@@ -1157,10 +1169,9 @@ window.GAME_DATA = (() => {
     if (id === 'athlete') {
       return `
         <g transform="translate(114, 36)">
-          <ellipse cx="9" cy="7.8" rx="5.5" ry="6" fill="#F0C09B"/>
-          <path d="M3.5 6.5 C3.5 0, 14.5 0, 14.8 5.8 C11.5 3, 6.5 3.5, 3.5 6.5 Z" fill="#1D2228"/>
-          <rect x="8.8" y="5" width="7.8" height="3.2" rx="1.6" fill="#16212B"/>
-          <line x1="11" y1="5.8" x2="14.5" y2="7.4" stroke="#7AD9F5" stroke-width="0.9" stroke-linecap="round"/>
+          <ellipse cx="9" cy="7.8" rx="5.5" ry="5.8" fill="#EAB58A"/>
+          <path d="M3.6 5.6 C3.8 1, 14.2 1, 14.4 5.6 L13.2 4.2 L4.8 4.2 Z" fill="#1C2229"/>
+          <circle cx="12.2" cy="7.2" r="1.1" fill="#1B2128"/>
         </g>`;
     }
     if (id === 'film_girl') {
