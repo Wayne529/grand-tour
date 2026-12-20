@@ -34,6 +34,7 @@ window.GAME_DATA = (() => {
       accent: '#8C5A32',
       handColor: '#B57C4C',
       sleeveColor: '#3D6B59',
+      avatarImage: 'assets/char_capybara.jpg',
       perkText: '天生松弛 · 心情损耗 -15%',
     },
     {
@@ -76,6 +77,7 @@ window.GAME_DATA = (() => {
       accent: '#2C4A6E',
       handColor: '#F5CFB3',
       sleeveColor: '#2F4D6D',
+      avatarImage: 'assets/char_coder.jpg',
       perkText: '路线最优 · 长途省油 +8%',
     },
     {
@@ -432,7 +434,7 @@ window.GAME_DATA = (() => {
   CHARACTERS.forEach((c) => {
     if (!c.avatarImage) return;
     const im = new Image();
-    im.src = `${c.avatarImage}?v=20261220h`;
+    im.src = `${c.avatarImage}?v=20261220i`;
     CHAR_AVATAR_IMGS[c.id] = im;
   });
 
@@ -440,7 +442,7 @@ window.GAME_DATA = (() => {
   function getCharacterSVG(charId) {
     const c = CHARACTERS.find((item) => item.id === charId) || CHARACTERS[0];
     if (c.avatarImage) {
-      return `<img src="${c.avatarImage}?v=20261220h" alt="${c.name}" class="char-avatar-svg char-avatar-img" />`;
+      return `<img src="${c.avatarImage}?v=20261220i" alt="${c.name}" class="char-avatar-svg char-avatar-img" />`;
     }
     const uid = `av_${c.id}`;
     let defs = '';
@@ -842,6 +844,19 @@ window.GAME_DATA = (() => {
       // 在顶部画头
       ctx.translate(0, -33);
       ctx.scale(0.92, 0.92);
+    }
+
+    // 优先在圆形徽章/头像模式下渲染精绘头像图（支持所有已配置 avatarImage 的主角）
+    const avImg = CHAR_AVATAR_IMGS[id];
+    if (mode === 'head' && avImg && avImg.complete && avImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, -1, 14.8, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(avImg, -16, -17, 32, 32);
+      ctx.restore();
+      ctx.restore();
+      return;
     }
 
     // 头部绘制（基准半径 ~14px，同步软萌动物腮红高光 & 帅气美丽五官）
