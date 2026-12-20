@@ -595,53 +595,79 @@ window.GAME_DATA = (() => {
     } else if (c.id === 'athlete') {
       defs = `
         <linearGradient id="${uid}_bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#E6F4F3"/><stop offset="100%" stop-color="#C5DFDD"/>
+          <stop offset="0%" stop-color="#E8F3F5"/><stop offset="100%" stop-color="#C6DCE0"/>
         </linearGradient>
         <linearGradient id="${uid}_skin" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#F2C096"/><stop offset="100%" stop-color="#D99B6C"/>
+          <stop offset="0%" stop-color="#F6C8A0"/><stop offset="100%" stop-color="#DF9F70"/>
         </linearGradient>
         <linearGradient id="${uid}_arm" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#F0BC90"/><stop offset="60%" stop-color="#DC9E6F"/><stop offset="100%" stop-color="#C48354"/>
+          <stop offset="0%" stop-color="#F1BC92"/><stop offset="65%" stop-color="#DC9B6B"/><stop offset="100%" stop-color="#C28052"/>
         </linearGradient>
         <linearGradient id="${uid}_tee" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#273A4D"/><stop offset="100%" stop-color="#172330"/>
+          <stop offset="0%" stop-color="#2A3E52"/><stop offset="55%" stop-color="#1E2E3D"/><stop offset="100%" stop-color="#14202B"/>
+        </linearGradient>
+        <linearGradient id="${uid}_hair" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#2B343E"/><stop offset="100%" stop-color="#171C22"/>
         </linearGradient>
       `;
       inner = `
-        <!-- 结实小麦色三角肌与二头肌手臂（短袖裸露肌肉线条） -->
-        <path d="M9 80 C9 66, 15 58, 25 57 L28 80 Z" fill="url(#${uid}_arm)" stroke="#A66D45" stroke-width="1"/>
-        <path d="M16 64 C13 69, 14 75, 18 79" fill="none" stroke="#B6794F" stroke-width="1.3" stroke-linecap="round"/>
-        <path d="M18 63 C20 66, 20 71, 18 74" fill="none" stroke="#FAD4B2" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
-        <path d="M79 80 C79 66, 73 58, 63 57 L60 80 Z" fill="url(#${uid}_arm)" stroke="#A66D45" stroke-width="1"/>
-        <path d="M72 64 C75 69, 74 75, 70 79" fill="none" stroke="#B6794F" stroke-width="1.3" stroke-linecap="round"/>
-        <path d="M70 63 C68 66, 68 71, 70 74" fill="none" stroke="#FAD4B2" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
-        <!-- 紧身速干运动短袖 T 恤（宽肩 + 胸肌暗影 + 活力橙滚边） -->
-        <path d="M21 63 C24 55, 32 53, 44 53 C56 53, 64 55, 67 63 L64 67 L62 80 L26 80 L24 67 Z" fill="url(#${uid}_tee)" stroke="#121B24" stroke-width="1.15"/>
-        <path d="M21 63 L25 68 M67 63 L63 68" stroke="#E86A33" stroke-width="2" stroke-linecap="round"/>
-        <path d="M31 66 Q37.5 70.5 43.2 66.5 M44.8 66.5 Q50.5 70.5 57 66" fill="none" stroke="#3B536B" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
-        <!-- 圆领口 + 粗壮健硕脖颈与锁骨 -->
-        <path d="M35.5 53 Q44 61 52.5 53 Z" fill="#D59566"/>
-        <path d="M37 46 L51 46 L51 56 Q44 59.5 37 56 Z" fill="#D59566"/>
-        <path d="M35.5 53 Q44 61 52.5 53" fill="none" stroke="#E86A33" stroke-width="1.4" stroke-linecap="round"/>
-        <!-- 硬朗双耳 -->
-        <ellipse cx="29" cy="37.5" rx="2.9" ry="4.4" fill="#E3AA7E" stroke="#A66D45" stroke-width="0.95"/>
-        <ellipse cx="59" cy="37.5" rx="2.9" ry="4.4" fill="#E3AA7E" stroke="#A66D45" stroke-width="0.95"/>
-        <!-- 雕塑感硬朗方下颌脸庞 -->
-        <path d="M30 33 C30 20.5, 58 20.5, 58 33 C58 42.5, 53 50.8, 44 51.8 C35 50.8, 30 42.5, 30 33 Z" fill="url(#${uid}_skin)" stroke="#A66D45" stroke-width="1.1"/>
-        <!-- 利落短寸头（贴合头型平寸 + 两侧清爽渐变青茬） -->
-        <path d="M29.5 31 C29.5 18.5, 35.5 15.5, 44 15.5 C52.5 15.5, 58.5 18.5, 58.5 31 C57.2 26.5, 55.2 24.5, 51.5 24 L36.5 24 C32.8 24.5, 30.8 26.5, 29.5 31 Z" fill="#1D232A"/>
-        <path d="M30 31.5 L30.8 26.8 M58 31.5 L57.2 26.8" stroke="#3D4854" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
-        <path d="M35 19.5 Q44 17.5 53 19.5" fill="none" stroke="#45515E" stroke-width="1.4" stroke-dasharray="2 2.5" stroke-linecap="round" opacity="0.7"/>
-        <!-- 浓密剑眉 + 炯炯有神深眸（无遮挡阳光帅气） -->
-        <path d="M33 32.5 Q36.8 30.8 40.8 32.2" fill="none" stroke="#1C2128" stroke-width="2" stroke-linecap="round"/>
-        <path d="M47.2 32.2 Q51.2 30.8 55 32.5" fill="none" stroke="#1C2128" stroke-width="2" stroke-linecap="round"/>
-        <ellipse cx="37" cy="36.8" rx="2.1" ry="2.2" fill="#1B2128"/>
-        <circle cx="37.6" cy="36.1" r="0.85" fill="#FFFFFF"/>
-        <ellipse cx="51" cy="36.8" rx="2.1" ry="2.2" fill="#1B2128"/>
-        <circle cx="51.6" cy="36.1" r="0.85" fill="#FFFFFF"/>
-        <!-- 立体挺鼻 + 爽朗自信笑 -->
-        <path d="M44 38.5 L43.5 41.8 L45.4 42" fill="none" stroke="#A66D45" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M39.2 45.2 Q44.2 48.6 49.2 45" fill="none" stroke="#7A4528" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- 自然衔接短袖袖口的结实小麦色上臂与二头肌（比例协调、袖口紧贴臂肌） -->
+        <path d="M12 69 C9.5 72.5, 9.5 76.8, 11.2 80 L24 80 L23.5 69 Z" fill="url(#${uid}_arm)" stroke="#A66D45" stroke-width="0.95"/>
+        <path d="M15.5 71.5 C13.5 74.5, 13.8 77.5, 16 79.8" fill="none" stroke="#B4764B" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M18.2 71.2 C19.5 73.8, 19.2 76.6, 18 78.6" fill="none" stroke="#FCD7B6" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+
+        <path d="M76 69 C78.5 72.5, 78.5 76.8, 76.8 80 L64 80 L64.5 69 Z" fill="url(#${uid}_arm)" stroke="#A66D45" stroke-width="0.95"/>
+        <path d="M72.5 71.5 C74.5 74.5, 74.2 77.5, 72 79.8" fill="none" stroke="#B4764B" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M69.8 71.2 C68.5 73.8, 68.8 76.6, 70 78.6" fill="none" stroke="#FCD7B6" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+
+        <!-- 一体剪裁宽肩修身运动短袖 T 恤（肩线流畅包裹三角肌 + 精致运动袖口边） -->
+        <path d="M12 69 C14.5 59.5, 23 55.2, 35 54.5 L53 54.5 C65 55.2, 73.5 59.5, 76 69 L65 71.8 L63.2 80 L24.8 80 L23 71.8 Z" fill="url(#${uid}_tee)" stroke="#121C26" stroke-width="1.1"/>
+        <!-- 肩部立体高光与胸肌微暗影（自然挺拔不生硬） -->
+        <path d="M17 61.5 Q24.5 57.5 33 56.8 M71 61.5 Q63.5 57.5 55 56.8" fill="none" stroke="#4D6A85" stroke-width="1.35" stroke-linecap="round" opacity="0.68"/>
+        <path d="M31.5 67.5 Q37.8 71 43.2 68 M44.8 68 Q50.2 71 56.5 67.5" fill="none" stroke="#364F66" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
+        <!-- 短袖袖口细滚边 -->
+        <path d="M12.2 68.5 L23.2 71.3 M75.8 68.5 L64.8 71.3" stroke="#E86A33" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- 简约左胸运动徽标 -->
+        <path d="M51 62.5 L55.5 62.5 M52.2 64.6 L55.5 64.6" stroke="#E86A33" stroke-width="1.3" stroke-linecap="round"/>
+
+        <!-- 挺拔脖颈 + 锁骨微光 + 贴合圆领 -->
+        <path d="M35.5 54.5 Q44 62.5 52.5 54.5 Z" fill="#D99B6C"/>
+        <path d="M38 46.5 L50 46.5 L50 56.5 Q44 60 38 56.5 Z" fill="#D99B6C"/>
+        <path d="M39.2 49.5 Q44 52.5 48.8 49.5" fill="none" stroke="#BD7F54" stroke-width="1" opacity="0.65"/>
+        <path d="M34.8 54.5 Q44 63.2 53.2 54.5" fill="none" stroke="#3E5870" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- 精致轮廓双耳 -->
+        <ellipse cx="30.8" cy="36.8" rx="2.6" ry="4.2" fill="#E8B288" stroke="#A66D45" stroke-width="0.9"/>
+        <ellipse cx="57.2" cy="36.8" rx="2.6" ry="4.2" fill="#E8B288" stroke="#A66D45" stroke-width="0.9"/>
+
+        <!-- 帅气修长雕塑感下颌线 -->
+        <path d="M31.5 33.5 C31.5 21, 56.5 21, 56.5 33.5 C56.5 42.5, 51.6 49.6, 44 51 C36.4 49.6, 31.5 42.5, 31.5 33.5 Z" fill="url(#${uid}_skin)" stroke="#AD744C" stroke-width="1"/>
+
+        <!-- 帅气立体渐变短寸头（贴合头骨弧度 + 自然微弯发际线 + 两侧清爽渐变鬓角） -->
+        <path d="M31 32.5 C30.6 21, 35.2 15.8, 44 15.8 C52.8 15.8, 57.4 21, 57 32.5 C55.8 27.5, 54.2 24.4, 51.4 23.6 C48.2 22.8, 46.2 24.2, 44 24.2 C41.8 24.2, 39.8 22.8, 36.6 23.6 C33.8 24.4, 32.2 27.5, 31 32.5 Z" fill="url(#${uid}_hair)"/>
+        <!-- 两侧清爽渐变短茬与头顶立体发丝高光 -->
+        <path d="M31.4 33 L32.2 27.5 M56.6 33 L55.8 27.5" stroke="#4D5A68" stroke-width="1.35" stroke-linecap="round" opacity="0.58"/>
+        <path d="M36 19.6 Q44 17.4 52 19.6" fill="none" stroke="#576675" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+        <path d="M38.5 21.8 Q44 20.5 49.5 21.8" fill="none" stroke="#455260" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+
+        <!-- 英气利落剑眉 -->
+        <path d="M33.8 32.4 Q37.5 30.8 41.2 32.2" fill="none" stroke="#1E242B" stroke-width="1.85" stroke-linecap="round"/>
+        <path d="M46.8 32.2 Q50.5 30.8 54.2 32.4" fill="none" stroke="#1E242B" stroke-width="1.85" stroke-linecap="round"/>
+
+        <!-- 俊朗深邃凤眼（带清晰上眼线与清澈高光，告别呆板圆点） -->
+        <path d="M34.2 36.2 Q37.5 34.4 40.6 36.2 Q37.5 38 34.2 36.2 Z" fill="#FFFFFF"/>
+        <ellipse cx="37.5" cy="36.2" rx="1.85" ry="1.85" fill="#1C242E"/>
+        <circle cx="38.1" cy="35.6" r="0.65" fill="#FFFFFF"/>
+        <path d="M33.8 36 Q37.5 33.9 41 36" fill="none" stroke="#192028" stroke-width="1.45" stroke-linecap="round"/>
+
+        <path d="M47.4 36.2 Q50.5 34.4 53.8 36.2 Q50.5 38 47.4 36.2 Z" fill="#FFFFFF"/>
+        <ellipse cx="50.5" cy="36.2" rx="1.85" ry="1.85" fill="#1C242E"/>
+        <circle cx="51.1" cy="35.6" r="0.65" fill="#FFFFFF"/>
+        <path d="M47 36 Q50.5 33.9 54.2 36" fill="none" stroke="#192028" stroke-width="1.45" stroke-linecap="round"/>
+
+        <!-- 挺拔鼻梁微光 + 阳光清爽挑唇笑 -->
+        <path d="M44 36.8 L43.5 41.4 L45.2 41.6" fill="none" stroke="#B67B52" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M40 44.8 Q44.2 47.8 48.6 44.5" fill="none" stroke="#854B2E" stroke-width="1.55" stroke-linecap="round"/>
       `;
     } else {
       defs = `
