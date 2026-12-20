@@ -30,6 +30,7 @@
   const defaultDest = REGISTRY.getById('turkey');
   const state = {
     setupStep: 1,
+    swapStopIdx: null,
     destinationId: 'turkey',
     destination: defaultDest,
     plan: PLANNER.buildPlan(defaultDest, { presetId: 'classic_6d' }),
@@ -168,6 +169,7 @@
         }
         state.destinationId = dest.id;
         state.destination = REGISTRY.getById(dest.id);
+        state.swapStopIdx = null;
         state.plan = PLANNER.buildPlan(state.destination, { presetId: state.destination.presets[1]?.id });
         SFX.setTrack(['japan', 'yunnan', 'iceland', 'hokkaido'].includes(dest.id) ? dest.id : 'turkey', false);
         renderDestinations();
@@ -204,25 +206,44 @@
       )
       .join('');
 
-    const selectedIds = new Set(plan.itinerary.map((s) => s.id));
+    const selectedOrder = new Map();
+    plan.itinerary.forEach((s, idx) => selectedOrder.set(s.id, idx + 1));
     const pool = dest.itineraryPool || [];
     const chipsHtml = pool
-      .map(
-        (s) => `
-        <button class="stop-photo-card ${selectedIds.has(s.id) ? 'selected' : ''}" data-stop="${s.id}" title="${s.shortName} · ${s.tag}">
+      .map((s) => {
+        const ord = selectedOrder.get(s.id) || 0;
+        const isSel = ord > 0;
+        return `
+        <button class="stop-photo-card ${isSel ? 'selected' : ''}" data-stop="${s.id}" title="${s.shortName} · ${s.tag}">
           <div class="stop-photo-media">
             <img src="${s.image}" alt="${s.shortName}" class="stop-photo-img" />
             ${getSceneCharacterOverlaySVG(s.image, state.characterId)}
           </div>
-          <span class="stop-check">✓</span>
+          <span class="stop-check">${isSel ? ord : '+'}</span>
           <div class="stop-photo-label">${s.emoji} ${s.shortName}</div>
-        </button>`
+        </button>`;
+      })
+      .join('');
+
+    const swapIdx = state.swapStopIdx != null && state.swapStopIdx < plan.itinerary.length ? state.swapStopIdx : null;
+    const stopsHtml = plan.itinerary
+      .map(
+        (s, i) => `
+          <button class="rp-stop-pill ${swapIdx === i ? 'swapping' : ''}" data-order-idx="${i}" title="点击两站可互换先后顺序">
+            <span class="rp-stop-num">${i + 1}</span>${s.shortName}
+          </button>${i < plan.itinerary.length - 1 ? '<span class="rp-arrow">→</span>' : ''}`
       )
       .join('');
 
-    const stopsHtml = plan.routeStops
-      .map((s, i) => `<span>${s}</span>${i < plan.routeStops.length - 1 ? '<span class="rp-arrow">→</span>' : ''}`)
-      .join('');
+    const detourHtml = plan.detourAdvice
+      ? `
+      <div class="detour-advice-banner">
+        <div class="detour-advice-text">
+          <strong>💡 少走冤枉路建议：</strong>当前顺序会多绕约 <b>${plan.detourAdvice.detourKm}km</b>（约 ${plan.detourAdvice.savedHours} 小时），可一键顺路优化，也完全支持按你的顺序出发！
+        </div>
+        <button id="btn-optimize-route" class="detour-opt-btn">✨ 顺路优化</button>
+      </div>`
+      : '';
 
     const tagsHtml = [
       `⏱️ ${plan.recommendedTime}`,
@@ -232,15 +253,16 @@
       .map((t, i) => `<span class="rp-tag ${i === 0 ? 'time-soft' : ''}">${t}</span>`)
       .join('');
 
-    const isAllSelected = selectedIds.size >= pool.length;
+    const isAllSelected = selectedOrder.size >= pool.length;
 
     card.innerHTML = `
       <div id="home-route-map" class="home-route-map"></div>
 
       <div class="custom-stops-box place-first">
         <div class="custom-stops-head">
-          <span class="stops-head-title">📍 自由勾选你想去的地点 <small>（已选 ${plan.stopCount}/${pool.length} 站 · 顺路排线）</small></span>
+          <span class="stops-head-title">📍 按先后点击自由排线 <small>（已选 ${plan.stopCount}/${pool.length} 站）</small></span>
           <div class="stops-quick-actions">
+            ${plan.stopCount >= 2 ? '<button id="btn-stops-reverse" class="quick-mini-btn" title="从另一头反向走">⇄ 反向</button>' : ''}
             <button id="btn-stops-all" class="quick-mini-btn">${isAllSelected ? '只留精选' : '全选'}</button>
           </div>
         </div>
@@ -252,28 +274,35 @@
         <div class="preset-pills">${presetsHtml}</div>
       </div>
 
-      <div class="rp-stops">${stopsHtml}</div>
+      <div class="rp-order-wrap">
+        <div class="rp-order-hint">${swapIdx != null ? `🔄 已选中第 ${swapIdx + 1} 站「${plan.itinerary[swapIdx].shortName}」，再点另一站互换顺序` : '🧭 当前路线顺序（轻点任意两站可互换顺序）'}</div>
+        <div class="rp-stops">${stopsHtml}</div>
+      </div>
+      ${detourHtml}
       <div class="rp-tags">${tagsHtml}</div>
       <div class="rp-foot">
-        <span style="font-size:10.5px;color:var(--ink-soft);">点地图或卡片均可自由拼线 · 时间不设限</span>
+        <span style="font-size:10.5px;color:var(--ink-soft);">按点击先后排序 · 支持反向与自由互换</span>
         <button id="btn-home-map" class="rp-map-btn">🗺️ 预览 / 存路书</button>
       </div>
     `;
 
-    // 统一的地点开关回调（首页交互地图标点 & 下方照片卡片双向同步！）
+    // 统一的地点开关回调（按用户先后点击顺序追加/移除，双向同步地图与卡片！）
     const toggleStopById = (sid) => {
-      const nextIds = new Set(plan.itinerary.map((s) => s.id));
-      if (nextIds.has(sid)) {
-        if (nextIds.size <= 1) {
+      const currentIds = plan.itinerary.map((s) => s.id);
+      const idx = currentIds.indexOf(sid);
+      let nextIds;
+      if (idx >= 0) {
+        if (currentIds.length <= 1) {
           SFX.tone(180, 0.08, 'sawtooth', 0.05);
           return;
         }
-        nextIds.delete(sid);
+        nextIds = currentIds.filter((id) => id !== sid);
       } else {
-        nextIds.add(sid);
+        nextIds = [...currentIds, sid];
       }
+      state.swapStopIdx = null;
       SFX.click();
-      state.plan = PLANNER.buildPlan(dest, { customStopIds: [...nextIds] });
+      state.plan = PLANNER.buildPlan(dest, { customStopIds: nextIds, preserveOrder: true });
       renderRoutePreview();
     };
 
@@ -286,26 +315,77 @@
       );
     }
 
-    // 绑定主题灵感切换（仅作为快速选点灵感，可继续自由增删）
+    // 绑定主题灵感切换（仅作为快速选点灵感，可继续自由增删与改序）
     card.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         SFX.click();
+        state.swapStopIdx = null;
         state.plan = PLANNER.buildPlan(dest, { presetId: btn.dataset.preset });
         renderRoutePreview();
+      });
+    });
+
+    // 绑定「⇄ 反向」：一键从另一头出发
+    const revBtn = card.querySelector('#btn-stops-reverse');
+    if (revBtn) {
+      revBtn.addEventListener('click', () => {
+        SFX.click();
+        state.swapStopIdx = null;
+        const reversed = [...plan.itinerary].reverse().map((s) => s.id);
+        state.plan = PLANNER.buildPlan(dest, { customStopIds: reversed, preserveOrder: true });
+        renderRoutePreview();
+      });
+    }
+
+    // 绑定「✨ 顺路优化」（非强制，用户点才优化）
+    const optBtn = card.querySelector('#btn-optimize-route');
+    if (optBtn && plan.detourAdvice) {
+      optBtn.addEventListener('click', () => {
+        SFX.pack();
+        state.swapStopIdx = null;
+        state.plan = PLANNER.buildPlan(dest, {
+          customStopIds: plan.detourAdvice.optimalStopIds,
+          preserveOrder: true,
+        });
+        renderRoutePreview();
+      });
+    }
+
+    // 绑定路线胶囊点击互换顺序
+    card.querySelectorAll('.rp-stop-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const clickedIdx = Number(btn.dataset.orderIdx);
+        SFX.click();
+        if (state.swapStopIdx == null) {
+          state.swapStopIdx = clickedIdx;
+          renderRoutePreview();
+        } else if (state.swapStopIdx === clickedIdx) {
+          state.swapStopIdx = null;
+          renderRoutePreview();
+        } else {
+          const ids = plan.itinerary.map((s) => s.id);
+          const tmp = ids[state.swapStopIdx];
+          ids[state.swapStopIdx] = ids[clickedIdx];
+          ids[clickedIdx] = tmp;
+          state.swapStopIdx = null;
+          state.plan = PLANNER.buildPlan(dest, { customStopIds: ids, preserveOrder: true });
+          renderRoutePreview();
+        }
       });
     });
 
     // 绑定「全选 / 只留精选」快捷切换
     card.querySelector('#btn-stops-all').addEventListener('click', () => {
       SFX.click();
+      state.swapStopIdx = null;
       if (isAllSelected) {
         const top3 = [...pool]
           .sort((a, b) => a.recommendedPriority - b.recommendedPriority)
           .slice(0, 3)
           .map((s) => s.id);
-        state.plan = PLANNER.buildPlan(dest, { customStopIds: top3 });
+        state.plan = PLANNER.buildPlan(dest, { customStopIds: top3, preserveOrder: false });
       } else {
-        state.plan = PLANNER.buildPlan(dest, { customStopIds: pool.map((s) => s.id) });
+        state.plan = PLANNER.buildPlan(dest, { customStopIds: pool.map((s) => s.id), preserveOrder: false });
       }
       renderRoutePreview();
     });

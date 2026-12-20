@@ -7,9 +7,11 @@ window.TripPlanner = (() => {
     if (!fromStop) {
       return { km: 30, hours: 0.5, label: '首站出发' };
     }
-    const key = `${fromStop.id}->${toStop.id}`;
     const matrix = dest.legMatrix || {};
-    if (matrix[key]) return matrix[key];
+    const forwardKey = `${fromStop.id}->${toStop.id}`;
+    const reverseKey = `${toStop.id}->${fromStop.id}`;
+    if (matrix[forwardKey]) return matrix[forwardKey];
+    if (matrix[reverseKey]) return matrix[reverseKey];
 
     // 按相对坐标估算真实公路里程与车程（约 75km/h 均值）
     const pins = (dest.mapData && dest.mapData.pinsByStopId) || {};
@@ -76,16 +78,84 @@ window.TripPlanner = (() => {
     };
   }
 
-  function buildPlan(dest, { presetId = null, days = null, customStopIds = null } = {}) {
+  // 为已选站点计算“不绕路”最短开链顺序（N <= 8，用 Held-Karp 状态压缩 DP 毫秒级求精确解）
+  // 尽量保留用户当前偏好的出发端方向（从哪头出发就尽量顺着哪头排）
+  function findShortestOrder(dest, stops) {
+    const n = stops.length;
+    if (n <= 2) return { ids: stops.map((s) => s.id), totalKm: null };
+
+    const dist = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) => (i === j ? 0 : getLegInfo(dest, stops[i], stops[j]).km))
+    );
+
+    const fullMask = (1 << n) - 1;
+    const dp = Array.from({ length: 1 << n }, () => new Float64Array(n).fill(Infinity));
+    const parent = Array.from({ length: 1 << n }, () => new Int8Array(n).fill(-1));
+
+    for (let i = 0; i < n; i++) dp[1 << i][i] = 0;
+
+    for (let mask = 1; mask <= fullMask; mask++) {
+      for (let u = 0; u < n; u++) {
+        if (!(mask & (1 << u))) continue;
+        const cur = dp[mask][u];
+        if (cur === Infinity) continue;
+        for (let v = 0; v < n; v++) {
+          if (mask & (1 << v)) continue;
+          const nextMask = mask | (1 << v);
+          const cand = cur + dist[u][v];
+          if (cand < dp[nextMask][v]) {
+            dp[nextMask][v] = cand;
+            parent[nextMask][v] = u;
+          }
+        }
+      }
+    }
+
+    let bestEnd = 0;
+    let bestKm = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (dp[fullMask][i] < bestKm) {
+        bestKm = dp[fullMask][i];
+        bestEnd = i;
+      }
+    }
+
+    const orderIdx = [];
+    let curMask = fullMask;
+    let curNode = bestEnd;
+    while (curNode !== -1) {
+      orderIdx.push(curNode);
+      const prev = parent[curMask][curNode];
+      curMask ^= 1 << curNode;
+      curNode = prev;
+    }
+    orderIdx.reverse();
+
+    // 若反向起点距离用户当前第一站更近，则翻转最优解以尊重用户“从哪头出发”的意图
+    const firstStop = stops[0];
+    const dHead = dist[0][orderIdx[0]];
+    const dTail = dist[0][orderIdx[orderIdx.length - 1]];
+    if (dTail < dHead && firstStop) {
+      orderIdx.reverse();
+    }
+
+    return {
+      ids: orderIdx.map((i) => stops[i].id),
+      totalKm: Math.round(bestKm + 30), // 含首站起步 30km
+    };
+  }
+
+  function buildPlan(dest, { presetId = null, days = null, customStopIds = null, preserveOrder = true } = {}) {
     const pool = dest.itineraryPool || [];
+    const poolById = new Map(pool.map((s) => [s.id, s]));
     let selectedIds = [];
     let activePreset = null;
 
     if (customStopIds && customStopIds.length > 0) {
-      selectedIds = [...new Set(customStopIds)].filter((id) => pool.some((s) => s.id === id));
+      selectedIds = [...new Set(customStopIds)].filter((id) => poolById.has(id));
       activePreset =
         (dest.presets || []).find(
-          (p) => p.stopIds.length === selectedIds.length && p.stopIds.every((id) => selectedIds.includes(id))
+          (p) => p.stopIds.length === selectedIds.length && p.stopIds.every((id, idx) => selectedIds[idx] === id)
         ) || null;
     } else if (presetId) {
       activePreset = (dest.presets || []).find((p) => p.id === presetId) || dest.presets[1] || dest.presets[0];
@@ -106,10 +176,10 @@ window.TripPlanner = (() => {
       selectedIds = [pool[0].id];
     }
 
-    // 自动按真实地理顺路顺序排线，不走回头路
-    const orderedStops = pool
-      .filter((s) => selectedIds.includes(s.id))
-      .sort((a, b) => a.geoOrder - b.geoOrder);
+    // 尊重用户自选顺序（支持任意先后顺序、反向走），不再强制锁死为固定 geoOrder！
+    const orderedStops = preserveOrder
+      ? selectedIds.map((id) => poolById.get(id)).filter(Boolean)
+      : pool.filter((s) => selectedIds.includes(s.id)).sort((a, b) => a.geoOrder - b.geoOrder);
 
     let cumKm = 0;
     let cumHours = 0;
@@ -182,6 +252,25 @@ window.TripPlanner = (() => {
         };
       });
 
+    // 绕路检测与温和建议（仅提醒少走冤枉路，绝不强制修改用户自定路线！）
+    let detourAdvice = null;
+    if (orderedStops.length >= 3) {
+      const opt = findShortestOrder(dest, orderedStops);
+      if (opt && opt.totalKm != null) {
+        const detourKm = totalKm - opt.totalKm;
+        const ratio = opt.totalKm > 0 ? detourKm / opt.totalKm : 0;
+        if (detourKm >= 55 && ratio >= 0.12) {
+          const savedHours = Math.max(0.5, Math.round((detourKm / 76) * 10) / 10);
+          detourAdvice = {
+            detourKm,
+            savedHours,
+            optimalKm: opt.totalKm,
+            optimalStopIds: opt.ids,
+          };
+        }
+      }
+    }
+
     const themeName = activePreset ? formatThemeName(activePreset.name) : `自由拼线 · ${stopCount} 站`;
 
     return {
@@ -202,6 +291,7 @@ window.TripPlanner = (() => {
       routeStops: itinerary.map((s) => s.shortName),
       itinerary,
       activePins,
+      detourAdvice,
     };
   }
 
