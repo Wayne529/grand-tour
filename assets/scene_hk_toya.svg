@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E82BA"/>
+      <stop offset="65%" stop-color="#A8D4F0"/>
+      <stop offset="100%" stop-color="#F5FAFF"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3A86B8"/>
+      <stop offset="100%" stop-color="#1E5680"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 远方覆盖白雪的洞爷湖外轮山 -->
+  <path d="M0 245 L165 182 L340 218 L510 165 L680 210 L800 185 L800 265 L0 265 Z" fill="#D5E8F5"/>
+  <!-- 湛蓝不冻火山湖 -->
+  <rect x="0" y="250" width="800" height="140" fill="url(#lake)"/>
+  <!-- 洞爷湖标志性雪白湖心岛（中岛） -->
+  <path d="M275 308 Q365 242 465 292 Q505 268 552 308 Z" fill="#EDF6FC"/>
+  <path d="M275 308 Q415 318 552 308" fill="none" stroke="#9ED2F0" stroke-width="3" opacity="0.65"/>
+
+  <!-- 前景半米高纯白雪墙与四驱雪道 -->
+  <path d="M0 370 Q240 350 480 378 T800 364 L800 500 L0 500 Z" fill="#F2F9FF"/>
+  <path d="M180 500 L355 372 L445 372 L620 500 Z" fill="#5D6B78"/>
+  <path d="M398 375 L402 500" stroke="#FFFDF8" stroke-width="3" stroke-dasharray="14 14"/>
+  <rect x="330" y="405" width="4" height="22" fill="#D94832"/>
+  <rect x="466" y="405" width="4" height="22" fill="#D94832"/>
+</svg>

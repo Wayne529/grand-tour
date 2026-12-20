@@ -3797,7 +3797,7 @@ window.AttractionMiniGames = (() => {
           id: 'is_vik_blacksand',
           title: grade === 'S' ? '雷尼斯黑沙滩·海鹦掠影' : '维克玄武岩与白浪',
           location: 'Reynisfjara Black Sand Beach',
-          scene: 'assets/scene_is_blacksand.svg',
+          image: 'assets/scene_is_blacksand.svg',
           caption: grade === 'S' ? '六角玄武岩柱、翻涌白浪与极地海鹦同框的异星电影感大片。' : '踩在乌黑火山沙滩上直面北大西洋的凛冽海风。',
         },
       });
@@ -4048,7 +4048,7 @@ window.AttractionMiniGames = (() => {
           id: 'is_jokulsarlon_blueice',
           title: seals > 0 ? '杰古沙龙蓝冰与小海豹' : '瓦特纳千年蓝冰河湖',
           location: 'Jökulsárlón Glacier Lagoon',
-          scene: 'assets/scene_is_glacier.svg',
+          image: 'assets/scene_is_glacier.svg',
           caption: '划着皮划艇穿梭在万年瓦特纳蓝冰山之间，仿佛驶入异星秘境。',
         },
       });
@@ -4325,7 +4325,7 @@ window.AttractionMiniGames = (() => {
           id: 'is_aurora_ssr',
           title: perfect ? 'SSR · 草帽山欧若拉大爆发' : '斯奈山极光守候夜',
           location: 'Kirkjufellsfoss · Iceland',
-          scene: 'assets/scene_is_kirkjufell.svg',
+          image: 'assets/scene_is_kirkjufell.svg',
           caption: perfect ? 'KP5 极光大爆发，绿紫光帘与草帽山瀑布交相辉映的人生级大片。' : '极地繁星之下，翡翠色极光轻轻掠过草帽山巅。',
         },
       });
@@ -4556,7 +4556,7 @@ window.AttractionMiniGames = (() => {
           id: 'hk_niseko_powder',
           title: grade === 'S' ? '二世古粉雪·羊蹄山飞跃' : '二世古香槟粉雪刻滑',
           location: 'Niseko Powder Snow',
-          scene: 'assets/scene_hk_niseko.svg',
+          image: 'assets/scene_hk_niseko.svg',
           caption: '迎着纯白羊蹄山切开齐膝干粉雪，漫天雪浪飞扬！',
         },
       });
@@ -4891,7 +4891,7 @@ window.AttractionMiniGames = (() => {
           id: 'hk_hakodate_million',
           title: grade === 'S' ? 'SSR · 函馆百万美元夜景' : '函馆山雪夜双湾灯火',
           location: 'Mt. Hakodate Observatory',
-          scene: 'assets/scene_hk_hakodate.svg',
+          image: 'assets/scene_hk_hakodate.svg',
           caption: grade === 'S' ? '蓝调魔幻时刻，双海湾对称灯海与空中缆车同框的人生级夜景。' : '站在海拔 334 米函馆山顶，看万家灯火在飘雪中闪耀。',
         },
       });
@@ -5126,7 +5126,7 @@ window.AttractionMiniGames = (() => {
           id: 'hk_asahiyama_penguin',
           title: '旭山雪道·企鹅漫步与大雪人',
           location: 'Asahiyama Zoo · Hokkaido',
-          scene: 'assets/scene_hk_biei.svg',
+          image: 'assets/scene_hk_penguin.svg',
           caption: '呆萌王企鹅排着队摇摇摆摆走过雪地，冬日北海道治愈满分！',
         },
       });

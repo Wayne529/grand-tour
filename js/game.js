@@ -666,6 +666,45 @@
     }
   }
 
+  function quickPlaceActiveItem() {
+    const item = ITEMS.find((i) => i.id === state.activeItemId);
+    if (!item || state.placedItems.has(item.id)) {
+      selectNextUnplaced();
+      renderPackingUI();
+      return;
+    }
+    // 1. 若支持车顶箱，先尝试找车顶空位
+    if (item.roofAllowed && state.car.roofCols > 0) {
+      for (let c = 0; c < state.car.roofCols; c++) {
+        if (canPlaceInRoof(item, state.activeShape || item.shape, c)) {
+          SFX.pack();
+          placeInRoof(item, state.activeShape || item.shape, c);
+          selectNextUnplaced();
+          renderPackingUI();
+          return;
+        }
+      }
+    }
+    // 2. 在后备箱按当前方向及 4 种旋转寻找最佳空位
+    let sh = cloneShape(state.activeShape || item.shape);
+    for (let rot = 0; rot < 4; rot++) {
+      for (let r = 0; r < state.car.trunkRows; r++) {
+        for (let c = 0; c < state.car.trunkCols; c++) {
+          if (canPlaceInTrunk(sh, r, c)) {
+            SFX.pack();
+            placeInTrunk(item, sh, r, c);
+            selectNextUnplaced();
+            renderPackingUI();
+            return;
+          }
+        }
+      }
+      sh = rotateShape(sh);
+    }
+    SFX.tone(180, 0.08, 'sawtooth', 0.05);
+    showToast('后备箱空间不足，点上方已放装备可取出腾位');
+  }
+
   function autoPack() {
     SFX.pack();
     initPacking();
@@ -715,9 +754,9 @@
     document.getElementById('pack-slot-info').textContent = `必备品 ${packedEssentials}/${essentialItems.length} · 已装 ${placedCount}/${ITEMS.length} 件`;
     document.getElementById('btn-start-drive').disabled = placedCount === 0;
 
-    const cellW = window.innerWidth >= 820 ? 62 : 48;
-    const cellH = window.innerWidth >= 820 ? 56 : 44;
-    const gap = 5;
+    const cellW = window.innerWidth >= 820 ? 62 : 44;
+    const cellH = window.innerWidth >= 820 ? 56 : 36;
+    const gap = window.innerWidth >= 820 ? 5 : 4;
 
     if (car.roofCols > 0) {
       const roofEl = document.getElementById('roof-grid');
@@ -797,10 +836,11 @@
       tabsEl.appendChild(btn);
     });
 
-    // 装备托盘（必备品优先，非必需品排在后面）
+    // 装备托盘（未装装备自动排在前，已装装备排后，点已装也可一键取出！）
     const tray = document.getElementById('item-tray');
     tray.innerHTML = '';
-    const visibleItems = state.activeGroup === 'all' ? ITEMS : ITEMS.filter((i) => i.group === state.activeGroup);
+    const baseVisible = state.activeGroup === 'all' ? ITEMS : ITEMS.filter((i) => i.group === state.activeGroup);
+    const visibleItems = [...baseVisible].sort((a, b) => Number(state.placedItems.has(a.id)) - Number(state.placedItems.has(b.id)));
     visibleItems.forEach((item) => {
       const isPlaced = state.placedItems.has(item.id);
       const isActive = state.activeItemId === item.id;
@@ -818,9 +858,14 @@
         </div>
         <div class="tray-name">${item.shortName || item.name}</div>
       `;
-      // 支持直接按住拖拽进后备箱/车顶箱，也保留轻点选中/旋转！
+      // 支持直接按住拖拽进后备箱/车顶箱，轻点选中，再点已选中装备旋转，点已放装备一键取出！
       el.addEventListener('pointerdown', (e) => {
-        if (isPlaced) return;
+        if (isPlaced) {
+          SFX.click();
+          removeItem(item.id);
+          renderPackingUI();
+          return;
+        }
         const startX = e.clientX;
         const startY = e.clientY;
         let dragging = false;
@@ -2062,6 +2107,8 @@
     SFX.click();
     switchScreen('select');
   });
+
+  document.getElementById('btn-quick-place').addEventListener('click', quickPlaceActiveItem);
 
   document.getElementById('btn-rotate').addEventListener('click', () => {
     if (!state.activeShape) return;

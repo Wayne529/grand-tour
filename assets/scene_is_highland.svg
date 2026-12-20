@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E6B8E"/>
+      <stop offset="65%" stop-color="#A6C8DC"/>
+      <stop offset="100%" stop-color="#F2DFC4"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76BFD6"/>
+      <stop offset="100%" stop-color="#3E8BA6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 兰德曼纳劳卡流纹岩彩色山脉（赭红/明黄/荧光苔绿/雪线） -->
+  <polygon points="-20,330 140,145 310,330" fill="#B5654D"/>
+  <polygon points="140,145 210,222 145,205 90,225" fill="#E6A957" opacity="0.88"/>
+  <polygon points="190,330 390,122 570,330" fill="#C98A4B"/>
+  <polygon points="390,122 462,202 396,184 335,205" fill="#7FA653" opacity="0.86"/>
+  <polygon points="460,330 650,152 820,330" fill="#8C584C"/>
+  <polygon points="650,152 708,214 652,198 602,216" fill="#EEF7FC" opacity="0.85"/>
+
+  <!-- 荧光绿火山苔藓熔岩原 -->
+  <path d="M0 300 Q240 272 520 306 T800 288 L800 390 L0 390 Z" fill="#6F8C46"/>
+
+  <!-- F208 黑色火山砂石涉水河滩 -->
+  <path d="M0 360 Q280 342 540 368 T800 352 L800 500 L0 500 Z" fill="#2A2E33"/>
+  <path d="M0 402 Q240 378 460 412 T800 396 L800 458 Q560 472 320 448 T0 454 Z" fill="url(#river)"/>
+  <path d="M120 426 Q280 416 440 434 M520 424 Q640 418 740 432" fill="none" stroke="#E4F8FF" stroke-width="3" opacity="0.72"/>
+</svg>

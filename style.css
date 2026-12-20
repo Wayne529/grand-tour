@@ -1364,18 +1364,28 @@ html, body {
   position: relative;
   z-index: 2;
   flex: 1;
-  overflow-y: auto;
-  padding: 10px 12px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 7px 10px 4px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
-.pack-col-left,
+.pack-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .pack-col-right {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 #screen-pack .sticky-footer {
@@ -1387,25 +1397,25 @@ html, body {
 /* 真实车顶流线行李箱造型 */
 .roof-pod-shell {
   position: relative;
-  border-radius: 26px 26px 12px 12px;
-  padding: 9px 12px 11px;
+  border-radius: 20px 20px 10px 10px;
+  padding: 6px 10px 7px;
   background: linear-gradient(180deg, #3A4248 0%, #262C30 60%, #1F2428 100%);
   border: 2px solid #525C64;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.26), inset 0 2px 5px rgba(255, 255, 255, 0.14);
 }
 
 .roof-pod-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   color: #FFFDF8;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
 }
 
 .roof-pod-tip {
-  font-size: 10px;
+  font-size: 9.5px;
   color: rgba(255, 248, 231, 0.7);
   font-weight: 500;
 }
@@ -1413,12 +1423,12 @@ html, body {
 .roof-rails {
   display: flex;
   justify-content: space-around;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .roof-rails span {
-  width: 28px;
-  height: 5px;
+  width: 24px;
+  height: 4px;
   border-radius: 3px;
   background: #6B757D;
 }
@@ -1426,11 +1436,11 @@ html, body {
 /* 真实掀开尾门的瓦罐车后备箱 */
 .wagon-trunk-shell {
   position: relative;
-  border-radius: 22px 22px 16px 16px;
-  padding: 10px 8px 0;
+  border-radius: 18px 18px 14px 14px;
+  padding: 7px 6px 0;
   background: linear-gradient(180deg, #3B4942 0%, #2C3632 100%);
   border: 2px solid rgba(255, 248, 231, 0.22);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
   overflow: hidden;
 }
 
@@ -1586,13 +1596,7 @@ html, body {
 }
 
 .guide-banner {
-  background: #FFF2E6;
-  border: 1.5px solid #F3CCA8;
-  border-radius: 12px;
-  padding: 7px 10px;
-  font-size: 11px;
-  line-height: 1.4;
-  color: #6B4226;
+  display: none;
 }
 
 .storage-card {
@@ -1622,14 +1626,14 @@ html, body {
 
 .pack-grid {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   justify-content: center;
 }
 
 .grid-cell {
-  width: 48px;
-  height: 44px;
-  border-radius: 10px;
+  width: 44px;
+  height: 36px;
+  border-radius: 9px;
   background: rgba(255, 248, 231, 0.12);
   border: 1.5px dashed rgba(255, 248, 231, 0.28);
   display: flex;
@@ -1638,7 +1642,7 @@ html, body {
   position: relative;
   cursor: pointer;
   transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .grid-cell.vip-cell {
@@ -1700,12 +1704,20 @@ html, body {
 .selected-bar {
   background: var(--paper);
   border: 1.5px solid var(--border);
-  border-radius: 13px;
-  padding: 7px 10px;
+  border-radius: 12px;
+  padding: 6px 9px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-icon.primary-pack {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #FFFDF8;
+  font-weight: 800;
 }
 
 .selected-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1756,9 +1768,15 @@ html, body {
 }
 
 .item-tray {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  align-content: start;
+  gap: 6px;
+  padding: 2px 1px 6px;
 }
 
 .group-badge {

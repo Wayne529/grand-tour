@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B1C38"/>
+      <stop offset="60%" stop-color="#1E3F6B"/>
+      <stop offset="100%" stop-color="#3C628F"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#A6E4FF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#A6E4FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 札幌大通电视塔红色夜景剪影 -->
+  <g transform="translate(650, 290)">
+    <polygon points="-28,45 -10,-155 10,-155 28,45" fill="none" stroke="#E05A47" stroke-width="5"/>
+    <line x1="0" y1="-155" x2="0" y2="-205" stroke="#E05A47" stroke-width="4"/>
+    <rect x="-24" y="-92" width="48" height="24" rx="4" fill="#1F2E42" stroke="#FFE699" stroke-width="2"/>
+    <text x="0" y="-75" fill="#FFE699" font-size="13" font-weight="bold" text-anchor="middle" font-family="sans-serif">19:30</text>
+  </g>
+
+  <!-- 蓝紫灯光照射下的大通公园巨型雪雕城堡 -->
+  <ellipse cx="360" cy="310" rx="260" ry="110" fill="url(#spot)"/>
+  <g>
+    <rect x="175" y="230" width="350" height="140" rx="8" fill="#EBF7FF" stroke="#B6D7EE" stroke-width="2"/>
+    <rect x="215" y="168" width="90" height="68" fill="#F4FAFF" stroke="#B6D7EE" stroke-width="2"/>
+    <polygon points="210,168 260,118 310,168" fill="#FFFFFF"/>
+    <rect x="395" y="168" width="90" height="68" fill="#F4FAFF" stroke="#B6D7EE" stroke-width="2"/>
+    <polygon points="390,168 440,118 490,168" fill="#FFFFFF"/>
+    <rect x="315" y="138" width="70" height="96" fill="#FFFFFF" stroke="#B6D7EE" stroke-width="2"/>
+    <polygon points="310,138 350,82 390,138" fill="#E3F4FF"/>
+    <path d="M318 370 Q350 302 382 370 Z" fill="#8CC4E8"/>
+  </g>
+
+  <!-- 雪祭广场地面与暖黄彩灯 -->
+  <rect x="0" y="365" width="800" height="135" fill="#DCECF7"/>
+  <g fill="#FFE699">
+    <circle cx="110" cy="382" r="5"/><circle cx="240" cy="392" r="5"/>
+    <circle cx="480" cy="392" r="5"/><circle cx="620" cy="382" r="5"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.88">
+    <circle cx="140" cy="86" r="2.6"/><circle cx="290" cy="64" r="2.2"/>
+    <circle cx="490" cy="92" r="2.8"/><circle cx="720" cy="118" r="2.4"/>
+  </g>
+</svg>

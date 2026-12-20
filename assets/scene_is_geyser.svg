@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A89BD"/>
+      <stop offset="60%" stop-color="#A8D4EC"/>
+      <stop offset="100%" stop-color="#F6E5D0"/>
+    </linearGradient>
+    <linearGradient id="spout" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#76D7EA"/>
+      <stop offset="50%" stop-color="#E8FAFF"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <filter id="mist" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 双彩虹弧线 -->
+  <path d="M460 330 A210 180 0 0 1 780 310" fill="none" stroke="#FF6B6B" stroke-width="6" opacity="0.34"/>
+  <path d="M466 330 A204 174 0 0 1 774 310" fill="none" stroke="#FFD166" stroke-width="6" opacity="0.34"/>
+  <path d="M472 330 A198 168 0 0 1 768 310" fill="none" stroke="#48CAE4" stroke-width="6" opacity="0.34"/>
+
+  <!-- 黄金圈地热苔原丘陵 -->
+  <path d="M0 300 L170 232 L340 278 L530 220 L700 264 L800 242 L800 340 L0 340 Z" fill="#5D745C"/>
+  <path d="M0 330 Q260 312 520 334 T800 322 L800 500 L0 500 Z" fill="#6D6354"/>
+
+  <!-- 地热蓝绿泉池 -->
+  <ellipse cx="345" cy="392" rx="132" ry="34" fill="#9A8C78"/>
+  <ellipse cx="345" cy="390" rx="108" ry="26" fill="#46B8CC"/>
+  <ellipse cx="345" cy="388" rx="76" ry="18" fill="#8AE8F5"/>
+
+  <!-- 史托克间歇泉 20 米冲天沸水柱！ -->
+  <path d="M312 388 Q326 240 316 86 Q345 48 374 86 Q364 240 378 388 Z" fill="url(#spout)" opacity="0.94"/>
+  <g fill="#FFFFFF" filter="url(#mist)">
+    <ellipse cx="345" cy="94" rx="58" ry="42" opacity="0.82"/>
+    <ellipse cx="395" cy="128" rx="48" ry="30" opacity="0.62"/>
+    <ellipse cx="298" cy="140" rx="42" ry="28" opacity="0.58"/>
+    <ellipse cx="345" cy="368" rx="95" ry="24" opacity="0.52"/>
+  </g>
+</svg>

@@ -445,7 +445,7 @@ window.PosterGenerator = {
               const imgY = py + (pImgH - dh) / 2;
               ctx.drawImage(imgObj, imgX, imgY, dw, dh);
               if (window.GAME_DATA && window.GAME_DATA.drawCharacterInPhoto) {
-                window.GAME_DATA.drawCharacterInPhoto(ctx, phItem.image, ch.id, imgX, imgY, dw, dh);
+                window.GAME_DATA.drawCharacterInPhoto(ctx, phItem.image || phItem.scene, ch.id, imgX, imgY, dw, dh);
               }
             } else {
               const pal = phItem.palette || ['#5A8D7A', '#E6C585'];
@@ -554,13 +554,14 @@ window.PosterGenerator = {
     }
 
     photosToShow.forEach((phItem, idx) => {
-      if (!phItem.image) return;
+      const src = phItem.image || phItem.scene;
+      if (!src) return;
       const im = new Image();
       im.onload = () => {
         loadedImages[`photo_${idx}`] = im;
         drawAll();
       };
-      im.src = phItem.image;
+      im.src = src;
     });
   },
 

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A2D6"/>
+      <stop offset="65%" stop-color="#CFE9FA"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 旭山雪地林间小道 -->
+  <path d="M0 280 Q260 250 540 278 T800 264 L800 500 L0 500 Z" fill="#F5FBFF"/>
+  <!-- 雪松林背景 -->
+  <g>
+    <polygon points="90,290 124,205 158,290" fill="#2E5448"/>
+    <polygon points="108,248 124,205 140,248" fill="#F2F9FF"/>
+    <polygon points="620,292 658,198 696,292" fill="#2E5448"/>
+    <polygon points="640,246 658,198 676,246" fill="#F2F9FF"/>
+  </g>
+  <!-- 红白游行护绳 -->
+  <line x1="0" y1="316" x2="800" y2="316" stroke="#E05A47" stroke-width="4"/>
+
+  <!-- 排排走过雪地的 3 只呆萌王企鹅 -->
+  <g transform="translate(230, 385)">
+    <ellipse cx="0" cy="48" rx="28" ry="8" fill="#B8D4E8" opacity="0.6"/>
+    <ellipse cx="0" cy="0" rx="26" ry="42" fill="#222831"/>
+    <ellipse cx="2" cy="6" rx="17" ry="30" fill="#FFFDF8"/>
+    <ellipse cx="0" cy="-20" rx="14" ry="7" fill="#FFB703"/>
+    <circle cx="-7" cy="-28" r="3" fill="#FFFDF8"/><circle cx="7" cy="-28" r="3" fill="#FFFDF8"/>
+    <polygon points="0,-24 14,-20 0,-16" fill="#F2852A"/>
+  </g>
+  <g transform="translate(390, 395) scale(1.08)">
+    <ellipse cx="0" cy="48" rx="28" ry="8" fill="#B8D4E8" opacity="0.6"/>
+    <ellipse cx="0" cy="0" rx="26" ry="42" fill="#222831"/>
+    <ellipse cx="2" cy="6" rx="17" ry="30" fill="#FFFDF8"/>
+    <ellipse cx="0" cy="-20" rx="14" ry="7" fill="#FFB703"/>
+    <circle cx="-7" cy="-28" r="3" fill="#FFFDF8"/><circle cx="7" cy="-28" r="3" fill="#FFFDF8"/>
+    <polygon points="0,-24 14,-20 0,-16" fill="#F2852A"/>
+  </g>
+  <g transform="translate(550, 382) scale(0.94)">
+    <ellipse cx="0" cy="48" rx="28" ry="8" fill="#B8D4E8" opacity="0.6"/>
+    <ellipse cx="0" cy="0" rx="26" ry="42" fill="#222831"/>
+    <ellipse cx="2" cy="6" rx="17" ry="30" fill="#FFFDF8"/>
+    <ellipse cx="0" cy="-20" rx="14" ry="7" fill="#FFB703"/>
+    <circle cx="-7" cy="-28" r="3" fill="#FFFDF8"/><circle cx="7" cy="-28" r="3" fill="#FFFDF8"/>
+    <polygon points="0,-24 14,-20 0,-16" fill="#F2852A"/>
+  </g>
+</svg>
