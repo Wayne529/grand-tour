@@ -52,6 +52,18 @@ window.LiveRouteMap = (() => {
       const a = map.auroraArc;
       landmarksSvg += `<path d="M ${(a.x1 * W).toFixed(1)} ${(a.y1 * H).toFixed(1)} Q ${(a.cx * W).toFixed(1)} ${(a.cy * H).toFixed(1)} ${(a.x2 * W).toFixed(1)} ${(a.y2 * H).toFixed(1)}" fill="none" stroke="#43E97B" stroke-width="5" stroke-linecap="round" opacity="0.52"/>`;
     }
+    if (map.yoteiPeak) {
+      const yx = map.yoteiPeak.x * W;
+      const yy = map.yoteiPeak.y * H;
+      landmarksSvg += `
+        <polygon points="${yx - 16},${yy + 10} ${yx - 3},${yy - 11} ${yx + 3},${yy - 11} ${yx + 16},${yy + 10}" fill="#5E81A8"/>
+        <polygon points="${yx - 3},${yy - 11} ${yx + 3},${yy - 11} ${yx + 9},${yy} ${yx - 9},${yy}" fill="#FFFFFF"/>`;
+    }
+    if (map.hakodateBay) {
+      const hx = map.hakodateBay.x * W;
+      const hy = map.hakodateBay.y * H;
+      landmarksSvg += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="14" fill="#FFD166" opacity="0.34"/>`;
+    }
 
     // 已选站点的动态流动连线
     const orderedSelected = (plan.itinerary || []).filter((s) => pinsMap[s.id]);

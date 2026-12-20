@@ -329,6 +329,25 @@ window.GuideMapGenerator = {
       ctx.stroke();
       ctx.restore();
     }
+    if (map.yoteiPeak) {
+      const yx = mx + map.yoteiPeak.x * mw, yy = my + map.yoteiPeak.y * mh;
+      ctx.save();
+      ctx.fillStyle = '#5E81A8';
+      ctx.beginPath(); ctx.moveTo(yx - 30, yy + 18); ctx.lineTo(yx - 5, yy - 18); ctx.lineTo(yx + 5, yy - 18); ctx.lineTo(yx + 30, yy + 18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.moveTo(yx - 5, yy - 18); ctx.lineTo(yx + 5, yy - 18); ctx.lineTo(yx + 16, yy); ctx.lineTo(yx - 16, yy); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    if (map.hakodateBay) {
+      const hx = mx + map.hakodateBay.x * mw, hy = my + map.hakodateBay.y * mh;
+      ctx.save();
+      const hg = ctx.createRadialGradient(hx, hy, 4, hx, hy, 34);
+      hg.addColorStop(0, 'rgba(255, 214, 102, 0.72)');
+      hg.addColorStop(1, 'rgba(255, 214, 102, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(hx, hy, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
 
     ctx.fillStyle = 'rgba(26, 72, 92, 0.5)';
     ctx.font = 'italic bold 20px "Georgia", "PingFang SC", sans-serif';

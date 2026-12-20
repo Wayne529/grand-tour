@@ -27,6 +27,7 @@ window.AudioEngine = (() => {
     japan: { title: '🎵 日本 · 筝与樱吹雪风铃', bpm: 96 },
     yunnan: { title: '🎵 云南 · 葫芦丝与彩云古筝', bpm: 98 },
     iceland: { title: '🎵 冰岛 · 极光空灵弦乐与冰晶钢琴', bpm: 78 },
+    hokkaido: { title: '🎵 北海道 · 小樽八音盒与粉雪华尔兹', bpm: 88 },
     action: { title: '🎵 迎风起飞 · 云端轻快变奏', bpm: 126 },
     result: { title: '🎵 日落明信片 · 治愈八音盒', bpm: 84 },
   };
@@ -261,6 +262,27 @@ window.AudioEngine = (() => {
       const n = crystal[step % 32];
       if (n) playKoto(n, 1.35, 0.11);
       if (step % 16 === 6) playFlute(86, 1.2, 0.07);
+    },
+
+    // ❄️ 北海道 · 小樽八音盒与粉雪华尔兹（温暖治愈冬季音色）
+    hokkaido(step) {
+      const chords = [
+        [53, 60, 65, 69], // Fmaj7
+        [55, 62, 67, 71], // G6
+        [57, 64, 69, 72], // Am7
+        [52, 59, 64, 67], // Em7
+      ];
+      if (step % 8 === 0) playPadChord(chords[Math.floor(step / 8) % 4], 2.4, 0.12);
+
+      const musicBox = [
+        81, null, 84, 88, 86, null, 84, null,
+        79, null, 81, 84, 83, null, 79, null,
+        76, null, 79, 84, 81, null, 79, 76,
+        77, null, 81, null, 79, null, null, null,
+      ];
+      const n = musicBox[step % 32];
+      if (n) playKoto(n, 1.15, 0.13);
+      if (step % 8 === 2) playFlute(88, 0.7, 0.05);
     },
 
     // 🎈🪂 迎风起飞（高空热气球/滑翔伞/江之电/D400 明快节奏）

@@ -915,6 +915,11 @@ window.GAME_DATA = (() => {
     scene_is_blacksand: { x: 0.24, y: 0.79, scale: 0.90, cheer: false, prop: 'camera' },
     scene_is_glacier: { x: 0.76, y: 0.80, scale: 0.88, cheer: false, prop: 'camera' },
     scene_is_kirkjufell: { x: 0.77, y: 0.78, scale: 0.88, cheer: true, prop: 'scarf' },
+    scene_hk_hakodate: { x: 0.79, y: 0.80, scale: 0.88, cheer: true, prop: 'camera' },
+    scene_hk_otaru: { x: 0.76, y: 0.80, scale: 0.88, cheer: false, prop: 'scarf' },
+    scene_hk_niseko: { x: 0.75, y: 0.79, scale: 0.90, cheer: true, prop: 'scarf' },
+    scene_hk_biei: { x: 0.76, y: 0.78, scale: 0.88, cheer: false, prop: 'camera' },
+    scene_hk_noboribetsu: { x: 0.78, y: 0.79, scale: 0.86, cheer: false, prop: 'scarf' },
   };
 
   function resolveSceneSpot(imagePath) {

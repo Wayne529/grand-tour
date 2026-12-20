@@ -108,6 +108,10 @@ window.RoadCanvas = class RoadCanvas {
       skyTop = '#2E5B7D'; skyBot = '#C9E7F2'; sunColor = '#FFF8DC';
     } else if (b === 'is_aurora') {
       skyTop = '#061121'; skyBot = '#193C52'; sunColor = '#D9F4FF'; isDusk = true;
+    } else if (b === 'hk_snow') {
+      skyTop = '#5697CC'; skyBot = '#EAF6FF'; sunColor = '#FFF9D6';
+    } else if (b === 'hk_night') {
+      skyTop = '#07142A'; skyBot = '#214066'; sunColor = '#FFE699'; isDusk = true;
     } else if (b === 'antalya_dusk') {
       skyTop = '#3B4D71'; skyBot = '#F1948A'; sunColor = '#FFD166'; isDusk = true;
     }
@@ -385,6 +389,54 @@ window.RoadCanvas = class RoadCanvas {
         const px = ((w + 110) - ((this.offset * 0.92 + i * 95) % (w + 110))) - 30;
         ctx.fillStyle = '#F6C85F';
         ctx.fillRect(px, roadTop - 18, 3, 16);
+      }
+    } else if (b === 'hk_snow' || b === 'hk_night') {
+      // 北海道专属两大地貌：羊蹄山粉雪雪国公路 / 函馆百万夜景港湾雪夜
+      if (b === 'hk_night') {
+        // 远方函馆湾暖金灯海剪影
+        ctx.fillStyle = '#122238';
+        ctx.fillRect(0, horizonY - 8, w, roadTop - horizonY + 12);
+        for (let i = 0; i < 24; i++) {
+          const lx = ((w + 80) - ((this.offset * 0.3 + i * 42) % (w + 80))) - 20;
+          const ly = horizonY + 4 + (i % 4) * 7;
+          ctx.fillStyle = i % 3 === 0 ? '#FFE699' : '#FFB347';
+          ctx.globalAlpha = 0.72 + Math.sin(this.time * 4 + i) * 0.25;
+          ctx.beginPath(); ctx.arc(lx, ly, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        // 羊蹄山纯白圆锥雪峰 + 雪国松林
+        ctx.fillStyle = '#F4FAFF';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.22, horizonY + 6);
+        ctx.lineTo(w * 0.56, horizonY - 68);
+        ctx.lineTo(w * 0.62, horizonY - 68);
+        ctx.lineTo(w * 0.94, horizonY + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#E6F3FB';
+        ctx.fillRect(0, horizonY, w, roadTop - horizonY);
+        for (let i = 0; i < 6; i++) {
+          const tx = ((w + 120) - ((this.offset * 0.75 + i * 115) % (w + 120))) - 40;
+          ctx.fillStyle = '#2B4E42';
+          ctx.beginPath(); ctx.moveTo(tx, roadTop - 36); ctx.lineTo(tx - 14, roadTop - 4); ctx.lineTo(tx + 14, roadTop - 4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.moveTo(tx, roadTop - 36); ctx.lineTo(tx - 7, roadTop - 20); ctx.lineTo(tx + 7, roadTop - 20); ctx.closePath(); ctx.fill();
+        }
+      }
+      // 北海道红白箭头雪地防迷路路标 + 漫天飘雪
+      for (let i = 0; i < 4; i++) {
+        const sx = ((w + 150) - ((this.offset * 0.96 + i * 155) % (w + 150))) - 30;
+        ctx.fillStyle = '#D94832';
+        ctx.fillRect(sx, roadTop - 26, 3, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(sx - 4, roadTop - 26, 11, 5);
+      }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      for (let i = 0; i < 20; i++) {
+        const fx = ((w + 60) - ((this.offset * 0.65 + i * 47) % (w + 60))) - 10;
+        const fy = (this.time * 34 + i * 37) % (roadTop + 16);
+        ctx.beginPath(); ctx.arc(fx, fy, 2 + (i % 2), 0, Math.PI * 2); ctx.fill();
       }
       for (let i = 0; i < 5; i++) {
         const tx = ((w + 120) - ((this.offset * 0.85 + i * 125) % (w + 120))) - 40;

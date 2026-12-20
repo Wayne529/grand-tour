@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#274059"/>
+      <stop offset="55%" stop-color="#607B94"/>
+      <stop offset="100%" stop-color="#D9D0CA"/>
+    </linearGradient>
+    <linearGradient id="onsen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A8E2E8"/>
+      <stop offset="100%" stop-color="#5BA8B8"/>
+    </linearGradient>
+    <filter id="steam" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 白雪覆盖的登别火山谷地 -->
+  <path d="M0 285 L155 182 L310 245 L475 170 L640 232 L800 186 L800 325 L0 325 Z" fill="#5A4E4B"/>
+  <path d="M155 182 L205 215 L150 222 L110 212 Z" fill="#EEF7FC" opacity="0.88"/>
+  <path d="M475 170 L535 208 L470 214 L425 204 Z" fill="#EEF7FC" opacity="0.88"/>
+
+  <!-- 袅袅地热硫磺蒸汽 -->
+  <g fill="#FFFFFF" filter="url(#steam)">
+    <ellipse cx="220" cy="285" rx="95" ry="34" opacity="0.62"/>
+    <ellipse cx="420" cy="272" rx="125" ry="38" opacity="0.66"/>
+    <ellipse cx="610" cy="290" rx="100" ry="32" opacity="0.54"/>
+  </g>
+
+  <!-- 露天雪见温泉池 -->
+  <path d="M0 320 L800 320 L800 500 L0 500 Z" fill="#E6F2F8"/>
+  <ellipse cx="400" cy="415" rx="295" ry="74" fill="url(#onsen)" stroke="#6C7278" stroke-width="10"/>
+
+  <!-- 温泉木桶与日式暖灯笼 -->
+  <g transform="translate(235, 398)">
+    <ellipse cx="0" cy="6" rx="22" ry="9" fill="#C9965B" stroke="#7A5226" stroke-width="2"/>
+    <rect x="-22" y="-8" width="44" height="14" fill="#D4A36A" stroke="#7A5226" stroke-width="1.8"/>
+    <ellipse cx="0" cy="-8" rx="22" ry="7" fill="#E6BC85" stroke="#7A5226" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(115, 298)">
+    <rect x="-4" y="24" width="8" height="44" fill="#5C4433"/>
+    <rect x="-16" y="-4" width="32" height="28" rx="6" fill="#FFE699" stroke="#5C4433" stroke-width="2.5"/>
+    <polygon points="-22,-4 0,-18 22,-4" fill="#3D2D22"/>
+  </g>
+
+  <!-- 飘雪 -->
+  <g fill="#FFFFFF" opacity="0.88">
+    <circle cx="170" cy="110" r="2.4"/><circle cx="395" cy="95" r="2.6"/>
+    <circle cx="585" cy="128" r="2.2"/><circle cx="710" cy="240" r="2.4"/>
+  </g>
+</svg>

@@ -576,6 +576,12 @@ html, body {
 
 .dest-card:active { transform: scale(0.97); }
 
+/* 奇数张副本卡片时，最后一张（最新上线副本）自动通栏展示，视觉饱满不留空 */
+.dest-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  height: 98px;
+}
+
 .dest-card.active {
   border-color: #FFE066;
   box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.35), 0 10px 22px rgba(15, 22, 19, 0.32);

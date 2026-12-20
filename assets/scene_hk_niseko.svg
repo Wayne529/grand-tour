@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3A82C4"/>
+      <stop offset="58%" stop-color="#9BD0F2"/>
+      <stop offset="100%" stop-color="#EBF7FF"/>
+    </linearGradient>
+    <linearGradient id="slope" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D7EBF7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 晴朗冬阳 -->
+  <circle cx="645" cy="96" r="32" fill="#FFF9D6" opacity="0.95"/>
+  <circle cx="645" cy="96" r="54" fill="#FFF9D6" opacity="0.24"/>
+
+  <!-- 标志性“虾夷富士”羊蹄山纯白圆锥雪峰 -->
+  <polygon points="150,315 390,92 418,92 660,315" fill="#F4FAFF"/>
+  <polygon points="390,92 418,92 530,220 420,185 375,205 275,215" fill="#D4E8F5" opacity="0.72"/>
+
+  <!-- 二世古粉雪滑雪道 -->
+  <path d="M0 300 Q220 270 460 318 T800 288 L800 500 L0 500 Z" fill="url(#slope)"/>
+  <!-- S 型粉雪刻滑雪痕 -->
+  <path d="M445 310 Q380 356 468 398 T360 495" fill="none" stroke="#9AC4DF" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+  <path d="M462 312 Q396 358 484 400 T378 495" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 两侧积雪冷杉松林 -->
+  <g>
+    <polygon points="64,395 102,292 140,395" fill="#2D5248"/>
+    <polygon points="82,340 102,292 122,340" fill="#F2F9FF"/>
+    <polygon points="142,415 174,328 206,415" fill="#355E53"/>
+    <polygon points="158,368 174,328 190,368" fill="#F2F9FF"/>
+    <polygon points="635,408 672,306 708,408" fill="#2D5248"/>
+    <polygon points="654,352 672,306 690,352" fill="#F2F9FF"/>
+    <polygon points="710,432 746,338 782,432" fill="#355E53"/>
+    <polygon points="728,378 746,338 764,378" fill="#F2F9FF"/>
+  </g>
+
+  <!-- 滑雪缆车线与红色吊椅 -->
+  <line x1="0" y1="226" x2="800" y2="178" stroke="#4D657A" stroke-width="1.8" opacity="0.65"/>
+  <g transform="translate(215, 213)">
+    <line x1="0" y1="0" x2="0" y2="18" stroke="#364654" stroke-width="2"/>
+    <rect x="-12" y="18" width="24" height="12" rx="3" fill="#E05A47"/>
+  </g>
+  <g transform="translate(565, 192)">
+    <line x1="0" y1="0" x2="0" y2="18" stroke="#364654" stroke-width="2"/>
+    <rect x="-12" y="18" width="24" height="12" rx="3" fill="#E05A47"/>
+  </g>
+</svg>

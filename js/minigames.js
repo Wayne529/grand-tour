@@ -4464,6 +4464,809 @@ window.AttractionMiniGames = (() => {
     return cleanup;
   }
 
+  // ==================== 14. ❄️ ⛷️ 二世古粉雪冲坡：迎着羊蹄山放肆刻滑 ====================
+  function runHokkaidoSkiGame(overlay, { character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">⛷️ 二世古 · 羊蹄山粉雪道</div>
+          <div id="mg-score-pill" class="mg-pill-glass">❄️ 粉雪星 0 · 🔥 飞跃 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">15.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">左右切道躲避雪松，冲过粉雪跳台飞跃并收集冰晶雪花！</div>
+          <div class="mg-dual-btns">
+            <button id="ski-left" class="mg-action-btn snap">⬅️ 左刻滑</button>
+            <button id="ski-right" class="mg-action-btn fire">右刻滑 ➡️</button>
+          </div>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const btnLeft = overlay.querySelector('#ski-left');
+    const btnRight = overlay.querySelector('#ski-right');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    const laneX = [0.24, 0.5, 0.76];
+    let lane = 1;
+    let skierX = 0.5;
+    let jumpH = 0;
+    let jumpV = 0;
+    let elapsed = 0;
+    const duration = 15.0;
+    let stars = 0;
+    let jumps = 0;
+    let hits = 0;
+    let spawnTimer = 0.45;
+    let stopped = false;
+    const objects = [];
+    const popups = [];
+    const snowFlakes = Array.from({ length: 34 }, (_, i) => ({
+      x: ((i * 53) % 100) / 100,
+      y: ((i * 31) % 100) / 100,
+      r: 1.4 + (i % 3) * 0.9,
+      sp: 0.14 + (i % 4) * 0.05,
+    }));
+
+    function shift(dir) {
+      lane = Math.max(0, Math.min(2, lane + dir));
+      if (sfx) sfx.click();
+    }
+    btnLeft.addEventListener('click', () => shift(-1));
+    btnRight.addEventListener('click', () => shift(1));
+
+    const onTap = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const rx = (e.clientX - rect.left) / rect.width;
+      if (rx < 0.45) shift(-1);
+      else if (rx > 0.55) shift(1);
+    };
+    canvas.addEventListener('pointerdown', onTap);
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', onTap);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishSki() {
+      if (stopped) return;
+      cleanup();
+      const score = Math.max(130, 180 + stars * 34 + jumps * 60 - hits * 24);
+      const grade = score >= 380 ? 'S' : score >= 270 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 26 + jumps * 3,
+        energy: -5,
+        summary: `二世古粉雪冲坡完成！收集 ${stars} 枚粉雪冰晶、完成 ${jumps} 次帅气跳台腾空${hits ? `（滚进粉雪堆 ${hits} 次，一点不疼！）` : '（全程丝滑刻滑零失误！）'}`,
+        photo: {
+          id: 'hk_niseko_powder',
+          title: grade === 'S' ? '二世古粉雪·羊蹄山飞跃' : '二世古香槟粉雪刻滑',
+          location: 'Niseko Powder Snow',
+          scene: 'assets/scene_hk_niseko.svg',
+          caption: '迎着纯白羊蹄山切开齐膝干粉雪，漫天雪浪飞扬！',
+        },
+      });
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+      const prevX = skierX;
+      skierX += (laneX[lane] - skierX) * Math.min(1, dt * 13);
+      const tilt = Math.max(-0.32, Math.min(0.32, (skierX - prevX) * 18));
+
+      if (jumpH > 0 || jumpV > 0) {
+        jumpH += jumpV * dt;
+        jumpV -= 420 * dt;
+        if (jumpH < 0) { jumpH = 0; jumpV = 0; }
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnTimer = 0.56;
+        const r = Math.random();
+        const kind = r < 0.42 ? 'pine' : r < 0.78 ? 'flake' : 'ramp';
+        objects.push({
+          lane: Math.floor(Math.random() * 3),
+          y: 0.27,
+          kind,
+          speed: 0.48 + Math.random() * 0.14,
+          hit: false,
+        });
+      }
+
+      // 晴朗蓝天 + 羊蹄山远景
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.32);
+      sky.addColorStop(0, '#367EC0');
+      sky.addColorStop(1, '#DDF2FF');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H * 0.32);
+
+      // 羊蹄山雪峰
+      ctx.fillStyle = '#F7FBFF';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.12, H * 0.31);
+      ctx.lineTo(W * 0.47, H * 0.10);
+      ctx.lineTo(W * 0.53, H * 0.10);
+      ctx.lineTo(W * 0.88, H * 0.31);
+      ctx.closePath();
+      ctx.fill();
+
+      // 纯白粉雪雪道
+      const snowG = ctx.createLinearGradient(0, H * 0.29, 0, H);
+      snowG.addColorStop(0, '#FFFFFF');
+      snowG.addColorStop(1, '#D3E8F6');
+      ctx.fillStyle = snowG;
+      ctx.fillRect(0, H * 0.29, W, H * 0.71);
+
+      // 速度雪道线
+      ctx.strokeStyle = 'rgba(130, 178, 212, 0.26)';
+      ctx.lineWidth = 2;
+      [0.37, 0.63].forEach((lx) => {
+        ctx.beginPath();
+        ctx.moveTo(W * lx, H * 0.30);
+        ctx.lineTo(W * lx, H);
+        ctx.stroke();
+      });
+
+      const skierPy = H * 0.74;
+
+      objects.forEach((o) => {
+        o.y += o.speed * dt;
+        const ox = laneX[o.lane] * W;
+        const oy = o.y * H;
+
+        if (!o.hit && Math.abs(oy - skierPy) < 32 && Math.abs(ox - skierX * W) < 38) {
+          o.hit = true;
+          if (o.kind === 'pine' && jumpH < 18) {
+            hits++;
+            if (sfx) sfx.tone(160, 0.11, 'sawtooth', 0.07);
+            popups.push({ x: ox, y: oy - 24, text: '⛄ 扑进粉雪堆!', color: '#E05A47', life: 0.8 });
+          } else if (o.kind === 'flake') {
+            stars++;
+            if (sfx) sfx.pack();
+            popups.push({ x: ox, y: oy - 24, text: '❄️ 粉雪晶 +1', color: '#2E86C1', life: 0.85 });
+          } else if (o.kind === 'ramp') {
+            jumps++;
+            jumpV = 210;
+            if (sfx) sfx.win();
+            popups.push({ x: ox, y: oy - 34, text: '🔥 粉雪大飞跃 +60!', color: '#D97706', life: 0.95 });
+          }
+          scoreEl.textContent = `❄️ 粉雪星 ${stars} · 🔥 飞跃 ${jumps}`;
+        }
+
+        if (o.hit) return;
+
+        ctx.save();
+        ctx.translate(ox, oy);
+        if (o.kind === 'pine') {
+          // 积雪北海道冷杉
+          ctx.fillStyle = '#5C4033'; ctx.fillRect(-4, 8, 8, 10);
+          ctx.fillStyle = '#254C3E';
+          ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(-22, 10); ctx.lineTo(22, 10); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#F2F9FF';
+          ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(-12, -8); ctx.lineTo(12, -8); ctx.closePath(); ctx.fill();
+        } else if (o.kind === 'flake') {
+          // 六角星形冰晶
+          ctx.strokeStyle = '#38A3E0';
+          ctx.lineWidth = 2.6;
+          for (let a = 0; a < 3; a++) {
+            ctx.save();
+            ctx.rotate((a * Math.PI) / 3 + elapsed * 2);
+            ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // 粉雪跳台
+          ctx.fillStyle = '#9BD0F2';
+          ctx.strokeStyle = '#3D7EA6';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-26, 12);
+          ctx.quadraticCurveTo(0, -14, 26, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FFFDF8';
+          ctx.font = 'bold 11px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('JUMP', 0, 8);
+        }
+        ctx.restore();
+      });
+
+      // 绘制滑雪板 + 喷射粉雪浪花 + 主角
+      const sx = skierX * W;
+      ctx.save();
+      ctx.translate(sx, skierPy - jumpH);
+      ctx.rotate(tilt);
+      // 投影
+      ctx.fillStyle = 'rgba(30, 58, 82, 0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 32 + jumpH * 0.6, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+      // 粉雪喷雾尾迹
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(-14, 26, 9, 0, Math.PI * 2);
+      ctx.arc(14, 28, 8, 0, Math.PI * 2);
+      ctx.arc(0, 32, 10, 0, Math.PI * 2);
+      ctx.fill();
+      // 双色单板
+      ctx.fillStyle = '#E05A47';
+      ctx.strokeStyle = '#8F261A';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-24, 18, 48, 11, 5.5); ctx.fill(); ctx.stroke();
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, 0, -4, 0.96, {
+          mode: 'full',
+          cheer: jumpH > 10,
+          wave: Math.sin(elapsed * 7) * 4,
+        });
+      }
+      ctx.restore();
+
+      // 飘雪氛围
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      snowFlakes.forEach((f) => {
+        f.y = (f.y + f.sp * dt) % 1;
+        f.x = (f.x + Math.sin(elapsed * 2 + f.r) * 0.02 * dt + 1) % 1;
+        ctx.beginPath();
+        ctx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      popups.forEach((p) => {
+        p.life -= dt;
+        p.y -= 28 * dt;
+        if (p.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.4);
+          ctx.font = 'bold 14px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      });
+
+      if (elapsed >= duration) {
+        finishSki();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 15. ❄️ 🌃 函馆山百万夜景：蓝调时刻缆车与双湾灯火摄影 ====================
+  function runHakodateNightPhotoGame(overlay, { hasCamera, character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🌃 函馆山 · 百万美元夜景</div>
+          <div id="mg-score-pill" class="mg-pill-glass">📸 成片 0/3</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">16.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">拖动取景框对准滑过的函馆空中缆车与璀璨双海湾灯火，变绿立刻按快门！</div>
+          <button id="btn-snap-hkd" class="mg-action-btn fire">📸 定格函馆山百万夜景大片</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const snapBtn = overlay.querySelector('#btn-snap-hkd');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let elapsed = 0;
+    const duration = 16.0;
+    let vfX = 0.5;
+    let vfY = 0.44;
+    let shots = 0;
+    let perfectShots = 0;
+    let flash = 0;
+    let snapToast = null;
+    let stopped = false;
+
+    const cityLights = Array.from({ length: 72 }, (_, i) => {
+      const t = i / 72;
+      const yf = 0.38 + t * 0.34;
+      // 模拟函馆双海湾“小蛮腰”宽度曲线
+      const waist = 0.13 + Math.pow((yf - 0.54) / 0.18, 2) * 0.18;
+      const spread = (((i * 37) % 100) / 100 - 0.5) * 2 * waist;
+      return {
+        xf: 0.5 + spread,
+        yf,
+        r: 1.5 + (i % 3) * 0.9,
+        col: i % 5 === 0 ? '#FFF9D6' : i % 3 === 0 ? '#FFD166' : '#FFB347',
+        tw: i * 0.6,
+      };
+    });
+
+    function moveVF(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      vfX = Math.max(0.18, Math.min(0.82, (clientX - rect.left) / rect.width));
+      vfY = Math.max(0.24, Math.min(0.68, (clientY - rect.top) / rect.height));
+    }
+
+    let dragging = false;
+    const onDown = (e) => { dragging = true; moveVF(e.clientX, e.clientY); };
+    const onMove = (e) => { if (dragging) moveVF(e.clientX, e.clientY); };
+    const onUp = () => { dragging = false; };
+    canvas.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    function getCablePos() {
+      const t = (Math.sin(elapsed * 0.72) + 1) / 2;
+      return {
+        xf: 0.22 + t * 0.56,
+        yf: 0.52 - t * 0.18,
+      };
+    }
+
+    function isLocked() {
+      const cp = getCablePos();
+      return Math.abs(vfX - cp.xf) < 0.14 && Math.abs(vfY - cp.yf) < 0.13;
+    }
+
+    snapBtn.addEventListener('click', () => {
+      if (stopped) return;
+      flash = 1;
+      const locked = isLocked();
+      shots++;
+      if (locked) {
+        perfectShots++;
+        if (sfx) sfx.shutter();
+        snapToast = { title: '函馆山 · 百万夜景缆车', sub: '双海湾金色银河与空中缆车绝美同框', badge: 'MILLION $', life: 1.4 };
+      } else {
+        if (sfx) sfx.click();
+        snapToast = { title: '函馆湾蓝调雪夜', sub: '再框住空中缆车就更梦幻了', badge: 'GOOD', life: 1.2 };
+      }
+      scoreEl.textContent = `📸 成片 ${shots}/3`;
+      if (shots >= 3) {
+        setTimeout(() => finishHakodate(), 420);
+      }
+    });
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishHakodate() {
+      if (stopped) return;
+      cleanup();
+      const base = 190 + perfectShots * 85 + shots * 30;
+      const score = Math.round(base * (hasCamera ? 1.25 : 1));
+      const grade = perfectShots >= 2 ? 'S' : shots >= 2 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 28 + perfectShots * 4,
+        energy: -3,
+        summary:
+          grade === 'S'
+            ? `世界三大夜景封神！蓝调时刻精准抓拍 ${perfectShots} 张函馆缆车掠过双海湾金色银河的百万大片！`
+            : `在漫天飞雪的函馆山顶定格了璀璨双海湾灯火，浪漫值直接拉满！`,
+        photo: {
+          id: 'hk_hakodate_million',
+          title: grade === 'S' ? 'SSR · 函馆百万美元夜景' : '函馆山雪夜双湾灯火',
+          location: 'Mt. Hakodate Observatory',
+          scene: 'assets/scene_hk_hakodate.svg',
+          caption: grade === 'S' ? '蓝调魔幻时刻，双海湾对称灯海与空中缆车同框的人生级夜景。' : '站在海拔 334 米函馆山顶，看万家灯火在飘雪中闪耀。',
+        },
+      });
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+
+      // 深蓝雪夜天空
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.40);
+      sky.addColorStop(0, '#061126');
+      sky.addColorStop(0.65, '#12294A');
+      sky.addColorStop(1, '#264870');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 津轻海峡深蓝海面
+      ctx.fillStyle = '#0A1C33';
+      ctx.fillRect(0, H * 0.36, W, H * 0.64);
+
+      // 函馆双海湾“小蛮腰”半岛暗影与暖金光晕
+      ctx.fillStyle = '#141E2B';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.20, H * 0.36);
+      ctx.lineTo(W * 0.80, H * 0.36);
+      ctx.bezierCurveTo(W * 0.66, H * 0.48, W * 0.62, H * 0.56, W * 0.78, H * 0.74);
+      ctx.lineTo(W * 0.22, H * 0.74);
+      ctx.bezierCurveTo(W * 0.38, H * 0.56, W * 0.34, H * 0.48, W * 0.20, H * 0.36);
+      ctx.closePath();
+      ctx.fill();
+
+      const glow = ctx.createRadialGradient(W * 0.5, H * 0.55, 10, W * 0.5, H * 0.55, W * 0.32);
+      glow.addColorStop(0, 'rgba(255, 214, 112, 0.55)');
+      glow.addColorStop(0.55, 'rgba(246, 168, 68, 0.18)');
+      glow.addColorStop(1, 'rgba(246, 168, 68, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(W * 0.5, H * 0.55, W * 0.32, 0, Math.PI * 2); ctx.fill();
+
+      // 璀璨闪烁万家灯火
+      cityLights.forEach((l) => {
+        const alpha = 0.65 + Math.sin(elapsed * 3.5 + l.tw) * 0.32;
+        ctx.fillStyle = l.col;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(l.xf * W, l.yf * H, l.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // 空中缆车索道与滑行缆车
+      ctx.strokeStyle = 'rgba(176, 206, 232, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.08, H * 0.57);
+      ctx.lineTo(W * 0.92, H * 0.30);
+      ctx.stroke();
+
+      const cp = getCablePos();
+      const cx = cp.xf * W;
+      const cy = cp.yf * H;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = '#DCEAF6'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(0, 2); ctx.stroke();
+      ctx.fillStyle = '#1E3147'; ctx.strokeStyle = '#9BC0DE'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(-22, 2, 44, 22, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFE699';
+      ctx.fillRect(-16, 7, 12, 9);
+      ctx.fillRect(4, 7, 12, 9);
+      ctx.restore();
+
+      // 前景展望台护栏 + 主角欣赏百万夜景
+      ctx.fillStyle = '#0D1726';
+      ctx.fillRect(0, H * 0.72, W, H * 0.28);
+      ctx.strokeStyle = 'rgba(220, 238, 255, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, H * 0.72); ctx.lineTo(W, H * 0.72); ctx.stroke();
+
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, W * 0.80, H * 0.74, 1.0, {
+          mode: 'full',
+          cheer: isLocked(),
+          wave: Math.sin(elapsed * 3.8) * 3,
+        });
+      }
+
+      const locked = isLocked();
+      drawProViewfinder(ctx, {
+        x: vfX * W,
+        y: vfY * H,
+        w: Math.min(W * 0.58, 260),
+        h: Math.min(H * 0.28, 185),
+        locked,
+        statusText: locked ? '● 锁定函馆缆车与百万夜景 · 按快门!' : '拖动对准滑行的函馆山空中缆车',
+        film: 'CINESTILL 800T',
+        meta: 'f/2.0  1/30s  ISO 800',
+        progress: shots / 3,
+        elapsed,
+        dimOutside: true,
+        accentColor: '#FFD166',
+      });
+
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${flash * 0.72})`;
+        ctx.fillRect(0, 0, W, H);
+        flash = Math.max(0, flash - dt * 3.8);
+      }
+
+      if (snapToast) {
+        snapToast.life -= dt;
+        drawPolaroidSnapToast(ctx, W, H, snapToast);
+        if (snapToast.life <= 0) snapToast = null;
+      }
+
+      if (elapsed >= duration) {
+        finishHakodate();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 16. ❄️ 🐧 旭山动物园：企鹅雪地漫步与玩雪互动 ====================
+  function runHokkaidoPenguinWalkGame(overlay, { character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🐧 旭山动物园 · 企鹅雪地游行</div>
+          <div id="mg-score-pill" class="mg-pill-glass">🐧 互动 0 · ⛄ 堆雪人 0%</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">14.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">点一点摇摆走过的小企鹅打招呼拍萌照，接住飘落大雪球一起堆雪人！</div>
+          <div class="mg-dual-btns">
+            <button id="btn-cheer-peng" class="mg-action-btn snap">🐧 挥手招企鹅</button>
+            <button id="btn-roll-snow" class="mg-action-btn fire">⛄ 滚雪球玩雪</button>
+          </div>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const btnCheer = overlay.querySelector('#btn-cheer-peng');
+    const btnSnow = overlay.querySelector('#btn-roll-snow');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let elapsed = 0;
+    const duration = 14.0;
+    let cheers = 0;
+    let snowmanPct = 0;
+    let stopped = false;
+    const popups = [];
+
+    const penguins = [
+      { xf: 0.16, yf: 0.60, vx: 0.12, waddle: 0, happy: 0 },
+      { xf: 0.44, yf: 0.64, vx: 0.10, waddle: 1.8, happy: 0 },
+      { xf: 0.72, yf: 0.58, vx: 0.11, waddle: 3.4, happy: 0 },
+    ];
+
+    function cheerNearest(targetX = 0.5) {
+      let best = penguins[0];
+      let bestD = 9;
+      penguins.forEach((p) => {
+        const d = Math.abs(p.xf - targetX);
+        if (d < bestD) { bestD = d; best = p; }
+      });
+      best.happy = 1.0;
+      cheers++;
+      if (sfx) sfx.pack();
+      popups.push({ x: best.xf * cs.w, y: best.yf * cs.h - 42, text: '🐧 企鹅挥翅卖萌 +1!', color: '#1B4965', life: 0.85 });
+      scoreEl.textContent = `🐧 互动 ${cheers} · ⛄ 堆雪人 ${Math.min(100, snowmanPct)}%`;
+    }
+
+    function rollSnowball() {
+      snowmanPct = Math.min(100, snowmanPct + 14);
+      if (sfx) sfx.shutter();
+      popups.push({ x: cs.w * 0.24, y: cs.h * 0.56, text: snowmanPct >= 100 ? '⛄ 北海道大雪人完工!' : '❄️ 滚雪球 +14%', color: '#2E86C1', life: 0.85 });
+      scoreEl.textContent = `🐧 互动 ${cheers} · ⛄ 堆雪人 ${snowmanPct}%`;
+    }
+
+    btnCheer.addEventListener('click', () => cheerNearest(0.5));
+    btnSnow.addEventListener('click', rollSnowball);
+
+    const onTap = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const rx = (e.clientX - rect.left) / rect.width;
+      if (rx < 0.32) rollSnowball();
+      else cheerNearest(rx);
+    };
+    canvas.addEventListener('pointerdown', onTap);
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', onTap);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishPenguin() {
+      if (stopped) return;
+      cleanup();
+      const score = 160 + cheers * 22 + Math.round(snowmanPct * 1.4);
+      const grade = score >= 360 ? 'S' : score >= 260 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 30,
+        energy: -2,
+        summary: `旭山雪地玩雪大满足！和 ${cheers} 次摇摆走过的王企鹅亲密互动，还把北海道大雪人堆到了 ${snowmanPct}%！`,
+        photo: {
+          id: 'hk_asahiyama_penguin',
+          title: '旭山雪道·企鹅漫步与大雪人',
+          location: 'Asahiyama Zoo · Hokkaido',
+          scene: 'assets/scene_hk_biei.svg',
+          caption: '呆萌王企鹅排着队摇摇摆摆走过雪地，冬日北海道治愈满分！',
+        },
+      });
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+
+      // 冬日晴空 + 纯白雪场
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+      sky.addColorStop(0, '#62A3D6');
+      sky.addColorStop(1, '#EAF6FF');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#F5FBFF';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.44);
+      ctx.quadraticCurveTo(W * 0.5, H * 0.39, W, H * 0.45);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // 雪地游行红白护绳
+      ctx.strokeStyle = '#E05A47';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, H * 0.52); ctx.lineTo(W, H * 0.52); ctx.stroke();
+
+      // 左侧越堆越大的北海道雪人（手绘矢量）
+      const smX = W * 0.22;
+      const smY = H * 0.68;
+      const prog = snowmanPct / 100;
+      if (prog > 0.05) {
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B8D4E8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(smX, smY, 24 + prog * 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (prog > 0.35) {
+          ctx.beginPath(); ctx.arc(smX, smY - 38, 16 + prog * 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // 红围巾 + 胡萝卜鼻子 + 小眼睛
+          ctx.fillStyle = '#E05A47'; ctx.fillRect(smX - 18, smY - 22, 36, 7);
+          ctx.fillStyle = '#232629';
+          ctx.beginPath(); ctx.arc(smX - 6, smY - 42, 2.2, 0, Math.PI * 2); ctx.arc(smX + 6, smY - 42, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#F2852A';
+          ctx.beginPath(); ctx.moveTo(smX, smY - 39); ctx.lineTo(smX + 12, smY - 36); ctx.lineTo(smX, smY - 34); ctx.closePath(); ctx.fill();
+        }
+        if (prog >= 0.85) {
+          // 红色绒球针织帽
+          ctx.fillStyle = '#D94832';
+          ctx.beginPath(); ctx.arc(smX, smY - 54, 15, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#FFFDF8';
+          ctx.beginPath(); ctx.arc(smX, smY - 70, 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 主角在右侧挥手看企鹅
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, W * 0.80, H * 0.69, 1.0, {
+          mode: 'full',
+          cheer: cheers > 0,
+          wave: Math.sin(elapsed * 4.5) * 4,
+        });
+      }
+
+      // 手绘呆萌王企鹅摇摆游行
+      penguins.forEach((p) => {
+        p.xf += p.vx * dt;
+        if (p.xf > 0.84) { p.xf = 0.84; p.vx = -Math.abs(p.vx); }
+        if (p.xf < 0.30) { p.xf = 0.30; p.vx = Math.abs(p.vx); }
+        p.waddle += dt * 7;
+        if (p.happy > 0) p.happy = Math.max(0, p.happy - dt * 1.4);
+
+        const px = p.xf * W;
+        const py = p.yf * H - p.happy * 12;
+        const tilt = Math.sin(p.waddle) * 0.14;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(tilt);
+        // 阴影
+        ctx.fillStyle = 'rgba(42, 74, 102, 0.18)';
+        ctx.beginPath(); ctx.ellipse(0, 24, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+        // 企鹅黑白胖身体 + 橘黄脖颈
+        ctx.fillStyle = '#222831';
+        ctx.beginPath(); ctx.ellipse(0, 0, 15, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFDF8';
+        ctx.beginPath(); ctx.ellipse(0, 3, 10, 16, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFB703';
+        ctx.beginPath(); ctx.ellipse(0, -10, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+        // 小翅膀
+        const wingAng = p.happy > 0 ? -0.9 : -0.25;
+        ctx.save(); ctx.translate(-14, -4); ctx.rotate(wingAng);
+        ctx.fillStyle = '#222831'; ctx.beginPath(); ctx.ellipse(0, 8, 4, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.save(); ctx.translate(14, -4); ctx.rotate(-wingAng);
+        ctx.fillStyle = '#222831'; ctx.beginPath(); ctx.ellipse(0, 8, 4, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // 眼睛与尖嘴
+        ctx.fillStyle = '#FFFDF8';
+        ctx.beginPath(); ctx.arc(-4.5, -15, 2.2, 0, Math.PI * 2); ctx.arc(4.5, -15, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(-4.5, -15, 1.1, 0, Math.PI * 2); ctx.arc(4.5, -15, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#F2852A';
+        ctx.beginPath(); ctx.moveTo(-3, -12); ctx.lineTo(3, -12); ctx.lineTo(0, -7); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+
+      popups.forEach((p) => {
+        p.life -= dt;
+        p.y -= 28 * dt;
+        if (p.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.4);
+          ctx.font = 'bold 14px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      });
+
+      if (elapsed >= duration) {
+        finishPenguin();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
   function wrapWithExit(fn) {
     return (overlay, opts) => {
       const cleanup = fn(overlay, opts);
@@ -4489,5 +5292,8 @@ window.AttractionMiniGames = (() => {
     runIcelandBlackSandPhotoGame: wrapWithExit(runIcelandBlackSandPhotoGame),
     runIcelandIcebergGame: wrapWithExit(runIcelandIcebergGame),
     runIcelandAuroraGame: wrapWithExit(runIcelandAuroraGame),
+    runHokkaidoSkiGame: wrapWithExit(runHokkaidoSkiGame),
+    runHakodateNightPhotoGame: wrapWithExit(runHakodateNightPhotoGame),
+    runHokkaidoPenguinWalkGame: wrapWithExit(runHokkaidoPenguinWalkGame),
   };
 })();

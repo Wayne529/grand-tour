@@ -88,7 +88,7 @@
     Object.values(screens).forEach((el) => el.classList.remove('active'));
     screens[name].classList.add('active');
     if (name === 'drive') {
-      const destTrack = ['japan', 'yunnan', 'iceland'].includes(state.destination.id) ? state.destination.id : 'turkey';
+      const destTrack = ['japan', 'yunnan', 'iceland', 'hokkaido'].includes(state.destination.id) ? state.destination.id : 'turkey';
       SFX.setTrack(destTrack);
       if (!roadCanvas) {
         roadCanvas = new window.RoadCanvas(document.getElementById('road-canvas'));
@@ -100,7 +100,7 @@
     } else {
       if (roadCanvas) roadCanvas.stop();
       if (name === 'select' || name === 'pack') {
-        const bgTrack = ['japan', 'yunnan', 'iceland'].includes(state.destination.id) ? state.destination.id : 'home';
+        const bgTrack = ['japan', 'yunnan', 'iceland', 'hokkaido'].includes(state.destination.id) ? state.destination.id : 'home';
         SFX.setTrack(bgTrack, false);
       } else if (name === 'result') {
         SFX.setTrack('result', false);
@@ -142,7 +142,9 @@
             ? '🌊洱海S弯 · ☸️香格里拉 · 🌅日照金山'
             : dest.id === 'iceland'
               ? '🖤黑沙滩 · 🧊蓝冰河湖 · 🌌草帽山极光'
-              : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
+              : dest.id === 'hokkaido'
+                ? '⛷️二世古粉雪 · 🌃函馆百万夜景 · 🐧旭山企鹅'
+                : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
         : (dest.highlights || []).slice(0, 2).join(' · ');
       const badgeText = isActive ? '✓ 当前选中' : isPlayable ? `${(dest.itineraryPool || []).length}大地点自由拼` : '敬请期待';
 
@@ -167,7 +169,7 @@
         state.destinationId = dest.id;
         state.destination = REGISTRY.getById(dest.id);
         state.plan = PLANNER.buildPlan(state.destination, { presetId: state.destination.presets[1]?.id });
-        SFX.setTrack(['japan', 'yunnan', 'iceland'].includes(dest.id) ? dest.id : 'turkey', false);
+        SFX.setTrack(['japan', 'yunnan', 'iceland', 'hokkaido'].includes(dest.id) ? dest.id : 'turkey', false);
         renderDestinations();
         renderRoutePreview();
       });
@@ -1733,6 +1735,73 @@
       });
       return;
     }
+    if (ch.minigame === 'hk_powder_ski') {
+      SFX.awd(true);
+      SFX.setTrack('action', false);
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runHokkaidoSkiGame(overlay, {
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          SFX.setTrack('hokkaido', false);
+          let bonusScore = res.score;
+          if (state.characterId === 'athlete') bonusScore = Math.round(bonusScore * 1.15);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 二世古粉雪冲坡滑雪（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'hk_hakodate_night') {
+      SFX.shutter();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runHakodateNightPhotoGame(overlay, {
+        hasCamera: hasItem('camera'),
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.car.id === 'shootingbrake') bonusScore = Math.round(bonusScore * 1.3);
+          if (state.characterId === 'film_girl') bonusScore = Math.round(bonusScore * 1.15);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 函馆山定格百万美元夜景（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'hk_penguin_walk') {
+      SFX.pack();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runHokkaidoPenguinWalkGame(overlay, {
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.characterId === 'shiba' || state.characterId === 'panda') bonusScore = Math.round(bonusScore * 1.1);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 旭山动物园企鹅雪地漫步（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
 
     if (ch.requireAwdOrAuto && !state.awd) {
       state.awd = true;
@@ -1813,7 +1882,12 @@
     }
 
     if (!victory) state.title = `${state.destination.country}佛系野营旅人`;
-    else if (state.destination.id === 'iceland') {
+    else if (state.destination.id === 'hokkaido') {
+      if (state.photos.some((p) => p.id === 'hk_hakodate_million')) state.title = '函馆百万夜景与粉雪王者';
+      else if (state.photos.some((p) => p.id === 'hk_niseko_powder')) state.title = '二世古香槟粉雪滑手';
+      else if (state.awdUses >= 1 || state.awd) state.title = '雪国四驱破雪老司机';
+      else state.title = '北海道情书雪夜漫游家';
+    } else if (state.destination.id === 'iceland') {
       if (state.photos.some((p) => p.id === 'is_aurora_ssr')) state.title = '草帽山欧若拉追光猎人';
       else if (state.photos.length >= 4) state.title = '冰与火之歌摄影大师';
       else if (state.awdUses >= 1 || state.awd) state.title = '冰岛 F 路四驱冰原行者';
