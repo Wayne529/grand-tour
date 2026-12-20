@@ -49,6 +49,7 @@ window.GAME_DATA = (() => {
       accent: '#23282D',
       handColor: '#2B3036',
       sleeveColor: '#FFFDF8',
+      avatarImage: 'assets/char_panda.jpg',
       perkText: '干饭回血 · 补给额外 +5🔋',
     },
     {
@@ -434,7 +435,7 @@ window.GAME_DATA = (() => {
   CHARACTERS.forEach((c) => {
     if (!c.avatarImage) return;
     const im = new Image();
-    im.src = `${c.avatarImage}?v=20261220i`;
+    im.src = `${c.avatarImage}?v=20261220j`;
     CHAR_AVATAR_IMGS[c.id] = im;
   });
 
@@ -442,7 +443,7 @@ window.GAME_DATA = (() => {
   function getCharacterSVG(charId) {
     const c = CHARACTERS.find((item) => item.id === charId) || CHARACTERS[0];
     if (c.avatarImage) {
-      return `<img src="${c.avatarImage}?v=20261220i" alt="${c.name}" class="char-avatar-svg char-avatar-img" />`;
+      return `<img src="${c.avatarImage}?v=20261220j" alt="${c.name}" class="char-avatar-svg char-avatar-img" />`;
     }
     const uid = `av_${c.id}`;
     let defs = '';
