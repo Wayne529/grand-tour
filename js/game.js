@@ -2378,7 +2378,7 @@
   // PWA Service Worker 注册 + iOS/Android 添加到桌面轻引导
   if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=20261226a').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261226b').catch(() => {});
     });
   }
 
@@ -2404,7 +2404,7 @@
     if (isIOS) {
       banner.style.display = 'flex';
       banner.innerHTML = `
-        <img src="assets/icon-180.png?v=20261226a" alt="漫游" class="pwa-banner-icon" />
+        <img src="assets/icon-180.png?v=20261226b" alt="漫游" class="pwa-banner-icon" />
         <div class="pwa-banner-body">
           <div class="pwa-banner-title">添加到 iPhone 桌面 · 全屏秒开</div>
           <div class="pwa-banner-sub">点 Safari 底部「分享 ⬆️」→「添加到主屏幕」即可生成专属图标</div>
@@ -2419,7 +2419,7 @@
       deferredPrompt = e;
       banner.style.display = 'flex';
       banner.innerHTML = `
-        <img src="assets/icon-192.png?v=20261226a" alt="漫游" class="pwa-banner-icon" />
+        <img src="assets/icon-192.png?v=20261226b" alt="漫游" class="pwa-banner-icon" />
         <div class="pwa-banner-body">
           <div class="pwa-banner-title">安装「漫游」到手机桌面</div>
           <div class="pwa-banner-sub">全屏无地址栏畅玩，支持离线秒开</div>

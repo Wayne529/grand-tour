@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- 深海湛蓝主色调外底 -->
+    <linearGradient id="oceanBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#174D78"/>
+      <stop offset="52%" stop-color="#0E3354"/>
+      <stop offset="100%" stop-color="#071D33"/>
+    </linearGradient>
+    <!-- 拱门内晴空与海平线渐变 -->
+    <linearGradient id="skyBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1F74B5"/>
+      <stop offset="52%" stop-color="#5EB6E5"/>
+      <stop offset="100%" stop-color="#DCF3FC"/>
+    </linearGradient>
+    <!-- 暖金海面日出 -->
+    <linearGradient id="sunGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="60%" stop-color="#F7BA66"/>
+      <stop offset="100%" stop-color="#EA8650"/>
+    </linearGradient>
+    <!-- 拱门内大海渐变 -->
+    <linearGradient id="seaWater" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#165C8E"/>
+      <stop offset="100%" stop-color="#0B2E4C"/>
+    </linearGradient>
+    <!-- 香槟金拱门边框 -->
+    <linearGradient id="goldArch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0C4"/>
+      <stop offset="55%" stop-color="#E6C174"/>
+      <stop offset="100%" stop-color="#C69546"/>
+    </linearGradient>
+    <clipPath id="archClipBlue">
+      <path d="M 122 426 L 122 222 A 134 134 0 0 1 390 222 L 390 426 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#oceanBg)"/>
+
+  <!-- 极简拱门视窗：晴空 · 大海 · 雪峰 · 沿海S形公路 -->
+  <g clip-path="url(#archClipBlue)">
+    <rect x="112" y="78" width="288" height="360" fill="url(#skyBlue)"/>
+
+    <!-- 璀璨指引星 -->
+    <path d="M 256 112 C 258 126, 262 130, 276 132 C 262 134, 258 138, 256 152 C 254 138, 250 134, 236 132 C 250 130, 254 126, 256 112 Z" fill="#FFFDF2"/>
+
+    <!-- 海上暖金朝阳 -->
+    <circle cx="256" cy="242" r="56" fill="url(#sunGold)"/>
+
+    <!-- 远方海湾雪山岬角 -->
+    <polygon points="94,316 202,216 306,316" fill="#1B5682"/>
+    <polygon points="202,216 238,254 210,246 194,258 170,248" fill="#F7FCFF" opacity="0.94"/>
+    <polygon points="222,320 328,228 422,320" fill="#134268"/>
+    <polygon points="328,228 358,260 332,252 308,262" fill="#EBF8FF" opacity="0.9"/>
+
+    <!-- 湛蓝大海前景 + 温柔波光 -->
+    <rect x="112" y="308" width="288" height="132" fill="url(#seaWater)"/>
+    <g stroke="#8AD4F5" stroke-linecap="round" opacity="0.42">
+      <line x1="138" y1="336" x2="188" y2="336" stroke-width="3.5"/>
+      <line x1="322" y1="350" x2="366" y2="350" stroke-width="3.5"/>
+      <line x1="146" y1="378" x2="182" y2="378" stroke-width="3"/>
+      <line x1="316" y1="396" x2="358" y2="396" stroke-width="3"/>
+    </g>
+
+    <!-- 一条极具张力的象牙白沿海 S 形漫游公路 -->
+    <path d="M 192 430 C 204 374, 304 364, 270 324 C 252 306, 236 310, 252 294 L 264 294 C 254 308, 286 310, 304 332 C 334 368, 266 382, 278 430 Z" fill="#FFFDF7"/>
+  </g>
+
+  <!-- 拱门外框香槟金双线 -->
+  <path d="M 122 426 L 122 222 A 134 134 0 0 1 390 222 L 390 426 Z"
+        fill="none" stroke="url(#goldArch)" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M 106 440 L 106 222 A 150 150 0 0 1 406 222 L 406 440 Z"
+        fill="none" stroke="url(#goldArch)" stroke-width="2.5" opacity="0.45"/>
+</svg>
