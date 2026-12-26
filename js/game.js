@@ -185,7 +185,9 @@
     const dest = state.destination;
     const plan = state.plan;
     const homeBg = document.querySelector('.home-bg-img');
-    if (homeBg && dest.heroImage) homeBg.src = dest.heroImage;
+    if (homeBg && !homeBg.src.includes('home-bg-editorial.svg')) {
+      homeBg.src = 'assets/home-bg-editorial.svg?v=20261227e';
+    }
     const packBg = document.getElementById('pack-bg-img');
     if (packBg && dest.heroImage) packBg.src = dest.heroImage;
     const resultBg = document.querySelector('.result-bg-img');

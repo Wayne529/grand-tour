@@ -16,7 +16,7 @@ window.DESTINATIONS.turkey = {
   maxDays: 8,
   bestSeason: '4–6月 / 9–10月',
   status: 'playable',
-  heroImage: 'assets/hero.jpg',
+  heroImage: 'assets/scene_cappadocia.svg',
 
   presets: [
     {
