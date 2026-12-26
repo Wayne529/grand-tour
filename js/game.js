@@ -546,7 +546,6 @@
                 ${isSel ? '<span class="char-check-badge">✓</span>' : ''}
                 ${getCharacterSVG(ch.id)}
                 <div class="char-card-name">${ch.name}</div>
-                <span class="char-card-tag">${ch.tag}</span>
               </button>
             `;
           })

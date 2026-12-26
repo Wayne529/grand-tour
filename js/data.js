@@ -79,7 +79,7 @@ window.GAME_DATA = (() => {
       accent: '#2C4A6E',
       handColor: '#F5CFB3',
       sleeveColor: '#2F4D6D',
-      avatarImage: 'assets/char_coder.jpg',
+      avatarImage: 'assets/char_coder.jpg?v=20261227b',
       perkText: '路线最优 · 长途省油 +8%',
     },
     {
