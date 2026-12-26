@@ -5267,6 +5267,877 @@ window.AttractionMiniGames = (() => {
     return cleanup;
   }
 
+  // ==================== 17. 🇵🇭 🤿 墨宝深潜：潜水面罩鱼式呼吸 + 水下身体游动 ====================
+  function runPhilippinesDivingGame(overlay, { hasSnorkel, character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🤿 墨宝 · 沙丁鱼风暴深潜</div>
+          <div id="mg-score-pill" class="mg-pill-glass">🐟 鱼群 0 · 🫧 心流 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">18.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">拖动画面控制身体游动追鱼群/海龟！长按「吸气」上浮充氧，松开「吐泡」下潜保持绿色鱼式呼吸区！</div>
+          <button id="btn-dive-breath" class="mg-action-btn fire">🤿 按住面罩吸气 ↑ · 松开吐泡呼气 ↓</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const breathBtn = overlay.querySelector('#btn-dive-breath');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let elapsed = 0;
+    const duration = 18.0;
+    let inhaling = false;
+    let lungAir = 58; // 0~100，35~78 为最佳鱼式呼吸中性浮力心流区
+    let breathCycles = 0;
+    let wasHigh = false;
+    let zenSec = 0;
+    let encountered = 0;
+    let stopped = false;
+
+    const diver = {
+      x: 0.32,
+      y: 0.48,
+      tx: 0.32,
+      ty: 0.48,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      kick: 0,
+    };
+
+    const bubbles = [];
+    const popups = [];
+    const seaLife = [
+      { kind: 'sardine', x: 0.72, y: 0.34, vx: -0.06, phase: 0.2, cooldown: 0 },
+      { kind: 'sardine', x: 0.25, y: 0.64, vx: 0.055, phase: 1.8, cooldown: 0 },
+      { kind: 'turtle', x: 0.78, y: 0.56, vx: -0.045, phase: 0.9, cooldown: 0 },
+      { kind: 'clown', x: 0.54, y: 0.72, vx: -0.035, phase: 2.6, cooldown: 0 },
+    ];
+
+    let bubbleEmitTimer = 0;
+    let breathToneTimer = 0;
+
+    const startInhale = (e) => {
+      e.preventDefault();
+      inhaling = true;
+      breathBtn.textContent = '🫁 面罩吸气中 ↑（浮力上升…松开吐泡）';
+      if (sfx) sfx.tone(240, 0.08, 'sine', 0.06);
+    };
+    const stopInhale = () => {
+      if (!inhaling) return;
+      inhaling = false;
+      breathBtn.textContent = '🤿 按住面罩吸气 ↑ · 松开吐泡呼气 ↓';
+      if (sfx) sfx.tone(360, 0.06, 'triangle', 0.05);
+      // 呼气瞬间从面罩吐出一串清脆银泡
+      for (let i = 0; i < 6; i++) {
+        bubbles.push({
+          x: diver.x * cs.w + diver.facing * 20 + (Math.random() - 0.5) * 10,
+          y: diver.y * cs.h - 4 + (Math.random() - 0.5) * 8,
+          r: 3 + Math.random() * 5,
+          vy: 48 + Math.random() * 38,
+          wob: Math.random() * 6,
+        });
+      }
+    };
+
+    breathBtn.addEventListener('pointerdown', startInhale);
+    window.addEventListener('pointerup', stopInhale);
+    window.addEventListener('pointercancel', stopInhale);
+
+    let steering = false;
+    function setSwimTarget(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      diver.tx = Math.max(0.10, Math.min(0.90, (clientX - rect.left) / rect.width));
+      diver.ty = Math.max(0.18, Math.min(0.80, (clientY - rect.top) / rect.height));
+    }
+    const onDown = (e) => { steering = true; setSwimTarget(e.clientX, e.clientY); };
+    const onMove = (e) => { if (steering) setSwimTarget(e.clientX, e.clientY); };
+    const onUp = () => { steering = false; };
+    canvas.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    function cleanup() {
+      stopped = true;
+      breathBtn.removeEventListener('pointerdown', startInhale);
+      window.removeEventListener('pointerup', stopInhale);
+      window.removeEventListener('pointercancel', stopInhale);
+      canvas.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishDive() {
+      if (stopped) return;
+      cleanup();
+      const base = 170 + encountered * 42 + Math.round(zenSec * 14) + breathCycles * 18;
+      const score = Math.round(base * (hasSnorkel ? 1.2 : 1));
+      const grade = score >= 400 ? 'S' : score >= 280 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 28 + Math.min(8, encountered),
+        energy: -4,
+        summary: `墨宝深潜完成！像鱼一样完成 ${breathCycles} 次平稳面罩呼吸（心流浮力 ${zenSec.toFixed(1)}s），在水下近距离邂逅 ${encountered} 次沙丁鱼风暴与海龟！`,
+        photo: {
+          id: 'ph_moalboal_sardines',
+          title: grade === 'S' ? 'SSR · 墨宝沙丁鱼风暴深潜' : '墨宝珊瑚海龟潜游',
+          location: 'Moalboal · Cebu',
+          image: 'assets/scene_ph_dive.svg',
+          caption: '透过潜水面罩听见自己的气泡呼吸声，与百万沙丁鱼和绿海龟自在共舞。',
+        },
+      });
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+
+      // 潜水面罩呼吸模拟：吸气肺气上升+轻微正浮力，呼气吐泡肺气下降+轻微负浮力
+      if (inhaling) {
+        lungAir = Math.min(100, lungAir + dt * 36);
+        diver.ty = Math.max(0.18, diver.ty - dt * 0.085);
+        if (lungAir > 68) wasHigh = true;
+        breathToneTimer -= dt;
+        if (breathToneTimer <= 0) {
+          breathToneTimer = 0.45;
+          if (sfx) sfx.tone(210 + lungAir * 1.4, 0.06, 'sine', 0.03);
+        }
+      } else {
+        lungAir = Math.max(8, lungAir - dt * 24);
+        diver.ty = Math.min(0.80, diver.ty + dt * 0.055);
+        if (wasHigh && lungAir < 48) {
+          wasHigh = false;
+          breathCycles++;
+          popups.push({ x: diver.x * W, y: diver.y * H - 34, text: '🫧 鱼式呼吸节拍 +18', color: '#A5F3FC', life: 0.9 });
+        }
+        // 呼气持续吐出细腻气泡
+        bubbleEmitTimer -= dt;
+        if (bubbleEmitTimer <= 0) {
+          bubbleEmitTimer = 0.16;
+          bubbles.push({
+            x: diver.x * W + diver.facing * 20,
+            y: diver.y * H - 4,
+            r: 2.5 + Math.random() * 4,
+            vy: 52 + Math.random() * 32,
+            wob: Math.random() * 6,
+          });
+        }
+      }
+
+      const inZen = lungAir >= 34 && lungAir <= 78;
+      if (inZen) zenSec += dt;
+
+      // 潜水员身体顺滑游动物理 + 脚蹼摆动频率随速度变化
+      const dx = diver.tx - diver.x;
+      const dy = diver.ty - diver.y;
+      diver.vx += (dx * 4.5 - diver.vx) * Math.min(1, dt * 6);
+      diver.vy += (dy * 4.5 - diver.vy) * Math.min(1, dt * 6);
+      diver.x = Math.max(0.08, Math.min(0.92, diver.x + diver.vx * dt));
+      diver.y = Math.max(0.16, Math.min(0.82, diver.y + diver.vy * dt));
+      if (Math.abs(diver.vx) > 0.02) diver.facing = diver.vx >= 0 ? 1 : -1;
+      const spd = Math.hypot(diver.vx, diver.vy);
+      diver.kick += dt * (4.5 + spd * 14);
+
+      // 深海渐变背景 + 动态水下丁达尔光柱
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1CC7D8');
+      bg.addColorStop(0.45, '#0D789C');
+      bg.addColorStop(1, '#062C4A');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      for (let i = 0; i < 3; i++) {
+        const rx = W * (0.2 + i * 0.3) + Math.sin(elapsed * 0.6 + i) * 24;
+        const rg = ctx.createLinearGradient(rx, 0, rx, H * 0.8);
+        rg.addColorStop(0, 'rgba(225, 255, 255, 0.28)');
+        rg.addColorStop(1, 'rgba(225, 255, 255, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(rx - 32, 0); ctx.lineTo(rx + 36, 0);
+        ctx.lineTo(rx - 38, H * 0.85); ctx.lineTo(rx - 108, H * 0.85);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 海底多彩珊瑚礁
+      ctx.fillStyle = '#073552';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.86);
+      ctx.quadraticCurveTo(W * 0.35, H * 0.81, W * 0.65, H * 0.87);
+      ctx.lineTo(W, H * 0.83); ctx.lineTo(W, H); ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // 更新并绘制海洋生物（沙丁鱼群 / 绿海龟 / 小丑鱼，全手绘矢量）
+      seaLife.forEach((s) => {
+        s.x += s.vx * dt;
+        s.phase += dt * 3.2;
+        if (s.cooldown > 0) s.cooldown -= dt;
+        if (s.x < 0.08) { s.x = 0.08; s.vx = Math.abs(s.vx); }
+        if (s.x > 0.92) { s.x = 0.92; s.vx = -Math.abs(s.vx); }
+        const sx = s.x * W;
+        const sy = s.y * H + Math.sin(s.phase) * 10;
+
+        if (s.cooldown <= 0 && Math.hypot(sx - diver.x * W, sy - diver.y * H) < 58) {
+          s.cooldown = 2.4;
+          encountered++;
+          if (sfx) sfx.pack();
+          const msg = s.kind === 'turtle' ? '🐢 与绿海龟共游 +42' : s.kind === 'sardine' ? '🐟 穿过沙丁鱼风暴 +42' : '🐠 偶遇珊瑚小丑鱼 +42';
+          popups.push({ x: sx, y: sy - 26, text: msg, color: '#FFF9C4', life: 1.0 });
+          scoreEl.textContent = `🐟 鱼群 ${encountered} · 🫧 心流 ${Math.round(zenSec)}s`;
+        }
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(s.vx >= 0 ? 1 : -1, 1);
+        if (s.kind === 'sardine') {
+          // 银色沙丁鱼小旋涡（7 条银鱼齐游）
+          ctx.fillStyle = 'rgba(220, 248, 255, 0.88)';
+          [[-18, -10], [0, -14], [18, -6], [-12, 4], [8, 2], [22, 10], [-2, 14]].forEach(([fx, fy]) => {
+            ctx.beginPath(); ctx.ellipse(fx, fy, 11, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(fx - 10, fy); ctx.lineTo(fx - 16, fy - 4); ctx.lineTo(fx - 16, fy + 4); ctx.closePath(); ctx.fill();
+          });
+        } else if (s.kind === 'turtle') {
+          ctx.fillStyle = '#2E7D63'; ctx.strokeStyle = '#174A39'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 0, 28, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#62B886';
+          ctx.beginPath(); ctx.ellipse(30, -2, 10, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+          const finAng = Math.sin(s.phase * 1.4) * 0.35;
+          ctx.save(); ctx.rotate(finAng);
+          ctx.beginPath(); ctx.ellipse(6, 16, 14, 6, 0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = '#0F1F24'; ctx.beginPath(); ctx.arc(34, -3, 1.8, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#F26B3A';
+          ctx.beginPath(); ctx.ellipse(0, 0, 15, 9, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(-3, -8, 4.5, 16);
+          ctx.fillStyle = '#141B22'; ctx.beginPath(); ctx.arc(8, -2, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // 绘制潜水员全身（带踢水脚蹼、氧气瓶、潜水面罩呼吸管 + 所选主角头像！）
+      const dxPx = diver.x * W;
+      const dyPx = diver.y * H;
+      const tilt = Math.max(-0.32, Math.min(0.32, diver.vy * 0.9 * diver.facing));
+      ctx.save();
+      ctx.translate(dxPx, dyPx);
+      ctx.scale(diver.facing, 1);
+      ctx.rotate(tilt);
+
+      // 踢水双脚蹼
+      const k1 = Math.sin(diver.kick) * 11;
+      const k2 = Math.sin(diver.kick + Math.PI) * 11;
+      ctx.strokeStyle = '#1C2B36'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-16, 4); ctx.lineTo(-34, 6 + k1 * 0.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-16, -2); ctx.lineTo(-34, -2 + k2 * 0.5); ctx.stroke();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.ellipse(-42, 6 + k1 * 0.6, 11, 4.5, 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-42, -2 + k2 * 0.6, 11, 4.5, -0.15, 0, Math.PI * 2); ctx.fill();
+
+      // 黄色水肺氧气瓶
+      ctx.fillStyle = '#F6C85F'; ctx.strokeStyle = '#9C6F1C'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(-18, -18, 26, 9, 4.5); ctx.fill(); ctx.stroke();
+
+      // 湿衣躯干（吸气时胸腔微微舒展！）
+      const chest = inhaling ? 1.5 : 0;
+      ctx.fillStyle = '#1E3446'; ctx.strokeStyle = '#56CFE1'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(-4, 0, 20, 10 + chest, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // 主角头像 + 透明潜水面罩 + 呼吸调节器
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, 18, -4, 0.85, { mode: 'head' });
+      }
+      ctx.fillStyle = inhaling ? 'rgba(170, 250, 255, 0.42)' : 'rgba(130, 230, 255, 0.28)';
+      ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(14, -13, 14, 10, 4); ctx.fill(); ctx.stroke();
+      // 调节器呼吸嘴管
+      ctx.strokeStyle = '#25323D'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(4, -14); ctx.quadraticCurveTo(22, -12, 23, 3); ctx.stroke();
+      ctx.restore();
+
+      // 上升银色呼吸气泡
+      ctx.strokeStyle = 'rgba(240, 255, 255, 0.82)';
+      ctx.fillStyle = 'rgba(210, 250, 255, 0.34)';
+      ctx.lineWidth = 1.3;
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.y -= b.vy * dt;
+        b.x += Math.sin(elapsed * 5 + b.wob) * 14 * dt;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (b.y < -15) bubbles.splice(i, 1);
+      }
+
+      // 右侧潜水面罩「鱼式呼吸浮力表」HUD
+      const gaugeX = W - 26;
+      const gaugeTop = H * 0.22;
+      const gaugeH = H * 0.44;
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 26, 44, 0.56)';
+      ctx.beginPath(); ctx.roundRect(gaugeX - 10, gaugeTop, 20, gaugeH, 10); ctx.fill();
+      // 绿色鱼式心流呼吸区（34%~78%）
+      const zenTop = gaugeTop + (1 - 0.78) * gaugeH;
+      const zenH = (0.78 - 0.34) * gaugeH;
+      ctx.fillStyle = inZen ? 'rgba(72, 238, 155, 0.55)' : 'rgba(72, 238, 155, 0.26)';
+      ctx.fillRect(gaugeX - 7, zenTop, 14, zenH);
+      // 当前肺部含气量指示球
+      const airY = gaugeTop + (1 - lungAir / 100) * gaugeH;
+      ctx.fillStyle = inZen ? '#5CF29F' : '#FFE066';
+      ctx.beginPath(); ctx.arc(gaugeX, airY, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E6FFFF';
+      ctx.font = 'bold 10px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(inhaling ? '吸气' : '吐泡', gaugeX, gaugeTop - 8);
+      ctx.restore();
+
+      popups.forEach((p) => {
+        p.life -= dt;
+        p.y -= 26 * dt;
+        if (p.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.4);
+          ctx.font = 'bold 14px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      });
+
+      if (elapsed >= duration) {
+        finishDive();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 18. 🇵🇭 🌿 嘉华山瀑布：热带藤条荡秋千跳水 ====================
+  function runPhilippinesVineJumpGame(overlay, { character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">🌿 嘉华山 · 藤条瀑布跳水</div>
+          <div id="mg-score-pill" class="mg-pill-glass">🌊 第 1/3 跳 · 得分 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">准备跃入</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">抓住藤条荡向前方发光高点，瞄准最佳入水弧线立刻点「撒手跃入」！</div>
+          <button id="btn-vine-release" class="mg-action-btn fire">🌊 荡到高点，撒手跃入果冻潭！</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const releaseBtn = overlay.querySelector('#btn-vine-release');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let round = 1;
+    let totalJumpScore = 0;
+    let phase = 'swing'; // swing | fly | splash
+    let elapsed = 0;
+    let swingT = 0;
+    let angle = -0.7;
+    let jumper = { x: 0, y: 0, vx: 0, vy: 0, rot: 0 };
+    let splashTimer = 0;
+    let splashX = 0;
+    let splashText = '';
+    const drops = [];
+    let stopped = false;
+
+    function launchJump() {
+      if (stopped || phase !== 'swing') return;
+      const W = cs.w;
+      const H = cs.h;
+      const pivotX = W * 0.42;
+      const pivotY = H * 0.08;
+      const vineLen = H * 0.40;
+      const jx = pivotX + Math.sin(angle) * vineLen;
+      const jy = pivotY + Math.cos(angle) * vineLen;
+      const omega = Math.cos(swingT * 2.55) * 2.55 * 0.82;
+      const vx = Math.cos(angle) * vineLen * omega;
+      const vy = -Math.sin(angle) * vineLen * omega;
+
+      jumper = { x: jx, y: jy, vx: Math.max(85, vx * 0.72), vy: Math.min(-120, vy * 0.85 - 90), rot: 0 };
+      phase = 'fly';
+      if (sfx) sfx.awd(true);
+      timerEl.textContent = '空中翻腾！';
+    }
+
+    releaseBtn.addEventListener('click', launchJump);
+    canvas.addEventListener('pointerdown', launchJump);
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', launchJump);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishVine() {
+      if (stopped) return;
+      cleanup();
+      const score = Math.max(160, totalJumpScore);
+      const grade = score >= 360 ? 'S' : score >= 260 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 32,
+        energy: -4,
+        summary: `嘉华山藤条跳水 3 连跳达成！总分 ${score}，在蒂芙尼蓝天然深潭激起最清凉震撼的夏日水花！`,
+        photo: {
+          id: 'ph_kawasan_vinejump',
+          title: grade === 'S' ? 'SSR · 嘉华山藤条凌空一跃' : '嘉华山蒂芙尼蓝瀑布跳水',
+          location: 'Kawasan Falls · Cebu',
+          image: 'assets/scene_ph_vinejump.svg',
+          caption: '抓紧热带长藤条荡向半空，纵身跃入清澈见底的蒂芙尼蓝深潭！',
+        },
+      });
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+
+      const W = cs.w;
+      const H = cs.h;
+      const pivotX = W * 0.42;
+      const pivotY = H * 0.08;
+      const vineLen = H * 0.40;
+      const waterY = H * 0.72;
+
+      // 背景：雨林峡谷 + 嘉华山白瀑 + 蒂芙尼蓝深潭
+      const sky = ctx.createLinearGradient(0, 0, 0, waterY);
+      sky.addColorStop(0, '#369AD4');
+      sky.addColorStop(1, '#CCF2F7');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, waterY);
+
+      ctx.fillStyle = '#2A634A';
+      ctx.fillRect(0, H * 0.14, W * 0.24, waterY - H * 0.14);
+      ctx.fillRect(W * 0.78, H * 0.12, W * 0.22, waterY - H * 0.12);
+      ctx.fillStyle = '#435C52';
+      ctx.fillRect(W * 0.24, H * 0.22, W * 0.54, waterY - H * 0.22);
+
+      // 瀑布水流动画
+      ctx.fillStyle = 'rgba(232, 252, 255, 0.94)';
+      ctx.beginPath(); ctx.roundRect(W * 0.42, H * 0.20, W * 0.18, waterY - H * 0.19, 10); ctx.fill();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        const wy = H * 0.22 + ((elapsed * 140 + i * 48) % (waterY - H * 0.26));
+        ctx.beginPath(); ctx.moveTo(W * (0.46 + i * 0.05), wy); ctx.lineTo(W * (0.46 + i * 0.05), wy + 26); ctx.stroke();
+      }
+
+      // 蒂芙尼蓝果冻潭水
+      const pool = ctx.createLinearGradient(0, waterY, 0, H);
+      pool.addColorStop(0, '#44DFD1');
+      pool.addColorStop(1, '#148D9E');
+      ctx.fillStyle = pool;
+      ctx.fillRect(0, waterY, W, H - waterY);
+
+      // 最佳入水目标光环（在深潭右前方）
+      const targetX = W * 0.72;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 240, 130, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.ellipse(targetX, waterY + 22, 46, 12, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      if (phase === 'swing') {
+        swingT += dt;
+        angle = Math.sin(swingT * 2.55) * 0.82;
+        const jx = pivotX + Math.sin(angle) * vineLen;
+        const jy = pivotY + Math.cos(angle) * vineLen;
+        const sweet = angle > 0.35 && angle < 0.78;
+        timerEl.textContent = sweet ? '✨ 最佳起跳点!' : '蓄力荡摆中…';
+
+        // 热带长藤条
+        ctx.strokeStyle = '#6E4B2A'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(jx, jy); ctx.stroke();
+        ctx.strokeStyle = '#4B8B4A'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 10]);
+        ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(jx, jy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+          window.GAME_DATA.drawCharacterCanvas(ctx, charId, jx, jy + 18, 0.96, { mode: 'full', cheer: true, wave: Math.sin(elapsed * 6) * 4 });
+        }
+      } else if (phase === 'fly') {
+        // 空荡的藤条自然回摆
+        swingT += dt;
+        const idleA = Math.sin(swingT * 2.2) * 0.35;
+        ctx.strokeStyle = '#6E4B2A'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(pivotX + Math.sin(idleA) * vineLen, pivotY + Math.cos(idleA) * vineLen); ctx.stroke();
+
+        jumper.vy += 520 * dt;
+        jumper.x += jumper.vx * dt;
+        jumper.y += jumper.vy * dt;
+        jumper.rot += dt * 7.5;
+
+        ctx.save();
+        ctx.translate(jumper.x, jumper.y);
+        ctx.rotate(jumper.rot);
+        if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+          window.GAME_DATA.drawCharacterCanvas(ctx, charId, 0, 0, 0.94, { mode: 'full', cheer: true, wave: 3 });
+        }
+        ctx.restore();
+
+        if (jumper.y >= waterY + 12) {
+          phase = 'splash';
+          splashTimer = 1.15;
+          splashX = Math.max(40, Math.min(W - 40, jumper.x));
+          const dist = Math.abs(splashX - targetX);
+          const pts = dist < 44 ? 145 : dist < 95 ? 110 : 80;
+          totalJumpScore += pts;
+          splashText = pts >= 140 ? `🌟 完美压水花 +${pts}!` : pts >= 105 ? `💦 帅气入水 +${pts}!` : `🌊 快乐扑通 +${pts}!`;
+          scoreEl.textContent = `🌊 第 ${round}/3 跳 · 得分 ${totalJumpScore}`;
+          if (sfx) sfx.pack();
+          drops.length = 0;
+          for (let i = 0; i < 18; i++) {
+            drops.push({
+              x: splashX,
+              y: waterY + 8,
+              vx: (Math.random() - 0.5) * 190,
+              vy: -110 - Math.random() * 140,
+              r: 3 + Math.random() * 5,
+            });
+          }
+        }
+      } else {
+        splashTimer -= dt;
+        const prog = 1 - Math.max(0, splashTimer / 1.15);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${1 - prog})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(splashX, waterY + 18, 22 + prog * 78, 8 + prog * 18, 0, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = '#E8FFFF';
+        drops.forEach((d) => {
+          d.vy += 420 * dt;
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        ctx.font = 'bold 18px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFF9C4';
+        ctx.fillText(splashText, splashX, waterY - 38 - prog * 24);
+
+        if (splashTimer <= 0) {
+          if (round >= 3) {
+            finishVine();
+            return;
+          }
+          round++;
+          phase = 'swing';
+          swingT = 0;
+          scoreEl.textContent = `🌊 第 ${round}/3 跳 · 得分 ${totalJumpScore}`;
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // ==================== 19. 🇵🇭 ⭐ 阿罗娜白沙滩：踏浪游玩 & 退潮捡海星 ====================
+  function runPhilippinesBeachStarfishGame(overlay, { character, sfx, onFinish }) {
+    const charId = (character && character.id) || 'capybara';
+    overlay.innerHTML = `
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">⭐ 阿罗娜 · 玻璃海白沙滩</div>
+          <div id="mg-score-pill" class="mg-pill-glass">⭐ 海星 0 · 🐚 贝壳 0</div>
+          <div id="mg-timer" class="mg-pill-glass mg-pill-timer">15.0s</div>
+        </div>
+        <div class="mg-full-controls">
+          <div class="mg-sub-tip">点击海滩上的彩色海星、珍珠贝壳与沙滩球！拍完海星照温柔放回大海～</div>
+          <button id="btn-beach-ball" class="mg-action-btn snap">🏖️ 抛起彩色沙滩球撒欢 (+15)</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const canvas = overlay.querySelector('#mg-full-canvas');
+    const timerEl = overlay.querySelector('#mg-timer');
+    const scoreEl = overlay.querySelector('#mg-score-pill');
+    const ballBtn = overlay.querySelector('#btn-beach-ball');
+
+    const { state: cs, resize } = setupFullCanvas(canvas);
+    const ctx = cs.ctx;
+
+    let elapsed = 0;
+    const duration = 15.0;
+    let starCount = 0;
+    let shellCount = 0;
+    let ballKicks = 0;
+    let playerX = 0.5;
+    let playerTargetX = 0.5;
+    let ball = { x: 0.72, y: 0.62, vy: 0, bounce: 0 };
+    let spawnTimer = 0.25;
+    let stopped = false;
+
+    const treasures = [];
+    const popups = [];
+    const starCols = ['#F06449', '#3A86FF', '#F79D3E', '#FF6B9D'];
+
+    function spawnTreasure() {
+      const isStar = Math.random() < 0.68;
+      treasures.push({
+        kind: isStar ? 'star' : 'shell',
+        x: 0.14 + Math.random() * 0.72,
+        y: 0.56 + Math.random() * 0.26,
+        rot: Math.random() * Math.PI,
+        col: starCols[Math.floor(Math.random() * starCols.length)],
+        life: 5.5,
+      });
+    }
+    for (let i = 0; i < 4; i++) spawnTreasure();
+
+    function kickBall() {
+      ball.vy = -220;
+      ballKicks++;
+      if (sfx) sfx.pack();
+      popups.push({ x: ball.x * cs.w, y: ball.y * cs.h - 24, text: '🏖️ 沙滩球飞起 +15', color: '#E05A47', life: 0.85 });
+    }
+    ballBtn.addEventListener('click', kickBall);
+
+    const onTap = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const tx = e.clientX - rect.left;
+      const ty = e.clientY - rect.top;
+      playerTargetX = Math.max(0.12, Math.min(0.88, tx / rect.width));
+
+      for (let i = treasures.length - 1; i >= 0; i--) {
+        const t = treasures[i];
+        if (Math.hypot(tx - t.x * cs.w, ty - t.y * cs.h) < 42) {
+          treasures.splice(i, 1);
+          if (t.kind === 'star') {
+            starCount++;
+            if (sfx) sfx.shutter();
+            popups.push({ x: tx, y: ty - 18, text: '⭐ 捡到彩色海星 · 合影放回大海!', color: '#D94832', life: 1.0 });
+          } else {
+            shellCount++;
+            if (sfx) sfx.pack();
+            popups.push({ x: tx, y: ty - 18, text: '🐚 珍珠贝壳 +1', color: '#1E6F9F', life: 0.9 });
+          }
+          scoreEl.textContent = `⭐ 海星 ${starCount} · 🐚 贝壳 ${shellCount}`;
+          return;
+        }
+      }
+      if (Math.hypot(tx - ball.x * cs.w, ty - ball.y * cs.h) < 42) {
+        kickBall();
+      }
+    };
+    canvas.addEventListener('pointerdown', onTap);
+
+    function cleanup() {
+      stopped = true;
+      canvas.removeEventListener('pointerdown', onTap);
+      window.removeEventListener('resize', resize);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '';
+    }
+
+    function finishBeach() {
+      if (stopped) return;
+      cleanup();
+      const score = 150 + starCount * 36 + shellCount * 24 + ballKicks * 15;
+      const grade = score >= 360 ? 'S' : score >= 260 ? 'A' : 'B';
+      onFinish({
+        grade,
+        score,
+        mood: 30,
+        energy: 4,
+        summary: `阿罗娜白沙滩撒欢大满足！共邂逅 ${starCount} 只彩色海星（合影后已全部温柔放回大海）、拾到 ${shellCount} 枚珍珠贝壳！`,
+        photo: {
+          id: 'ph_alona_starfish',
+          title: '阿罗娜白沙滩·玻璃海捡海星',
+          location: 'Alona Beach · Bohol',
+          image: 'assets/scene_ph_starfish.svg',
+          caption: '面粉白沙滩与果冻海浪之间，邂逅红蓝彩色海星的盛夏治愈时光。',
+        },
+      });
+    }
+
+    function drawStarShape(x, y, r, rot, col) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = col;
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.44;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      if (stopped) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      elapsed += dt;
+      timerEl.textContent = `${Math.max(0, duration - elapsed).toFixed(1)}s`;
+
+      const W = cs.w;
+      const H = cs.h;
+      playerX += (playerTargetX - playerX) * Math.min(1, dt * 8);
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0 && treasures.length < 7) {
+        spawnTimer = 0.85;
+        spawnTreasure();
+      }
+
+      // 蓝天 + 果冻玻璃海 + 进退海浪 + 纯白沙滩
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.34);
+      sky.addColorStop(0, '#2B9CD8'); sky.addColorStop(1, '#CCF3FC');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.34);
+
+      const sea = ctx.createLinearGradient(0, H * 0.32, 0, H * 0.56);
+      sea.addColorStop(0, '#1CC2D6'); sea.addColorStop(1, '#7CECE8');
+      ctx.fillStyle = sea; ctx.fillRect(0, H * 0.32, W, H * 0.28);
+
+      const sand = ctx.createLinearGradient(0, H * 0.50, 0, H);
+      sand.addColorStop(0, '#FFF9EB'); sand.addColorStop(1, '#F1DDB5');
+      ctx.fillStyle = sand; ctx.fillRect(0, H * 0.50, W, H * 0.50);
+
+      // 动态潮汐白色浪花
+      const waveY = H * 0.52 + Math.sin(elapsed * 2.1) * 18;
+      ctx.fillStyle = 'rgba(130, 238, 236, 0.58)';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.48); ctx.lineTo(W, H * 0.48);
+      ctx.lineTo(W, waveY); ctx.quadraticCurveTo(W * 0.5, waveY + 14, 0, waveY);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, waveY); ctx.quadraticCurveTo(W * 0.5, waveY + 14, W, waveY); ctx.stroke();
+
+      // 绘制彩色海星 & 珍珠贝壳
+      for (let i = treasures.length - 1; i >= 0; i--) {
+        const t = treasures[i];
+        t.life -= dt;
+        if (t.life <= 0) { treasures.splice(i, 1); continue; }
+        const tx = t.x * W;
+        const ty = t.y * H;
+        if (t.kind === 'star') {
+          drawStarShape(tx, ty, 19, t.rot + Math.sin(elapsed * 2 + i) * 0.08, t.col);
+        } else {
+          ctx.save();
+          ctx.translate(tx, ty);
+          ctx.fillStyle = '#FFE8EE'; ctx.strokeStyle = '#D48C9E'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(0, 2, 13, Math.PI, 0); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFDF8'; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 弹跳彩色沙滩球
+      if (ball.vy !== 0 || ball.bounce > 0) {
+        ball.vy += 460 * dt;
+        ball.bounce = Math.max(0, ball.bounce - ball.vy * dt);
+        if (ball.bounce <= 0) { ball.bounce = 0; ball.vy = 0; }
+      }
+      const bx = ball.x * W;
+      const by = ball.y * H - ball.bounce;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#D95B43'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E86A33'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 16, Math.PI, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2FA4DC'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 16, Math.PI * 1.5, Math.PI * 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 16, 0, Math.PI * 0.5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // 主角在白沙滩上赤脚撒欢
+      if (window.GAME_DATA && window.GAME_DATA.drawCharacterCanvas) {
+        window.GAME_DATA.drawCharacterCanvas(ctx, charId, playerX * W, H * 0.52, 0.98, {
+          mode: 'full',
+          cheer: starCount > 0,
+          wave: Math.sin(elapsed * 5) * 4,
+        });
+      }
+
+      popups.forEach((p) => {
+        p.life -= dt;
+        p.y -= 28 * dt;
+        if (p.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.4);
+          ctx.font = 'bold 13.5px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      });
+
+      if (elapsed >= duration) {
+        finishBeach();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+    return cleanup;
+  }
+
   function wrapWithExit(fn) {
     return (overlay, opts) => {
       const cleanup = fn(overlay, opts);
@@ -5295,5 +6166,8 @@ window.AttractionMiniGames = (() => {
     runHokkaidoSkiGame: wrapWithExit(runHokkaidoSkiGame),
     runHakodateNightPhotoGame: wrapWithExit(runHakodateNightPhotoGame),
     runHokkaidoPenguinWalkGame: wrapWithExit(runHokkaidoPenguinWalkGame),
+    runPhilippinesDivingGame: wrapWithExit(runPhilippinesDivingGame),
+    runPhilippinesVineJumpGame: wrapWithExit(runPhilippinesVineJumpGame),
+    runPhilippinesBeachStarfishGame: wrapWithExit(runPhilippinesBeachStarfishGame),
   };
 })();

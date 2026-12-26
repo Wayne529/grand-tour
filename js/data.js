@@ -1004,6 +1004,14 @@ window.GAME_DATA = (() => {
     scene_hk_penguin: { x: 0.80, y: 0.80, scale: 0.88, cheer: true, prop: 'scarf' },
     scene_hk_biei: { x: 0.76, y: 0.78, scale: 0.88, cheer: false, prop: 'camera' },
     scene_hk_noboribetsu: { x: 0.78, y: 0.79, scale: 0.86, cheer: false, prop: 'scarf' },
+    scene_ph_cebu: { x: 0.78, y: 0.79, scale: 0.86, cheer: true, prop: 'camera' },
+    scene_ph_dive: { x: 0.24, y: 0.76, scale: 0.82, cheer: true, prop: 'none' },
+    scene_ph_vinejump: { x: 0.22, y: 0.74, scale: 0.84, cheer: true, prop: 'none' },
+    scene_ph_oslob: { x: 0.20, y: 0.76, scale: 0.82, cheer: true, prop: 'camera' },
+    scene_ph_bohol: { x: 0.78, y: 0.79, scale: 0.88, cheer: true, prop: 'camera' },
+    scene_ph_starfish: { x: 0.78, y: 0.79, scale: 0.88, cheer: true, prop: 'none' },
+    scene_ph_coron: { x: 0.76, y: 0.79, scale: 0.86, cheer: false, prop: 'camera' },
+    scene_ph_boracay: { x: 0.78, y: 0.80, scale: 0.88, cheer: true, prop: 'camera' },
   };
 
   function resolveSceneSpot(imagePath) {

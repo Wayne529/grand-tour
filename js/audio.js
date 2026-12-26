@@ -28,6 +28,7 @@ window.AudioEngine = (() => {
     yunnan: { title: '🎵 云南 · 葫芦丝与彩云古筝', bpm: 98 },
     iceland: { title: '🎵 冰岛 · 极光空灵弦乐与冰晶钢琴', bpm: 78 },
     hokkaido: { title: '🎵 北海道 · 小樽八音盒与粉雪华尔兹', bpm: 88 },
+    philippines: { title: '🎵 菲律宾 · 热带尤克里里与椰林海风', bpm: 104 },
     action: { title: '🎵 迎风起飞 · 云端轻快变奏', bpm: 126 },
     result: { title: '🎵 日落明信片 · 治愈八音盒', bpm: 84 },
   };
@@ -283,6 +284,28 @@ window.AudioEngine = (() => {
       const n = musicBox[step % 32];
       if (n) playKoto(n, 1.15, 0.13);
       if (step % 8 === 2) playFlute(88, 0.7, 0.05);
+    },
+
+    // 🇵🇭 菲律宾 · 热带尤克里里与椰林海风（轻快海岛节奏）
+    philippines(step) {
+      const chords = [
+        [60, 64, 67], // C
+        [55, 59, 62], // G
+        [57, 60, 64], // Am
+        [53, 57, 60], // F
+      ];
+      if (step % 8 === 0) playPadChord(chords[Math.floor(step / 8) % 4], 1.8, 0.11);
+
+      const uke = [
+        72, 76, 79, null, 76, 79, 84, null,
+        79, 76, 74, null, 71, 74, 79, null,
+        76, 72, 76, null, 81, 79, 76, null,
+        77, 74, 72, null, 74, 76, 72, null,
+      ];
+      const n = uke[step % 32];
+      if (n) playKoto(n, 0.42, 0.13);
+      if (step % 8 === 0 || step % 8 === 6) playDarbuka(true, 0.08);
+      if (step % 8 === 3) playDarbuka(false, 0.06);
     },
 
     // 🎈🪂 迎风起飞（高空热气球/滑翔伞/江之电/D400 明快节奏）

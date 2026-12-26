@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2E97D8"/>
+      <stop offset="65%" stop-color="#8FD9F5"/>
+      <stop offset="100%" stop-color="#FFF4D8"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22B8CF"/>
+      <stop offset="100%" stop-color="#0E6F8E"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="655" cy="96" r="34" fill="#FFF3B0"/>
+  <!-- 热带岛屿与棕榈远景 -->
+  <path d="M0 280 Q150 225 320 268 T620 242 L800 265 L800 310 L0 310 Z" fill="#3B8C6E"/>
+  <rect x="0" y="285" width="800" height="215" fill="url(#sea)"/>
+  <!-- 菲律宾经典双翼螃蟹船（Bangka） -->
+  <g transform="translate(390, 355)">
+    <ellipse cx="0" cy="22" rx="145" ry="12" fill="#9CECF7" opacity="0.35"/>
+    <!-- 两侧竹制浮翼 -->
+    <path d="M-145 14 Q0 28 145 14" fill="none" stroke="#8C5A32" stroke-width="5" stroke-linecap="round"/>
+    <line x1="-110" y1="16" x2="-48" y2="-2" stroke="#A67449" stroke-width="3.5"/>
+    <line x1="110" y1="16" x2="48" y2="-2" stroke="#A67449" stroke-width="3.5"/>
+    <!-- 彩绘船身与遮阳棚 -->
+    <path d="M-96 -8 L96 -8 L72 20 L-72 20 Z" fill="#FFFDF8" stroke="#1F4E66" stroke-width="2.5"/>
+    <path d="M-84 4 L84 4" stroke="#E86A33" stroke-width="5"/>
+    <rect x="-46" y="-36" width="92" height="28" rx="4" fill="#2A7EA6" opacity="0.9"/>
+    <path d="M-54 -36 L54 -36 L44 -46 L-44 -46 Z" fill="#F2994A"/>
+  </g>
+  <!-- 前景椰子树剪影 -->
+  <path d="M40 500 Q72 365 96 250" fill="none" stroke="#5C3D2E" stroke-width="14" stroke-linecap="round"/>
+  <path d="M96 250 Q45 225 10 250 M96 250 Q145 215 190 242 M96 250 Q80 198 48 184 M96 250 Q128 192 165 186" fill="none" stroke="#2D6A4F" stroke-width="10" stroke-linecap="round"/>
+</svg>

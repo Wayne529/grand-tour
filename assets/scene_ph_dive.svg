@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1EC8D8"/>
+      <stop offset="45%" stop-color="#0E7CA1"/>
+      <stop offset="100%" stop-color="#073252"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E6FFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E6FFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#deep)"/>
+  <!-- 海底丁达尔阳光柱 -->
+  <polygon points="180,0 290,0 185,430 60,430" fill="url(#ray)"/>
+  <polygon points="410,0 535,0 445,440 315,440" fill="url(#ray)"/>
+  <polygon points="610,0 715,0 660,420 560,420" fill="url(#ray)"/>
+
+  <!-- 墨宝沙丁鱼风暴银色鱼群旋涡 -->
+  <g fill="#DDF8FF" opacity="0.82">
+    <ellipse cx="320" cy="180" rx="14" ry="4" transform="rotate(-12 320 180)"/>
+    <ellipse cx="355" cy="165" rx="13" ry="3.5" transform="rotate(-6 355 165)"/>
+    <ellipse cx="395" cy="162" rx="15" ry="4" transform="rotate(4 395 162)"/>
+    <ellipse cx="435" cy="175" rx="14" ry="3.5" transform="rotate(14 435 175)"/>
+    <ellipse cx="465" cy="202" rx="13" ry="3.5" transform="rotate(24 465 202)"/>
+    <ellipse cx="300" cy="212" rx="13" ry="3.5" transform="rotate(-18 300 212)"/>
+    <ellipse cx="345" cy="204" rx="14" ry="4" transform="rotate(-4 345 204)"/>
+    <ellipse cx="388" cy="198" rx="14" ry="4" transform="rotate(8 388 198)"/>
+    <ellipse cx="428" cy="210" rx="13" ry="3.5" transform="rotate(18 428 210)"/>
+    <ellipse cx="370" cy="235" rx="12" ry="3.5" transform="rotate(2 370 235)"/>
+  </g>
+
+  <!-- 优雅绿海龟 -->
+  <g transform="translate(590, 260) rotate(-14)">
+    <ellipse cx="0" cy="0" rx="44" ry="26" fill="#2E7D63" stroke="#184C3B" stroke-width="2.5"/>
+    <ellipse cx="-2" cy="-2" rx="28" ry="15" fill="#49A078" opacity="0.7"/>
+    <ellipse cx="46" cy="-4" rx="14" ry="9" fill="#6BBF8B"/>
+    <circle cx="51" cy="-6" r="2.2" fill="#102026"/>
+    <path d="M10 18 Q26 42 4 46 Q-8 34 -4 18 Z" fill="#52A67C"/>
+    <path d="M12 -18 Q28 -40 8 -44 Q-6 -32 -2 -18 Z" fill="#52A67C"/>
+  </g>
+
+  <!-- 上升呼吸气泡串 -->
+  <g fill="#E6FFFF" opacity="0.72" stroke="#FFFFFF" stroke-width="1.2">
+    <circle cx="220" cy="310" r="8"/><circle cx="232" cy="272" r="11"/>
+    <circle cx="216" cy="230" r="6"/><circle cx="240" cy="186" r="13"/>
+    <circle cx="228" cy="136" r="9"/><circle cx="246" cy="88" r="10"/>
+  </g>
+
+  <!-- 多彩珊瑚礁海底 -->
+  <path d="M0 430 Q180 392 400 426 T800 408 L800 500 L0 500 Z" fill="#0B3B59"/>
+  <path d="M70 460 Q65 405 95 390 Q112 415 108 460 M112 460 Q132 410 155 415 Q150 440 135 460" fill="#F26B5B"/>
+  <path d="M620 455 Q628 398 665 388 Q678 415 662 455 M678 455 Q704 405 730 412 Q718 442 702 455" fill="#F6B95E"/>
+</svg>

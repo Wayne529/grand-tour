@@ -348,6 +348,29 @@ window.GuideMapGenerator = {
       ctx.beginPath(); ctx.arc(hx, hy, 34, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
+    if (map.coralReef) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(76, 224, 210, 0.45)';
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(mx + map.coralReef.x * mw, my + map.coralReef.y * mh, map.coralReef.rx * mw, map.coralReef.ry * mh, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (map.chocolateHills) {
+      const cx = mx + map.chocolateHills.x * mw, cy = my + map.chocolateHills.y * mh;
+      ctx.save();
+      ctx.fillStyle = '#8C5E3C';
+      ctx.beginPath();
+      ctx.moveTo(cx - 28, cy + 12);
+      ctx.quadraticCurveTo(cx - 14, cy - 14, cx - 2, cy + 12);
+      ctx.quadraticCurveTo(cx + 12, cy - 16, cx + 26, cy + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
     ctx.fillStyle = 'rgba(26, 72, 92, 0.5)';
     ctx.font = 'italic bold 20px "Georgia", "PingFang SC", sans-serif';

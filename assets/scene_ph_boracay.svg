@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E3B6E"/>
+      <stop offset="45%" stop-color="#D96B52"/>
+      <stop offset="100%" stop-color="#FFD166"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F29E56"/>
+      <stop offset="55%" stop-color="#B8564B"/>
+      <stop offset="100%" stop-color="#362F54"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 长滩岛绝美咸蛋黄落日 -->
+  <circle cx="400" cy="275" r="74" fill="#FFF1A8" opacity="0.95"/>
+  <rect x="0" y="290" width="800" height="210" fill="url(#sea)"/>
+  <!-- 海面金色落日倒影 -->
+  <ellipse cx="400" cy="340" rx="95" ry="12" fill="#FFE899" opacity="0.65"/>
+  <ellipse cx="400" cy="378" rx="68" ry="8" fill="#FFE899" opacity="0.5"/>
+  <!-- 长滩岛经典落日风帆剪影（Paraw） -->
+  <g transform="translate(245, 325)">
+    <polygon points="0,-105 56,-14 0,-14" fill="#211D38"/>
+    <polygon points="-6,-88 -42,-14 -6,-14" fill="#2D264A"/>
+    <path d="M-55 -8 L60 -8 L44 6 L-44 6 Z" fill="#181529"/>
+  </g>
+  <g transform="translate(565, 315) scale(0.76)">
+    <polygon points="0,-105 56,-14 0,-14" fill="#211D38"/>
+    <polygon points="-6,-88 -42,-14 -6,-14" fill="#2D264A"/>
+    <path d="M-55 -8 L60 -8 L44 6 L-44 6 Z" fill="#181529"/>
+  </g>
+</svg>

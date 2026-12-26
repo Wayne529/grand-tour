@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3595D6"/>
+      <stop offset="100%" stop-color="#DDF6FA"/>
+    </linearGradient>
+    <linearGradient id="lagoon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#32D4C8"/>
+      <stop offset="60%" stop-color="#149E9E"/>
+      <stop offset="100%" stop-color="#0B6673"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- 科隆喀斯特黑灰石灰岩绝壁群 -->
+  <polygon points="-20,340 85,120 190,175 265,340" fill="#2A3C3D"/>
+  <polygon points="180,340 295,148 395,215 440,340" fill="#354B4C"/>
+  <polygon points="480,340 600,112 720,168 820,340" fill="#243536"/>
+  <!-- 岩壁热带绿植点缀 -->
+  <path d="M60 195 Q110 170 165 202 M565 182 Q620 155 685 190" fill="none" stroke="#3F8559" stroke-width="16" stroke-linecap="round"/>
+  <!-- 凯央根镜湖果冻翡翠水面 -->
+  <rect x="0" y="310" width="800" height="190" fill="url(#lagoon)"/>
+  <ellipse cx="400" cy="400" rx="220" ry="26" fill="#8CF7EC" opacity="0.28"/>
+  <!-- 水上木栈桥 -->
+  <path d="M160 500 L345 340 L455 340 L640 500 Z" fill="#9E734B" opacity="0.92"/>
+  <line x1="250" y1="420" x2="550" y2="420" stroke="#6E4B2A" stroke-width="3"/>
+</svg>

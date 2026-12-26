@@ -112,6 +112,10 @@ window.RoadCanvas = class RoadCanvas {
       skyTop = '#5697CC'; skyBot = '#EAF6FF'; sunColor = '#FFF9D6';
     } else if (b === 'hk_night') {
       skyTop = '#07142A'; skyBot = '#214066'; sunColor = '#FFE699'; isDusk = true;
+    } else if (b === 'ph_island') {
+      skyTop = '#2596D4'; skyBot = '#CCF3FA'; sunColor = '#FFF3A8';
+    } else if (b === 'ph_sunset') {
+      skyTop = '#3D3A6D'; skyBot = '#F7A156'; sunColor = '#FFF1A8'; isDusk = true;
     } else if (b === 'antalya_dusk') {
       skyTop = '#3B4D71'; skyBot = '#F1948A'; sunColor = '#FFD166'; isDusk = true;
     }
@@ -437,6 +441,40 @@ window.RoadCanvas = class RoadCanvas {
         const fx = ((w + 60) - ((this.offset * 0.65 + i * 47) % (w + 60))) - 10;
         const fy = (this.time * 34 + i * 37) % (roadTop + 16);
         ctx.beginPath(); ctx.arc(fx, fy, 2 + (i % 2), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (b === 'ph_island' || b === 'ph_sunset') {
+      // 菲律宾热带玻璃海椰林海岸 / 长滩岛橘子海落日风帆公路
+      const seaG = ctx.createLinearGradient(0, horizonY, 0, roadTop);
+      if (b === 'ph_sunset') {
+        seaG.addColorStop(0, '#E87E4E');
+        seaG.addColorStop(1, '#5D3C5C');
+      } else {
+        seaG.addColorStop(0, '#1CC2D6');
+        seaG.addColorStop(1, '#4CE4DC');
+      }
+      ctx.fillStyle = seaG;
+      ctx.fillRect(0, horizonY, w, roadTop - horizonY);
+
+      // 远处落日风帆或螃蟹船剪影
+      for (let i = 0; i < 3; i++) {
+        const sx = ((w + 180) - ((this.offset * 0.24 + i * 195) % (w + 180))) - 40;
+        const sy = horizonY + 12 + (i % 2) * 8;
+        ctx.fillStyle = b === 'ph_sunset' ? '#231D3A' : '#FFFDF8';
+        ctx.beginPath(); ctx.moveTo(sx, sy - 24); ctx.lineTo(sx + 14, sy); ctx.lineTo(sx, sy); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#5C3D2E';
+        ctx.fillRect(sx - 12, sy, 26, 4);
+      }
+
+      // 沿途摇曳热带椰子树
+      for (let i = 0; i < 5; i++) {
+        const px = ((w + 140) - ((this.offset * 0.86 + i * 135) % (w + 140))) - 30;
+        ctx.strokeStyle = '#5C3D2E'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(px, roadTop - 2); ctx.quadraticCurveTo(px + 6, roadTop - 24, px + 10, roadTop - 44); ctx.stroke();
+        ctx.strokeStyle = b === 'ph_sunset' ? '#253831' : '#2D7A4F'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px + 10, roadTop - 44); ctx.quadraticCurveTo(px - 6, roadTop - 50, px - 14, roadTop - 40);
+        ctx.moveTo(px + 10, roadTop - 44); ctx.quadraticCurveTo(px + 26, roadTop - 50, px + 34, roadTop - 38);
+        ctx.stroke();
       }
       for (let i = 0; i < 5; i++) {
         const tx = ((w + 120) - ((this.offset * 0.85 + i * 125) % (w + 120))) - 40;

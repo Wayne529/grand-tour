@@ -64,6 +64,14 @@ window.LiveRouteMap = (() => {
       const hy = map.hakodateBay.y * H;
       landmarksSvg += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="14" fill="#FFD166" opacity="0.34"/>`;
     }
+    if (map.coralReef) {
+      landmarksSvg += `<ellipse cx="${(map.coralReef.x * W).toFixed(1)}" cy="${(map.coralReef.y * H).toFixed(1)}" rx="${(map.coralReef.rx * W).toFixed(1)}" ry="${(map.coralReef.ry * H).toFixed(1)}" fill="#4CE0D2" opacity="0.45" stroke="#FFFDF8" stroke-width="1.4"/>`;
+    }
+    if (map.chocolateHills) {
+      const cx = map.chocolateHills.x * W;
+      const cy = map.chocolateHills.y * H;
+      landmarksSvg += `<path d="M ${cx - 18},${cy + 8} Q ${cx - 10},${cy - 8} ${cx - 2},${cy + 8} Q ${cx + 6},${cy - 10} ${cx + 16},${cy + 8} Z" fill="#8C5E3C"/>`;
+    }
 
     // 已选站点的动态流动连线
     const orderedSelected = (plan.itinerary || []).filter((s) => pinsMap[s.id]);

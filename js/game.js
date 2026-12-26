@@ -89,7 +89,7 @@
     Object.values(screens).forEach((el) => el.classList.remove('active'));
     screens[name].classList.add('active');
     if (name === 'drive') {
-      const destTrack = ['japan', 'yunnan', 'iceland', 'hokkaido'].includes(state.destination.id) ? state.destination.id : 'turkey';
+      const destTrack = ['japan', 'yunnan', 'iceland', 'hokkaido', 'philippines'].includes(state.destination.id) ? state.destination.id : 'turkey';
       SFX.setTrack(destTrack);
       if (!roadCanvas) {
         roadCanvas = new window.RoadCanvas(document.getElementById('road-canvas'));
@@ -101,7 +101,7 @@
     } else {
       if (roadCanvas) roadCanvas.stop();
       if (name === 'select' || name === 'pack') {
-        const bgTrack = ['japan', 'yunnan', 'iceland', 'hokkaido'].includes(state.destination.id) ? state.destination.id : 'home';
+        const bgTrack = ['japan', 'yunnan', 'iceland', 'hokkaido', 'philippines'].includes(state.destination.id) ? state.destination.id : 'home';
         SFX.setTrack(bgTrack, false);
       } else if (name === 'result') {
         SFX.setTrack('result', false);
@@ -145,7 +145,9 @@
               ? '🖤黑沙滩 · 🧊蓝冰河湖 · 🌌草帽山极光'
               : dest.id === 'hokkaido'
                 ? '⛷️二世古粉雪 · 🌃函馆百万夜景 · 🐧旭山企鹅'
-                : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
+                : dest.id === 'philippines'
+                  ? '🤿深潜呼吸 · 🌿藤条跳水 · ⭐沙滩捡海星'
+                  : '🎈热气球 · 🪂滑翔伞 · 🛣️D400'
         : (dest.highlights || []).slice(0, 2).join(' · ');
       const badgeText = isActive ? '✓ 当前选中' : isPlayable ? `${(dest.itineraryPool || []).length}大地点自由拼` : '敬请期待';
 
@@ -171,7 +173,7 @@
         state.destination = REGISTRY.getById(dest.id);
         state.swapStopIdx = null;
         state.plan = PLANNER.buildPlan(state.destination, { presetId: state.destination.presets[1]?.id });
-        SFX.setTrack(['japan', 'yunnan', 'iceland', 'hokkaido'].includes(dest.id) ? dest.id : 'turkey', false);
+        SFX.setTrack(['japan', 'yunnan', 'iceland', 'hokkaido', 'philippines'].includes(dest.id) ? dest.id : 'turkey', false);
         renderDestinations();
         renderRoutePreview();
       });
@@ -1946,6 +1948,72 @@
       });
       return;
     }
+    if (ch.minigame === 'ph_diving') {
+      SFX.pack();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runPhilippinesDivingGame(overlay, {
+        hasSnorkel: hasItem('snorkel'),
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.characterId === 'athlete') bonusScore = Math.round(bonusScore * 1.12);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 墨宝潜水面罩呼吸深潜（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'ph_vine_jump') {
+      SFX.awd(true);
+      SFX.setTrack('action', false);
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runPhilippinesVineJumpGame(overlay, {
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          SFX.setTrack('philippines', false);
+          let bonusScore = res.score;
+          if (state.characterId === 'athlete') bonusScore = Math.round(bonusScore * 1.15);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 嘉华山瀑布藤条跳水（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
+    if (ch.minigame === 'ph_beach_starfish') {
+      SFX.pack();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runPhilippinesBeachStarfishGame(overlay, {
+        character: state.character,
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.characterId === 'film_girl' || state.characterId === 'shiba') bonusScore = Math.round(bonusScore * 1.1);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} 阿罗娜白沙滩踏浪捡海星（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
 
     if (ch.requireAwdOrAuto && !state.awd) {
       state.awd = true;
@@ -2083,7 +2151,12 @@
     }
 
     if (!victory) state.title = `${state.destination.country}佛系野营旅人`;
-    else if (state.destination.id === 'hokkaido') {
+    else if (state.destination.id === 'philippines') {
+      if (state.photos.some((p) => p.id === 'ph_moalboal_sardines')) state.title = '墨宝沙丁鱼风暴深潜大师';
+      else if (state.photos.some((p) => p.id === 'ph_kawasan_vinejump')) state.title = '嘉华山藤条飞跃玩家';
+      else if (state.photos.some((p) => p.id === 'ph_alona_starfish')) state.title = '玻璃海白沙滩拾星旅人';
+      else state.title = '菲律宾橘子海跳岛漫游家';
+    } else if (state.destination.id === 'hokkaido') {
       if (state.photos.some((p) => p.id === 'hk_hakodate_million')) state.title = '函馆百万夜景与粉雪王者';
       else if (state.photos.some((p) => p.id === 'hk_niseko_powder')) state.title = '二世古香槟粉雪滑手';
       else if (state.awdUses >= 1 || state.awd) state.title = '雪国四驱破雪老司机';
