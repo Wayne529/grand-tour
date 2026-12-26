@@ -1344,6 +1344,552 @@ window.GAME_DATA = (() => {
     `;
   }
 
+  // 菲律宾海滩旅拍专属：泳装款式配置（人类男角色裸上身+单穿泳裤/裤衩秀健壮肌肉；人类女角色/动物也有专属海滩泳装）
+  function getSwimwearCatalog(charId) {
+    if (charId === 'film_girl') {
+      return [
+        { id: 'coral_bikini', label: '👙 珊瑚比基尼', short: '珊瑚比基尼' },
+        { id: 'ocean_onepiece', label: '🩱 玻璃海连体', short: '玻璃海连体' },
+        { id: 'sport_trunks', label: '🩳 健美短裤装', short: '健美短裤装' },
+        { id: 'obsidian', label: '🖤 酷黑金边装', short: '酷黑金边装' },
+      ];
+    }
+    if (charId === 'coder' || charId === 'athlete') {
+      return [
+        { id: 'tropical', label: '🩳 椰林花裤衩', short: '椰林花裤衩' },
+        { id: 'briefs', label: '🩲 竞速三角裤', short: '竞速三角裤' },
+        { id: 'stripe', label: '🩳 复古条纹裤', short: '复古条纹裤' },
+        { id: 'obsidian', label: '🩳 酷黑型男裤', short: '酷黑型男裤' },
+      ];
+    }
+    return [
+      { id: 'tropical', label: '🩳 热带花裤衩', short: '热带花裤衩' },
+      { id: 'duck_ring', label: '🛟 鸭鸭游泳圈', short: '鸭鸭游泳圈' },
+      { id: 'stripe', label: '🕶️ 条纹冲浪裤', short: '条纹冲浪裤' },
+      { id: 'obsidian', label: '🌺 酷黑沙滩裤', short: '酷黑沙滩裤' },
+    ];
+  }
+
+  // 海滩泳装全身立绘绘制器（原点在腰部中心，适合大尺寸全屏旅拍）
+  function drawCharacterSwimwearCanvas(ctx, charId, x, y, scale = 1, opts = {}) {
+    const id = charId || 'capybara';
+    const outfitId = opts.outfitId || (id === 'film_girl' ? 'coral_bikini' : 'tropical');
+    const pose = opts.pose || 'flex'; // 'flex' | 'peace' | 'surf'
+    const wave = opts.wave || 0;
+    const isHumanMale = id === 'coder' || id === 'athlete';
+    const isHumanFemale = id === 'film_girl';
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // 脚底白沙阴影
+    ctx.fillStyle = 'rgba(28, 42, 48, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 60, 26, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 抱冲浪板姿势时，先在背后画一块热带冲浪板
+    if (pose === 'surf') {
+      ctx.save();
+      ctx.translate(22, -4);
+      ctx.rotate(0.16);
+      const sbGrad = ctx.createLinearGradient(-12, -52, 14, 52);
+      sbGrad.addColorStop(0, '#FF6B57');
+      sbGrad.addColorStop(0.5, '#FFE066');
+      sbGrad.addColorStop(1, '#26C6DA');
+      ctx.fillStyle = sbGrad;
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -56);
+      ctx.bezierCurveTo(16, -34, 17, 26, 9, 54);
+      ctx.lineTo(-9, 54);
+      ctx.bezierCurveTo(-17, 26, -16, -34, 0, -56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 冲浪板中线条纹
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -50);
+      ctx.lineTo(0, 50);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (isHumanMale) {
+      // ===== 人类男性：裸上身 + 健壮肌肉线条 + 单穿一条泳裤/裤衩 =====
+      const skinBase = id === 'athlete' ? '#E4A87B' : '#F1C29E';
+      const skinHi = id === 'athlete' ? '#F3C39B' : '#FAD7BC';
+      const skinShadow = id === 'athlete' ? '#BF7E50' : '#CF966E';
+      const lineCol = id === 'athlete' ? '#9C5E36' : '#AE7450';
+
+      // 1) 健壮双腿（大腿股四头肌 + 小腿线条 + 赤脚）
+      const drawLeg = (side) => {
+        ctx.fillStyle = skinBase;
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(side * 3, 18);
+        ctx.quadraticCurveTo(side * 15, 28, side * 12, 42);
+        ctx.quadraticCurveTo(side * 13, 50, side * 9.5, 57);
+        ctx.lineTo(side * 4, 57);
+        ctx.quadraticCurveTo(side * 3.5, 44, side * 2, 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // 大腿肌肉高光与线条
+        ctx.strokeStyle = 'rgba(156, 94, 54, 0.42)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(side * 7.5, 25);
+        ctx.quadraticCurveTo(side * 9.5, 33, side * 7.2, 40);
+        ctx.stroke();
+        // 赤脚
+        ctx.fillStyle = skinBase;
+        ctx.beginPath();
+        ctx.ellipse(side * 7.8, 57.5, 5.2, 2.6, side * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawLeg(-1);
+      drawLeg(1);
+
+      // 2) 健壮 V 字倒三角裸上身躯干
+      const torsoGrad = ctx.createLinearGradient(-22, -28, 22, 16);
+      torsoGrad.addColorStop(0, skinShadow);
+      torsoGrad.addColorStop(0.32, skinHi);
+      torsoGrad.addColorStop(0.7, skinBase);
+      torsoGrad.addColorStop(1, skinShadow);
+      ctx.fillStyle = torsoGrad;
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      // 宽厚斜方肌 + 饱满三角肌肩线 -> 倒三角收腰
+      ctx.moveTo(-7, -30);
+      ctx.lineTo(-22, -24);
+      ctx.quadraticCurveTo(-24, -13, -18, -3);
+      ctx.quadraticCurveTo(-15, 6, -13.5, 16);
+      ctx.lineTo(13.5, 16);
+      ctx.quadraticCurveTo(15, 6, 18, -3);
+      ctx.quadraticCurveTo(24, -13, 22, -24);
+      ctx.lineTo(7, -30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 粗壮颈部与锁骨线条
+      ctx.fillStyle = skinBase;
+      ctx.fillRect(-5.5, -36, 11, 9);
+      ctx.strokeStyle = 'rgba(150, 88, 48, 0.55)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-13, -25); ctx.quadraticCurveTo(-6, -23.5, -1.5, -25);
+      ctx.moveTo(13, -25); ctx.quadraticCurveTo(6, -23.5, 1.5, -25);
+      ctx.stroke();
+
+      // 饱满胸肌（左右胸大肌下缘 + 胸肌高光 + 胸骨沟）
+      ctx.fillStyle = 'rgba(255, 240, 224, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(-8.5, -17.5, 6.2, 3.6, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(8.5, -17.5, 6.2, 3.6, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 1.55;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      // 左胸肌
+      ctx.moveTo(-16.5, -15.5);
+      ctx.quadraticCurveTo(-9, -10.5, -1.2, -13.2);
+      // 右胸肌
+      ctx.moveTo(16.5, -15.5);
+      ctx.quadraticCurveTo(9, -10.5, 1.2, -13.2);
+      ctx.stroke();
+
+      // 立体六块腹肌 + 腹中线 + 人鱼线（V-line）
+      ctx.strokeStyle = 'rgba(150, 88, 48, 0.65)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      // 腹中线
+      ctx.moveTo(0, -11); ctx.lineTo(0, 10.5);
+      // 6 块腹肌分隔轮廓
+      [-5.5, 0.2, 5.8].forEach((ay, idx) => {
+        const w = idx === 2 ? 6.4 : 7.5;
+        ctx.moveTo(-w, ay); ctx.quadraticCurveTo(-w * 0.5, ay + 1.3, -0.8, ay + 0.4);
+        ctx.moveTo(w, ay); ctx.quadraticCurveTo(w * 0.5, ay + 1.3, 0.8, ay + 0.4);
+      });
+      // 腹外斜肌 + 人鱼线
+      ctx.moveTo(-11.5, 5); ctx.lineTo(-7.2, 13.5);
+      ctx.moveTo(11.5, 5); ctx.lineTo(7.2, 13.5);
+      ctx.stroke();
+
+      // 3) 结实肌肉双臂（随姿势变化：秀双肱二头肌 / 阳光比耶 / 单手扶冲浪板）
+      const drawMuscularArm = (side, modeType) => {
+        ctx.save();
+        ctx.strokeStyle = lineCol;
+        ctx.fillStyle = skinBase;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (modeType === 'flex') {
+          // 经典双肱二头肌展示动作 💪
+          // 大臂（隆起的二头肌弧度）
+          ctx.beginPath();
+          ctx.moveTo(side * 20, -23);
+          ctx.quadraticCurveTo(side * 30, -27, side * 34, -19);
+          ctx.lineTo(side * 31, -11);
+          ctx.quadraticCurveTo(side * 24, -12, side * 18, -15);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 隆起的肱二头肌高光
+          ctx.fillStyle = skinHi;
+          ctx.beginPath();
+          ctx.ellipse(side * 27, -21.5, 4.2, 2.4, side * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          // 向上弯曲的小臂 + 握拳
+          ctx.fillStyle = skinBase;
+          ctx.beginPath();
+          ctx.moveTo(side * 34, -18);
+          ctx.lineTo(side * 36, -34);
+          ctx.lineTo(side * 29, -35);
+          ctx.lineTo(side * 28, -16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 拳头
+          ctx.beginPath();
+          ctx.arc(side * 32.5, -36.5, 4.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (modeType === 'peace' && side === 1) {
+          // 右手举起阳光比耶 ✌️
+          ctx.lineWidth = 8.4;
+          ctx.strokeStyle = skinBase;
+          ctx.beginPath();
+          ctx.moveTo(20, -20);
+          ctx.quadraticCurveTo(30, -24, 32, -37);
+          ctx.stroke();
+          ctx.lineWidth = 1.3;
+          ctx.strokeStyle = lineCol;
+          ctx.beginPath();
+          ctx.moveTo(24, -22); ctx.quadraticCurveTo(28, -24, 30, -27);
+          ctx.stroke();
+          // V 字手势
+          ctx.strokeStyle = skinBase;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(31, -38); ctx.lineTo(28, -45);
+          ctx.moveTo(33, -38); ctx.lineTo(36, -45);
+          ctx.stroke();
+        } else {
+          // 自然健壮垂臂 / 叉腰 / 扶冲浪板
+          ctx.beginPath();
+          ctx.moveTo(side * 20, -22);
+          ctx.quadraticCurveTo(side * 27, -14, side * 26, -3);
+          ctx.quadraticCurveTo(side * 25, 6, side * 20, 12);
+          ctx.lineTo(side * 15, 9);
+          ctx.quadraticCurveTo(side * 19, 1, side * 18, -11);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 三角肌分界线
+          ctx.strokeStyle = 'rgba(150, 88, 48, 0.5)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(side * 19, -15);
+          ctx.quadraticCurveTo(side * 23, -13, side * 24, -17);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+      if (pose === 'flex') {
+        drawMuscularArm(-1, 'flex');
+        drawMuscularArm(1, 'flex');
+      } else if (pose === 'peace') {
+        drawMuscularArm(-1, 'rest');
+        drawMuscularArm(1, 'peace');
+      } else {
+        drawMuscularArm(-1, 'rest');
+        drawMuscularArm(1, 'rest');
+      }
+
+      // 4) 单穿泳裤 / 裤衩（4 款可选，高清细节）
+      ctx.save();
+      if (outfitId === 'briefs') {
+        // 🩲 竞速型男三角泳裤（经典紧身裤衩）
+        const bGrad = ctx.createLinearGradient(-14, 12, 14, 28);
+        bGrad.addColorStop(0, '#1B4965');
+        bGrad.addColorStop(0.5, '#266791');
+        bGrad.addColorStop(1, '#123247');
+        ctx.fillStyle = bGrad;
+        ctx.strokeStyle = '#0D2536';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-14.2, 13);
+        ctx.lineTo(14.2, 13);
+        ctx.lineTo(13.5, 20.5);
+        ctx.quadraticCurveTo(6, 26, 2, 29);
+        ctx.lineTo(-2, 29);
+        ctx.quadraticCurveTo(-6, 26, -13.5, 20.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // 两侧白色竞速条纹 + 腰头抽绳
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(-14, 14, 2.8, 5.5);
+        ctx.fillRect(11.2, 14, 2.8, 5.5);
+        ctx.strokeStyle = '#62B6CB';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-13.5, 14.2); ctx.lineTo(13.5, 14.2);
+        ctx.stroke();
+      } else {
+        // 沙滩短裤 / 复古条纹裤 / 酷黑型男短泳裤
+        const palette = outfitId === 'stripe'
+          ? { main: '#E86A33', sub: '#FFF5E1', trim: '#C74918', cord: '#FFFDF8' }
+          : outfitId === 'obsidian'
+            ? { main: '#20262E', sub: '#D4AF37', trim: '#101419', cord: '#E9C46A' }
+            : { main: '#1696A8', sub: '#FF6F61', trim: '#0E6B78', cord: '#FFFDF8' }; // tropical
+
+        ctx.fillStyle = palette.main;
+        ctx.strokeStyle = palette.trim;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-14.5, 12);
+        ctx.lineTo(14.5, 12);
+        ctx.lineTo(16.2, 31);
+        ctx.lineTo(3.2, 31.5);
+        ctx.lineTo(0, 26);
+        ctx.lineTo(-3.2, 31.5);
+        ctx.lineTo(-16.2, 31);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 花纹装饰
+        if (outfitId === 'tropical') {
+          // 热带扶桑花与棕榈叶印花
+          ctx.fillStyle = '#FF6F61';
+          ctx.beginPath(); ctx.arc(-9, 21, 3.2, 0, Math.PI * 2); ctx.arc(9.5, 24, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFE066';
+          ctx.beginPath(); ctx.arc(-9, 21, 1.2, 0, Math.PI * 2); ctx.arc(9.5, 24, 1.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6EE7B7';
+          ctx.beginPath(); ctx.ellipse(7, 17, 4, 1.6, -0.4, 0, Math.PI * 2); ctx.ellipse(-7, 27, 4, 1.6, 0.4, 0, Math.PI * 2); ctx.fill();
+        } else if (outfitId === 'stripe') {
+          // 复古横条纹
+          ctx.fillStyle = palette.sub;
+          ctx.fillRect(-14.8, 17.5, 29.6, 3);
+          ctx.fillRect(-15.4, 24, 13.5, 2.8);
+          ctx.fillRect(1.9, 24, 13.5, 2.8);
+        } else if (outfitId === 'obsidian') {
+          // 极简金边腰头与侧边条
+          ctx.fillStyle = palette.sub;
+          ctx.fillRect(-14.5, 12.4, 29, 2.4);
+          ctx.fillRect(-15.2, 15, 2, 15.5);
+          ctx.fillRect(13.2, 15, 2, 15.5);
+        }
+
+        // 裤头白色抽绳蝴蝶结
+        ctx.strokeStyle = palette.cord;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 14.5); ctx.lineTo(-3.2, 20);
+        ctx.moveTo(0, 14.5); ctx.lineTo(3.2, 20);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 5) 在顶部画帅气头部（带阳光墨镜/清爽发型）
+      ctx.save();
+      ctx.translate(0, -45);
+      ctx.scale(1.06, 1.06);
+      drawCharacterCanvas(ctx, id, 0, 0, 1, { mode: 'vector_head' });
+      ctx.restore();
+    } else if (isHumanFemale) {
+      // ===== 人类女性（胶片旅拍女）：阳光健美海滩泳装 =====
+      const skinBase = '#FAD5BC';
+      const lineCol = '#B87C60';
+
+      // 双腿
+      ctx.fillStyle = skinBase;
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 1.1;
+      [-1, 1].forEach((side) => {
+        ctx.beginPath();
+        ctx.moveTo(side * 2.5, 18);
+        ctx.quadraticCurveTo(side * 11, 30, side * 9, 44);
+        ctx.lineTo(side * 7.5, 57);
+        ctx.lineTo(side * 3.2, 57);
+        ctx.lineTo(side * 1.8, 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // 纤细健美腰身躯干
+      ctx.fillStyle = skinBase;
+      ctx.beginPath();
+      ctx.moveTo(-6, -28);
+      ctx.lineTo(-14, -22);
+      ctx.quadraticCurveTo(-13, -10, -9.5, 2);
+      ctx.quadraticCurveTo(-13, 12, -12, 19);
+      ctx.lineTo(12, 19);
+      ctx.quadraticCurveTo(13, 12, 9.5, 2);
+      ctx.quadraticCurveTo(13, -10, 14, -22);
+      ctx.lineTo(6, -28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 淡淡马甲线
+      ctx.strokeStyle = 'rgba(184, 124, 96, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-3.2, -3); ctx.lineTo(-2.6, 8);
+      ctx.moveTo(3.2, -3); ctx.lineTo(2.6, 8);
+      ctx.stroke();
+
+      // 手臂
+      ctx.strokeStyle = skinBase;
+      ctx.lineWidth = 5.6;
+      ctx.lineCap = 'round';
+      if (pose === 'peace' || pose === 'flex') {
+        ctx.beginPath();
+        ctx.moveTo(-13, -20); ctx.lineTo(-20, -4);
+        ctx.moveTo(13, -20); ctx.lineTo(24, -36);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-13, -20); ctx.lineTo(-18, 4);
+        ctx.moveTo(13, -20); ctx.lineTo(18, 4);
+        ctx.stroke();
+      }
+
+      // 4 款泳装
+      if (outfitId === 'ocean_onepiece') {
+        ctx.fillStyle = '#0F8B9D';
+        ctx.beginPath();
+        ctx.moveTo(-10, -21); ctx.lineTo(-7, -14); ctx.lineTo(7, -14); ctx.lineTo(10, -21);
+        ctx.lineTo(11, -7); ctx.quadraticCurveTo(8, 2, 12.2, 18);
+        ctx.quadraticCurveTo(4, 25, 0, 26); ctx.quadraticCurveTo(-4, 25, -12.2, 18);
+        ctx.quadraticCurveTo(-8, 2, -11, -7);
+        ctx.closePath();
+        ctx.fill();
+      } else if (outfitId === 'sport_trunks') {
+        ctx.fillStyle = '#2A9D8F';
+        ctx.beginPath(); ctx.roundRect(-12, -19, 24, 12, 4); ctx.fill();
+        ctx.fillStyle = '#1D3557';
+        ctx.beginPath();
+        ctx.moveTo(-12.5, 12); ctx.lineTo(12.5, 12); ctx.lineTo(13.5, 27);
+        ctx.lineTo(2, 27); ctx.lineTo(0, 22); ctx.lineTo(-2, 27); ctx.lineTo(-13.5, 27);
+        ctx.closePath(); ctx.fill();
+      } else {
+        const col = outfitId === 'obsidian' ? '#20242A' : '#E85D5A';
+        const trim = outfitId === 'obsidian' ? '#E9C46A' : '#FFF1DC';
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.ellipse(-5.5, -13, 6.2, 4.8, 0.15, 0, Math.PI * 2); ctx.ellipse(5.5, -13, 6.2, 4.8, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = trim; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-8, -17); ctx.lineTo(-6, -26); ctx.moveTo(8, -17); ctx.lineTo(6, -26); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(-12.2, 13); ctx.lineTo(12.2, 13); ctx.quadraticCurveTo(5, 24, 0, 26); ctx.quadraticCurveTo(-5, 24, -12.2, 13);
+        ctx.closePath(); ctx.fill();
+      }
+
+      // 头部 + 热带扶桑花发饰
+      ctx.save();
+      ctx.translate(0, -42);
+      ctx.scale(1.05, 1.05);
+      drawCharacterCanvas(ctx, id, 0, 0, 1, { mode: 'vector_head' });
+      ctx.fillStyle = '#FF5E7E';
+      ctx.beginPath(); ctx.arc(10.5, -7, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.arc(10.5, -7, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      // ===== 动物主角：软萌海滩泳裤 + 游泳圈 =====
+      const furMap = { capybara: '#C99361', panda: '#FFFFFF', shiba: '#E69B45' };
+      const fur = furMap[id] || '#C99361';
+
+      // 短腿
+      ctx.fillStyle = id === 'panda' ? '#262A2E' : fur;
+      ctx.beginPath();
+      ctx.roundRect(-12, 18, 9, 26, 4);
+      ctx.roundRect(3, 18, 9, 26, 4);
+      ctx.fill();
+
+      // 圆滚滚毛茸茸身体
+      ctx.fillStyle = fur;
+      ctx.strokeStyle = 'rgba(40,30,20,0.35)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-20, -22, 40, 44, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // 可爱小手
+      ctx.strokeStyle = id === 'panda' ? '#262A2E' : fur;
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      if (pose === 'flex' || pose === 'peace') {
+        ctx.beginPath();
+        ctx.moveTo(-18, -10); ctx.lineTo(-30, -26);
+        ctx.moveTo(18, -10); ctx.lineTo(30, -26);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-18, -8); ctx.lineTo(-26, 6);
+        ctx.moveTo(18, -8); ctx.lineTo(26, 6);
+        ctx.stroke();
+      }
+
+      // 泳裤
+      const shortsCol = outfitId === 'stripe' ? '#E86A33' : outfitId === 'obsidian' ? '#232930' : '#1696A8';
+      ctx.fillStyle = shortsCol;
+      ctx.beginPath();
+      ctx.roundRect(-19, 8, 38, 17, 6);
+      ctx.fill();
+      if (outfitId === 'tropical') {
+        ctx.fillStyle = '#FF6F61';
+        ctx.beginPath(); ctx.arc(-9, 16, 3.2, 0, Math.PI * 2); ctx.arc(9, 17, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (outfitId === 'stripe') {
+        ctx.fillStyle = '#FFF5E1';
+        ctx.fillRect(-19, 14, 38, 3.5);
+      }
+
+      // 鸭鸭游泳圈
+      if (outfitId === 'duck_ring') {
+        ctx.fillStyle = '#FFD166';
+        ctx.strokeStyle = '#E09F3E';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 28, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // 小鸭头
+        ctx.beginPath(); ctx.arc(24, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F77F00';
+        ctx.beginPath(); ctx.ellipse(29, -1, 3.5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 动物头部
+      ctx.save();
+      ctx.translate(0, -34);
+      ctx.scale(1.15, 1.15);
+      drawCharacterCanvas(ctx, id, 0, 0, 1, { mode: 'vector_head' });
+      // 墨镜彩蛋
+      if (outfitId === 'stripe') {
+        ctx.fillStyle = '#181E24';
+        ctx.beginPath(); ctx.roundRect(-10, -4, 8.5, 5, 2); ctx.roundRect(1.5, -4, 8.5, 5, 2); ctx.fill();
+        ctx.fillRect(-1.5, -2.5, 3, 1.6);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   return {
     CARS,
     CAR_PAINTS,
@@ -1354,6 +1900,8 @@ window.GAME_DATA = (() => {
     getCarSVG,
     getCharacterSVG,
     drawCharacterCanvas,
+    getSwimwearCatalog,
+    drawCharacterSwimwearCanvas,
     drawCharacterInPhoto,
     getSceneCharacterOverlaySVG,
   };

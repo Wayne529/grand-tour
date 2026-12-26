@@ -333,6 +333,14 @@ window.DESTINATIONS.philippines = {
       guideTip: '退潮时的浅水玻璃海最容易邂逅彩色海星，拍完打卡照记得轻轻放回大海，做最温柔的海洋旅人！',
       choices: [
         {
+          label: '📸 换泳装 · 阿罗娜玻璃海滩大片旅拍（可选泳装）',
+          chips: ['🎮 全屏选泳装拍照', '😊+30', '📸 泳装大片'],
+          minigame: 'ph_beach_photo',
+          beachLocation: '阿罗娜白沙滩',
+          beachTime: 'day',
+          isSpecial: true,
+        },
+        {
           label: '⭐ 赤脚踏浪 · 白沙滩撒欢捡海星拾贝（互动）',
           chips: ['🎮 全屏沙滩玩耍', '😊+30', '📸 彩色海星大片'],
           minigame: 'ph_beach_starfish',
@@ -409,6 +417,14 @@ window.DESTINATIONS.philippines = {
       desc: '跳岛之旅最浪漫的压轴！傍晚五点半，咸蛋黄落日把整片白沙滩与海面染成瑰丽橘粉紫色，躺在无动力双翼风帆（Paraw）的网兜上随风飘向地平线！',
       guideTip: '选 17:15 出海的落日风帆，先看金色阳光洒海面，返航时刚好遇见绝美紫霞晚霞！',
       choices: [
+        {
+          label: '📸 换泳装 · 长滩落日白沙滩大片旅拍（可选泳装）',
+          chips: ['🎮 全屏选泳装拍照', '😊+30', '📸 落日泳装大片'],
+          minigame: 'ph_beach_photo',
+          beachLocation: '长滩岛白沙滩',
+          beachTime: 'sunset',
+          isSpecial: true,
+        },
         {
           label: '⛵ 躺风帆网兜迎着橘子海拍剪影大片',
           chips: ['😊+30', '⭐+250', '📸 长滩落日风帆'],

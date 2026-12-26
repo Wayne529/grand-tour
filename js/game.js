@@ -1992,6 +1992,29 @@
       });
       return;
     }
+    if (ch.minigame === 'ph_beach_photo') {
+      SFX.pack();
+      const overlay = document.getElementById('minigame-overlay');
+      activeMiniGameCleanup = MINIGAMES.runPhilippinesBeachPhotoGame(overlay, {
+        character: state.character,
+        locationName: ch.beachLocation || '菲律宾白沙滩',
+        timeMode: ch.beachTime || 'day',
+        sfx: SFX,
+        onFinish: (res) => {
+          activeMiniGameCleanup = null;
+          let bonusScore = res.score;
+          if (state.characterId === 'film_girl' || state.characterId === 'athlete') bonusScore = Math.round(bonusScore * 1.12);
+          state.score += bonusScore;
+          state.energy += res.energy || 0;
+          state.mood += res.mood || 0;
+          if (res.photo) state.photos.push(res.photo);
+          state.scheduleLogs.push(`Day ${stop.day} ${ch.beachLocation || '白沙滩'}泳装大片旅拍（${res.grade}级）`);
+          updateDriveHUD();
+          renderOutcomeCard(stop, { result: res.summary, fuel: 0, energy: res.energy || 0, mood: res.mood || 0, score: bonusScore, photo: res.photo });
+        },
+      });
+      return;
+    }
     if (ch.minigame === 'ph_beach_starfish') {
       SFX.pack();
       const overlay = document.getElementById('minigame-overlay');
