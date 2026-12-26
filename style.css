@@ -199,9 +199,9 @@ html, body {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(22, 30, 27, 0.42) 0%,
-    rgba(25, 33, 30, 0.56) 45%,
-    rgba(24, 30, 27, 0.78) 100%
+    rgba(6, 20, 36, 0.22) 0%,
+    rgba(9, 28, 48, 0.26) 42%,
+    rgba(6, 18, 32, 0.56) 100%
   );
 }
 

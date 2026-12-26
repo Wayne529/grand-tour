@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="900" height="1600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- 奢华暮海蔚蓝 → 晴空海蓝 → 暖香槟地平线（与品牌蓝海拱门图标一脉相承） -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#051324"/>
+      <stop offset="18%" stop-color="#0A2542"/>
+      <stop offset="36%" stop-color="#144770"/>
+      <stop offset="48%" stop-color="#2F769A"/>
+      <stop offset="56%" stop-color="#7CB1BF"/>
+      <stop offset="63%" stop-color="#E8CDA5"/>
+      <stop offset="68%" stop-color="#F6E3C6"/>
+      <stop offset="100%" stop-color="#091E33"/>
+    </linearGradient>
+
+    <!-- 地平线暖香槟光晕 -->
+    <radialGradient id="horizonGlow" cx="50%" cy="54%" r="54%">
+      <stop offset="0%" stop-color="#FFF6E2" stop-opacity="0.88"/>
+      <stop offset="26%" stop-color="#F2CC93" stop-opacity="0.48"/>
+      <stop offset="58%" stop-color="#5AA5BE" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#07192D" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 顶部静谧星夜柔光 -->
+    <radialGradient id="zenithGlow" cx="76%" cy="14%" r="46%">
+      <stop offset="0%" stop-color="#4AA8D8" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#164A75" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#051324" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 海面深蓝渐变 -->
+    <linearGradient id="seaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#CBB698" stop-opacity="0.92"/>
+      <stop offset="9%" stop-color="#3D7F9E" stop-opacity="0.96"/>
+      <stop offset="32%" stop-color="#154466"/>
+      <stop offset="68%" stop-color="#092138"/>
+      <stop offset="100%" stop-color="#04101D"/>
+    </linearGradient>
+
+    <!-- 海面香槟金日落倒影光柱 -->
+    <linearGradient id="sunPathGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5DC" stop-opacity="0.78"/>
+      <stop offset="32%" stop-color="#EFC88D" stop-opacity="0.34"/>
+      <stop offset="72%" stop-color="#6CB2C4" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#092138" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- 香槟金细线渐变 -->
+    <linearGradient id="goldLine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF0D7" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#DFBA76" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FAF0D7" stop-opacity="0.44"/>
+    </linearGradient>
+
+    <!-- 远中近山峦渐变 -->
+    <linearGradient id="mtnFar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4A809C" stop-opacity="0.54"/>
+      <stop offset="100%" stop-color="#96BCC2" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="mtnMid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E4E70" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#10324C" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="mtnNear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0B2943" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#061829" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <!-- 丝绒大气柔光滤镜 -->
+    <filter id="velvetMist" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+    <filter id="softGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <!-- 高级胶片微颗粒质感（消除渐变色带） -->
+    <filter id="filmGrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.036"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <!-- 1. 暮蓝到香槟金天空底色 -->
+  <rect width="900" height="1600" fill="url(#skyGrad)"/>
+  <rect width="900" height="1600" fill="url(#zenithGlow)"/>
+  <rect width="900" height="1600" fill="url(#horizonGlow)"/>
+
+  <!-- 2. 极轻丝绒大气晚霞光晕（自然无硬边） -->
+  <g filter="url(#velvetMist)" opacity="0.22">
+    <path d="M -80 560 Q 240 480 520 545 T 980 510 L 980 620 L -80 620 Z" fill="#BCE3EC"/>
+    <path d="M -80 710 Q 340 650 640 700 T 980 675 L 980 780 L -80 780 Z" fill="#FBE6C4"/>
+  </g>
+
+  <!-- 3. 极细奢华经纬线与大航海拱门暗纹（Condé Nast / Aman 杂志美学） -->
+  <g fill="none" stroke="url(#goldLine)" stroke-width="1">
+    <circle cx="450" cy="680" r="320" stroke-opacity="0.32"/>
+    <circle cx="450" cy="680" r="450" stroke-dasharray="4 11" stroke-opacity="0.26"/>
+    <circle cx="450" cy="680" r="580" stroke-opacity="0.16"/>
+    <!-- 拱门建筑轮廓暗纹（呼应品牌蓝海拱门图标） -->
+    <path d="M 106 1540 L 106 430 A 344 344 0 0 1 794 430 L 794 1540" stroke-width="1.2" stroke-opacity="0.30"/>
+    <path d="M 130 1540 L 130 436 A 320 320 0 0 1 770 436 L 770 1540" stroke-width="0.8" stroke-opacity="0.16"/>
+    <line x1="450" y1="0" x2="450" y2="850" stroke-dasharray="3 10" stroke-opacity="0.12"/>
+  </g>
+
+  <!-- 4. 顶部静谧星光点缀 -->
+  <g fill="#FFF7E2">
+    <circle cx="148" cy="108" r="1.4" opacity="0.65"/>
+    <circle cx="294" cy="78" r="1.1" opacity="0.45"/>
+    <circle cx="412" cy="142" r="1.5" opacity="0.52"/>
+    <circle cx="586" cy="92" r="1.2" opacity="0.48"/>
+    <circle cx="718" cy="134" r="1.8" opacity="0.72"/>
+    <circle cx="792" cy="208" r="1.1" opacity="0.42"/>
+    <circle cx="218" cy="218" r="1.3" opacity="0.38"/>
+    <circle cx="642" cy="236" r="1.2" opacity="0.36"/>
+    <!-- 极细四角星芒 -->
+    <path d="M 718 124 L 719.5 132.5 L 728 134 L 719.5 135.5 L 718 144 L 716.5 135.5 L 708 134 L 716.5 132.5 Z" opacity="0.72"/>
+    <path d="M 192 168 L 193 174 L 199 175 L 193 176 L 192 182 L 191 176 L 185 175 L 191 174 Z" opacity="0.52"/>
+  </g>
+
+  <!-- 5. 落日余晖圆轮 -->
+  <g>
+    <circle cx="450" cy="806" r="136" fill="#FFF3D8" opacity="0.24" filter="url(#softGlow)"/>
+    <circle cx="450" cy="806" r="54" fill="#FFF8E8" opacity="0.90"/>
+    <circle cx="450" cy="806" r="66" fill="none" stroke="#F8E2B8" stroke-width="1.2" opacity="0.48"/>
+  </g>
+
+  <!-- 6. 远中近三层雾霭海岸山峦剪影 -->
+  <path d="M 0 860 L 0 762 Q 145 692 292 742 T 582 726 T 900 756 L 900 860 Z" fill="url(#mtnFar)"/>
+  <path d="M 0 882 L 0 798 Q 118 748 242 794 T 420 842 L 480 844 Q 644 776 784 790 L 900 760 L 900 882 Z" fill="url(#mtnMid)"/>
+  <path d="M 0 902 L 0 834 Q 95 816 190 854 T 335 880 L 585 882 Q 726 844 824 826 L 900 812 L 900 902 Z" fill="url(#mtnNear)"/>
+
+  <!-- 7. 静谧暮海与香槟金海面波光 -->
+  <rect x="0" y="864" width="900" height="736" fill="url(#seaGrad)"/>
+  <line x1="0" y1="865" x2="900" y2="865" stroke="#FFF4D8" stroke-width="1.5" opacity="0.52"/>
+
+  <!-- 日落金色倒影光路 -->
+  <polygon points="392,865 508,865 645,1600 255,1600" fill="url(#sunPathGrad)" filter="url(#velvetMist)"/>
+
+  <!-- 精致水平海面细碎金光波纹 -->
+  <g stroke-linecap="round">
+    <line x1="376" y1="886" x2="524" y2="886" stroke="#FFF4D8" stroke-width="2.4" opacity="0.68"/>
+    <line x1="396" y1="908" x2="504" y2="908" stroke="#F8DFB4" stroke-width="2" opacity="0.54"/>
+    <line x1="362" y1="934" x2="538" y2="934" stroke="#F3D09C" stroke-width="1.8" opacity="0.42"/>
+    <line x1="406" y1="964" x2="494" y2="964" stroke="#F8DFB4" stroke-width="1.6" opacity="0.35"/>
+    <line x1="346" y1="1000" x2="554" y2="1000" stroke="#EBC48A" stroke-width="1.5" opacity="0.28"/>
+    <line x1="386" y1="1044" x2="514" y2="1044" stroke="#F3D09C" stroke-width="1.4" opacity="0.22"/>
+    <line x1="326" y1="1096" x2="574" y2="1096" stroke="#B7D7E2" stroke-width="1.2" opacity="0.18"/>
+    <line x1="370" y1="1158" x2="530" y2="1158" stroke="#8CB8C9" stroke-width="1.2" opacity="0.14"/>
+    <line x1="296" y1="1234" x2="604" y2="1234" stroke="#6E9FB5" stroke-width="1.1" opacity="0.11"/>
+    <line x1="348" y1="1324" x2="552" y2="1324" stroke="#53859E" stroke-width="1" opacity="0.09"/>
+  </g>
+
+  <!-- 8. 远海极简白帆剪影 -->
+  <g opacity="0.74" transform="translate(626, 844)">
+    <path d="M 0 18 L 0 -18 L 15 15 Z" fill="#FFF7E6"/>
+    <path d="M -2 18 L -11 16 L -2 -10 Z" fill="#E8D2AE"/>
+    <path d="M -14 19 Q 2 22 18 19 L 14 23 L -10 23 Z" fill="#0B2239"/>
+  </g>
+
+  <!-- 9. 全幅微颗粒胶片质感叠层 -->
+  <rect width="900" height="1600" filter="url(#filmGrain)" opacity="0.9"/>
+</svg>
