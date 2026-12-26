@@ -2375,6 +2375,69 @@
     e.preventDefault();
   });
 
+  // PWA Service Worker 注册 + iOS/Android 添加到桌面轻引导
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js?v=20261226a').catch(() => {});
+    });
+  }
+
+  function initPWAInstallBanner() {
+    const banner = document.getElementById('pwa-install-banner');
+    if (!banner) return;
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) return;
+    try {
+      if (localStorage.getItem('gt_pwa_dismissed') === '1') return;
+    } catch (_) {}
+
+    const ua = navigator.userAgent || '';
+    const isIOS = /iP(hone|ad|od)/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferredPrompt = null;
+
+    const dismiss = () => {
+      banner.style.display = 'none';
+      try { localStorage.setItem('gt_pwa_dismissed', '1'); } catch (_) {}
+    };
+
+    if (isIOS) {
+      banner.style.display = 'flex';
+      banner.innerHTML = `
+        <img src="assets/icon-180.png?v=20261226a" alt="漫游" class="pwa-banner-icon" />
+        <div class="pwa-banner-body">
+          <div class="pwa-banner-title">添加到 iPhone 桌面 · 全屏秒开</div>
+          <div class="pwa-banner-sub">点 Safari 底部「分享 ⬆️」→「添加到主屏幕」即可生成专属图标</div>
+        </div>
+        <button class="pwa-banner-close" aria-label="关闭提示">✕</button>
+      `;
+      banner.querySelector('.pwa-banner-close').addEventListener('click', dismiss);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      banner.style.display = 'flex';
+      banner.innerHTML = `
+        <img src="assets/icon-192.png?v=20261226a" alt="漫游" class="pwa-banner-icon" />
+        <div class="pwa-banner-body">
+          <div class="pwa-banner-title">安装「漫游」到手机桌面</div>
+          <div class="pwa-banner-sub">全屏无地址栏畅玩，支持离线秒开</div>
+        </div>
+        <button id="btn-pwa-install" class="pwa-banner-btn">📲 安装</button>
+        <button class="pwa-banner-close" aria-label="关闭提示">✕</button>
+      `;
+      banner.querySelector('#btn-pwa-install').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice.catch(() => {});
+        deferredPrompt = null;
+        banner.style.display = 'none';
+      });
+      banner.querySelector('.pwa-banner-close').addEventListener('click', dismiss);
+    });
+  }
+
   // 初始化首页
   applyCarAndPaint(CARS[0].id, CAR_PAINTS[0].id);
   renderDestinations();
@@ -2383,4 +2446,5 @@
   renderPaintPicker();
   renderCarList();
   setSetupStep(1);
+  initPWAInstallBanner();
 })();

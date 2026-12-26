@@ -65,7 +65,7 @@ html, body {
 
 .top-float-controls {
   position: absolute;
-  top: 10px;
+  top: calc(10px + env(safe-area-inset-top));
   right: 12px;
   z-index: 45;
   display: flex;
@@ -394,10 +394,76 @@ html, body {
 
 /* Step 1 默认配置速览卡（让跳过后续步骤直接出发心里有底，且点任意标签直达微调） */
 .home-default-summary {
-  margin: 4px 16px 10px;
+  margin: 4px 16px 8px;
   padding: 11px 12px;
   border-radius: 16px;
   border: 1.5px solid rgba(255, 253, 248, 0.65);
+}
+
+/* PWA 添加到手机桌面轻提示条 */
+.pwa-install-banner {
+  margin: 0 16px 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(20, 34, 29, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 248, 231, 0.28);
+  color: #FFFDF8;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: 0 6px 18px rgba(10, 16, 14, 0.24);
+}
+
+.pwa-banner-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.pwa-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwa-banner-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #FFFDF8;
+  line-height: 1.2;
+}
+
+.pwa-banner-sub {
+  font-size: 10px;
+  color: rgba(255, 248, 231, 0.8);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+.pwa-banner-btn {
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: none;
+  background: #FFE066;
+  color: #3D2808;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pwa-banner-close {
+  border: none;
+  background: transparent;
+  color: rgba(255, 248, 231, 0.65);
+  font-size: 14px;
+  padding: 2px 4px;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .summary-head-row {
@@ -1409,7 +1475,7 @@ html, body {
 .pack-topbar {
   position: relative;
   z-index: 3;
-  padding: 10px 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
   padding-right: 98px;
   min-height: 58px;
   display: flex;
