@@ -6176,33 +6176,36 @@ window.AttractionMiniGames = (() => {
 
     const poseDefs = isHumanMale
       ? [
-          { id: 'flex', label: '💪 秀肌肉' },
-          { id: 'peace', label: '✌️ 阳光比耶' },
-          { id: 'surf', label: '🏄 抱冲浪板' },
+          { id: 'flex', label: '💪 健美侧展' },
+          { id: 'peace', label: '✌️ 阳光随拍' },
+          { id: 'surf', label: '🏄 靠冲浪板' },
         ]
       : [
-          { id: 'peace', label: '✌️ 阳光比耶' },
+          { id: 'peace', label: '✌️ 阳光随拍' },
           { id: 'flex', label: '✨ 活力伸展' },
-          { id: 'surf', label: '🏄 抱冲浪板' },
+          { id: 'surf', label: '🏄 靠冲浪板' },
         ];
 
     overlay.innerHTML = `
       <div class="mg-stage-full">
         <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
         <div class="mg-full-topbar">
-          <div class="mg-pill-glass">📸 ${locTitle} · 泳装海滩大片</div>
+          <div class="mg-pill-glass">📸 ${locTitle} · 泳装旅拍</div>
           <div class="mg-pill-glass" id="mg-ph-photo-pill">第 1 / 2 张 · 选好泳装按快门</div>
         </div>
         <div class="mg-full-controls mg-photo-studio-bottom">
-          <div class="mg-outfit-bar" id="mg-outfit-bar">
-            ${outfits.map((o, idx) => `<button type="button" class="mg-outfit-chip${idx === 0 ? ' active' : ''}" data-outfit="${o.id}">${o.label}</button>`).join('')}
-          </div>
-          <div class="mg-pose-bar" id="mg-pose-bar">
-            ${poseDefs.map((p) => `<button type="button" class="mg-pose-chip${p.id === selectedPose ? ' active' : ''}" data-pose="${p.id}">${p.label}</button>`).join('')}
-          </div>
-          <div class="mg-photo-actions">
-            <button type="button" id="btn-ph-photo-snap" class="mg-action-btn snap-btn">📸 按下快门</button>
-            <button type="button" id="btn-ph-photo-done" class="mg-action-btn secondary-done-btn" style="display:none;">✅ 收入手帐</button>
+          <div class="mg-photo-dock">
+            <div class="mg-outfit-bar" id="mg-outfit-bar">
+              ${outfits.map((o, idx) => `<button type="button" class="mg-outfit-chip${idx === 0 ? ' active' : ''}" data-outfit="${o.id}">${o.label}</button>`).join('')}
+            </div>
+            <div class="mg-dock-divider"></div>
+            <div class="mg-pose-bar" id="mg-pose-bar">
+              ${poseDefs.map((p) => `<button type="button" class="mg-pose-chip${p.id === selectedPose ? ' active' : ''}" data-pose="${p.id}">${p.label}</button>`).join('')}
+            </div>
+            <div class="mg-photo-actions">
+              <button type="button" id="btn-ph-photo-snap" class="mg-photo-shutter-btn">📸 按下快门</button>
+              <button type="button" id="btn-ph-photo-done" class="mg-photo-done-btn" style="display:none;">✅ 收入手帐</button>
+            </div>
           </div>
         </div>
       </div>
@@ -6389,35 +6392,39 @@ window.AttractionMiniGames = (() => {
       ctx.fillStyle = '#3AAED8';
       ctx.beginPath(); ctx.arc(W * 0.83, shoreY + 44, 5, 0, Math.PI * 2); ctx.fill();
 
-      // 4) 两侧摇曳椰子树叶前景框景
-      const sway = Math.sin(elapsed * 1.5) * 6;
+      // 4) 两侧优雅弯曲的热带椰树与茂密垂叶（自然弧线 + 分层光影）
+      const sway = Math.sin(elapsed * 1.4) * 7;
       const drawPalm = (baseX, dir) => {
         ctx.save();
-        ctx.strokeStyle = isSunset ? '#5D3C2C' : '#8C6239';
-        ctx.lineWidth = 14;
-        ctx.lineCap = 'round';
+        const topX = baseX + dir * Math.min(92, W * 0.14) + sway;
+        const topY = H * 0.17;
+        // 渐细微弯椰树干
+        ctx.fillStyle = isSunset ? '#4C3026' : '#7B5434';
         ctx.beginPath();
-        ctx.moveTo(baseX, H * 0.82);
-        ctx.quadraticCurveTo(baseX + dir * 24, H * 0.45, baseX + dir * 64 + sway, H * 0.16);
-        ctx.stroke();
-        const topX = baseX + dir * 64 + sway;
-        const topY = H * 0.16;
-        ctx.fillStyle = isSunset ? '#2A5942' : '#2D8A56';
-        [-0.9, -0.4, 0.1, 0.6, 1.15].forEach((a) => {
+        ctx.moveTo(baseX - 11, H * 0.84);
+        ctx.quadraticCurveTo(baseX + dir * 20, H * 0.48, topX - 4, topY);
+        ctx.lineTo(topX + 4, topY);
+        ctx.quadraticCurveTo(baseX + dir * 32, H * 0.48, baseX + 11, H * 0.84);
+        ctx.closePath();
+        ctx.fill();
+        // 茂密层次感热带椰叶
+        const leafColors = isSunset ? ['#1D4032', '#2E6149'] : ['#1E6B43', '#2E935A'];
+        [-1.25, -0.75, -0.25, 0.25, 0.78, 1.3].forEach((a, idx) => {
           ctx.save();
           ctx.translate(topX, topY);
-          ctx.rotate(a + (dir > 0 ? 0.2 : Math.PI - 0.2));
+          ctx.rotate(a + (dir > 0 ? 0.15 : Math.PI - 0.15));
+          ctx.fillStyle = leafColors[idx % 2];
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(36, -16, 74, 6);
-          ctx.quadraticCurveTo(36, 4, 0, 0);
+          ctx.bezierCurveTo(28, -22, 64, -14, 92, 12);
+          ctx.bezierCurveTo(60, 0, 30, 2, 0, 0);
           ctx.fill();
           ctx.restore();
         });
         ctx.restore();
       };
-      drawPalm(-6, 1);
-      drawPalm(W + 6, -1);
+      drawPalm(-8, 1);
+      drawPalm(W + 8, -1);
 
       // 5) 前景大尺寸主角泳装立绘（健壮肌肉/泳装细节清晰可见！）
       const charScale = Math.min(2.15, Math.max(1.55, H / 410));

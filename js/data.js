@@ -1420,291 +1420,425 @@ window.GAME_DATA = (() => {
     }
 
     if (isHumanMale) {
-      // ===== 人类男性：裸上身 + 健壮肌肉线条 + 单穿一条泳裤/裤衩 =====
-      const skinBase = id === 'athlete' ? '#E4A87B' : '#F1C29E';
-      const skinHi = id === 'athlete' ? '#F3C39B' : '#FAD7BC';
-      const skinShadow = id === 'athlete' ? '#BF7E50' : '#CF966E';
-      const lineCol = id === 'athlete' ? '#9C5E36' : '#AE7450';
+      // ===== 人类男性：日系夏旅插画风 · 自然流线型健壮身材 + 裸上身单穿裤衩（彻底告别关节人） =====
+      const skinLight = id === 'athlete' ? '#F6C9A4' : '#FBD9BE';
+      const skinMid = id === 'athlete' ? '#E4A77A' : '#EFBE98';
+      const skinShade = id === 'athlete' ? '#C48155' : '#D39A72';
+      const skinDeep = id === 'athlete' ? 'rgba(148, 82, 44, 0.34)' : 'rgba(164, 100, 62, 0.28)';
+      const outlineCol = id === 'athlete' ? 'rgba(116, 62, 34, 0.65)' : 'rgba(130, 78, 48, 0.58)';
 
-      // 1) 健壮双腿（大腿股四头肌 + 小腿线条 + 赤脚）
-      const drawLeg = (side) => {
-        ctx.fillStyle = skinBase;
-        ctx.strokeStyle = lineCol;
-        ctx.lineWidth = 1.2;
+      // 1) 自然微侧站姿（Contrapposto）健壮双腿：流畅贝塞尔曲线 + 柔和股四头肌光影
+      const drawOrganicLeg = (isLeft) => {
+        const s = isLeft ? -1 : 1;
+        const hipShift = isLeft ? -0.8 : 1.2;
+        const legGrad = ctx.createLinearGradient(s * 14, 16, s * 2, 58);
+        legGrad.addColorStop(0, isLeft ? skinShade : skinLight);
+        legGrad.addColorStop(0.55, skinMid);
+        legGrad.addColorStop(1, skinShade);
+        ctx.fillStyle = legGrad;
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.moveTo(side * 3, 18);
-        ctx.quadraticCurveTo(side * 15, 28, side * 12, 42);
-        ctx.quadraticCurveTo(side * 13, 50, side * 9.5, 57);
-        ctx.lineTo(side * 4, 57);
-        ctx.quadraticCurveTo(side * 3.5, 44, side * 2, 22);
+        ctx.moveTo(s * 2.2 + hipShift, 18);
+        // 外侧大腿股四头肌自然弧线 -> 膝盖微收 -> 小腿肚饱满弧线 -> 脚踝
+        ctx.bezierCurveTo(s * 14.5 + hipShift, 22, s * 15.2 + hipShift, 34, s * 11.4 + hipShift, 41);
+        ctx.bezierCurveTo(s * 13.4 + hipShift, 46, s * 12.2 + hipShift, 53, s * 9.2 + hipShift, 58.5);
+        // 自然赤脚轮廓
+        ctx.quadraticCurveTo(s * 12.2 + hipShift, 60.5, s * 11.2 + hipShift, 62);
+        ctx.lineTo(s * 3.8 + hipShift, 62);
+        ctx.quadraticCurveTo(s * 3.8 + hipShift, 58.5, s * 4.4 + hipShift, 57);
+        // 内侧小腿 -> 膝内侧 -> 大腿内侧
+        ctx.bezierCurveTo(s * 3.2 + hipShift, 50, s * 4.4 + hipShift, 44, s * 3.6 + hipShift, 39);
+        ctx.bezierCurveTo(s * 2.4 + hipShift, 31, s * 1.4 + hipShift, 24, s * 1.2 + hipShift, 18);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // 大腿肌肉高光与线条
-        ctx.strokeStyle = 'rgba(156, 94, 54, 0.42)';
-        ctx.lineWidth = 1.1;
+
+        // 柔和的股四头肌与膝盖明暗面（非生硬线条）
+        ctx.fillStyle = skinDeep;
         ctx.beginPath();
-        ctx.moveTo(side * 7.5, 25);
-        ctx.quadraticCurveTo(side * 9.5, 33, side * 7.2, 40);
-        ctx.stroke();
-        // 赤脚
-        ctx.fillStyle = skinBase;
+        ctx.ellipse(s * 6.4 + hipShift, 33, 2.4, 7.5, s * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 242, 226, 0.30)';
         ctx.beginPath();
-        ctx.ellipse(side * 7.8, 57.5, 5.2, 2.6, side * 0.1, 0, Math.PI * 2);
+        ctx.ellipse(s * 10.2 + hipShift, 29, 2.0, 6.2, -s * 0.08, 0, Math.PI * 2);
         ctx.fill();
       };
-      drawLeg(-1);
-      drawLeg(1);
+      drawOrganicLeg(true);
+      drawOrganicLeg(false);
 
-      // 2) 健壮 V 字倒三角裸上身躯干
-      const torsoGrad = ctx.createLinearGradient(-22, -28, 22, 16);
-      torsoGrad.addColorStop(0, skinShadow);
-      torsoGrad.addColorStop(0.32, skinHi);
-      torsoGrad.addColorStop(0.7, skinBase);
-      torsoGrad.addColorStop(1, skinShadow);
-      ctx.fillStyle = torsoGrad;
-      ctx.strokeStyle = lineCol;
-      ctx.lineWidth = 1.4;
+      // 2) 一体化流线型手臂 + 宽肩倒三角裸上身（无缝衔接，绝无方框接头）
+      const bodyGrad = ctx.createLinearGradient(-22, -32, 22, 18);
+      bodyGrad.addColorStop(0, skinShade);
+      bodyGrad.addColorStop(0.28, skinLight);
+      bodyGrad.addColorStop(0.72, skinMid);
+      bodyGrad.addColorStop(1, skinShade);
+
+      // 先画自然手臂（位于躯干下方/同层融合，无断层黑线）
+      const drawFlowArm = (side, armMode) => {
+        ctx.save();
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 1.15;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        if (armMode === 'hip') {
+          // 帅气自然叉腰姿势（凸显肩宽与背阔肌倒三角）
+          ctx.beginPath();
+          ctx.moveTo(side * 16, -24);
+          ctx.bezierCurveTo(side * 27, -21, side * 31, -10, side * 26.5, -1);
+          ctx.bezierCurveTo(side * 24, 5, side * 17.5, 11, side * 13.5, 13);
+          ctx.quadraticCurveTo(side * 10.5, 13.5, side * 11, 10.5);
+          ctx.bezierCurveTo(side * 15, 7.5, side * 19.5, 3, side * 20.5, -3);
+          ctx.bezierCurveTo(side * 21.5, -9, side * 18.5, -13, side * 14, -14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (armMode === 'behind_head') {
+          // 阳光单手抚后脑/展示饱满肱二头肌与胸背线条（自然帅气，绝非僵硬举双拳！）
+          ctx.beginPath();
+          ctx.moveTo(side * 15.5, -24);
+          ctx.bezierCurveTo(side * 26, -27, side * 32, -34, side * 26.5, -42);
+          ctx.bezierCurveTo(side * 22, -47, side * 12, -48, side * 6, -46);
+          ctx.quadraticCurveTo(side * 5, -42, side * 9, -41.5);
+          ctx.bezierCurveTo(side * 15, -41.5, side * 20, -40, side * 21, -35.5);
+          ctx.bezierCurveTo(side * 21.5, -30, side * 18, -21, side * 14.5, -16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 肱二头肌柔和暖光隆起
+          ctx.fillStyle = 'rgba(255, 240, 224, 0.36)';
+          ctx.beginPath();
+          ctx.ellipse(side * 23, -29, 3.6, 2.0, -side * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (armMode === 'wave') {
+          // 阳光随性挥手/比耶
+          ctx.beginPath();
+          ctx.moveTo(side * 16, -24);
+          ctx.bezierCurveTo(side * 25, -23, side * 31, -28, side * 32.5, -39);
+          ctx.quadraticCurveTo(side * 33.5, -43, side * 30.5, -43.5);
+          ctx.quadraticCurveTo(side * 27.5, -43.5, side * 26.5, -39);
+          ctx.bezierCurveTo(side * 25, -32, side * 21, -25, side * 15, -15);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 精致手掌与 V 字比耶指
+          ctx.strokeStyle = skinMid;
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(side * 30, -42); ctx.lineTo(side * 28.5, -48.5);
+          ctx.moveTo(side * 31.5, -42); ctx.lineTo(side * 34, -48);
+          ctx.stroke();
+        } else {
+          // 自然健壮垂臂（顺滑大臂三角肌 -> 小臂 -> 修长自然手掌）
+          ctx.beginPath();
+          ctx.moveTo(side * 16, -24);
+          ctx.bezierCurveTo(side * 24.5, -20, side * 26.5, -9, side * 25, 2);
+          ctx.bezierCurveTo(side * 24.2, 9, side * 22.8, 16, side * 20.5, 20.5);
+          ctx.quadraticCurveTo(side * 18.2, 22, side * 16.8, 19.5);
+          ctx.bezierCurveTo(side * 18.2, 13, side * 18.5, 5, side * 17.6, -4);
+          ctx.bezierCurveTo(side * 17, -10, side * 15.5, -13, side * 14, -14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 三角肌柔光
+          ctx.fillStyle = 'rgba(255, 240, 224, 0.30)';
+          ctx.beginPath();
+          ctx.ellipse(side * 20.5, -16, 2.5, 4.8, side * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      if (pose === 'flex') {
+        drawFlowArm(-1, 'hip');
+        drawFlowArm(1, 'behind_head');
+      } else if (pose === 'peace') {
+        drawFlowArm(-1, 'hip');
+        drawFlowArm(1, 'wave');
+      } else {
+        drawFlowArm(-1, 'rest');
+        drawFlowArm(1, 'hip');
+      }
+
+      // 3) 颈部 + 斜方肌 + 宽肩倒三角躯干（一笔连贯有机曲线）
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      // 宽厚斜方肌 + 饱满三角肌肩线 -> 倒三角收腰
-      ctx.moveTo(-7, -30);
-      ctx.lineTo(-22, -24);
-      ctx.quadraticCurveTo(-24, -13, -18, -3);
-      ctx.quadraticCurveTo(-15, 6, -13.5, 16);
-      ctx.lineTo(13.5, 16);
-      ctx.quadraticCurveTo(15, 6, 18, -3);
-      ctx.quadraticCurveTo(24, -13, 22, -24);
-      ctx.lineTo(7, -30);
+      ctx.moveTo(-5.2, -37);
+      ctx.quadraticCurveTo(-6.2, -29.5, -12, -27);
+      // 左肩三角肌自然圆润曲线
+      ctx.bezierCurveTo(-19, -25.5, -22, -20, -19.5, -11);
+      // 背阔肌 -> 精瘦劲腰
+      ctx.bezierCurveTo(-17.5, -4, -14.2, 4, -13.2, 15.5);
+      ctx.lineTo(13.2, 15.5);
+      ctx.bezierCurveTo(14.2, 4, 17.5, -4, 19.5, -11);
+      // 右肩三角肌自然圆润曲线
+      ctx.bezierCurveTo(22, -20, 19, -25.5, 12, -27);
+      ctx.quadraticCurveTo(6.2, -29.5, 5.2, -37);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // 粗壮颈部与锁骨线条
-      ctx.fillStyle = skinBase;
-      ctx.fillRect(-5.5, -36, 11, 9);
-      ctx.strokeStyle = 'rgba(150, 88, 48, 0.55)';
-      ctx.lineWidth = 1.3;
+      // 4) 柔和日系插画风肌肉光影（用半透明明暗块塑形，告别生硬黑线网格！）
+      // 下巴投影到颈部
+      ctx.fillStyle = skinDeep;
       ctx.beginPath();
-      ctx.moveTo(-13, -25); ctx.quadraticCurveTo(-6, -23.5, -1.5, -25);
-      ctx.moveTo(13, -25); ctx.quadraticCurveTo(6, -23.5, 1.5, -25);
-      ctx.stroke();
-
-      // 饱满胸肌（左右胸大肌下缘 + 胸肌高光 + 胸骨沟）
-      ctx.fillStyle = 'rgba(255, 240, 224, 0.34)';
-      ctx.beginPath();
-      ctx.ellipse(-8.5, -17.5, 6.2, 3.6, -0.1, 0, Math.PI * 2);
-      ctx.ellipse(8.5, -17.5, 6.2, 3.6, 0.1, 0, Math.PI * 2);
+      ctx.ellipse(0, -34, 5.2, 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = lineCol;
-      ctx.lineWidth = 1.55;
+
+      // 锁骨与胸肌上部暖高光
+      ctx.fillStyle = 'rgba(255, 245, 232, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(-7.5, -18.5, 5.8, 3.2, -0.14, 0, Math.PI * 2);
+      ctx.ellipse(7.5, -18.5, 5.8, 3.2, 0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 饱满胸肌下缘柔和暗面（立体健壮感来源）
+      ctx.fillStyle = skinDeep;
+      ctx.beginPath();
+      ctx.moveTo(-15.5, -15.5);
+      ctx.quadraticCurveTo(-8.5, -10.2, -1.0, -13.2);
+      ctx.quadraticCurveTo(-8.2, -12.4, -15.5, -15.5);
+      ctx.moveTo(15.5, -15.5);
+      ctx.quadraticCurveTo(8.5, -10.2, 1.0, -13.2);
+      ctx.quadraticCurveTo(8.2, -12.4, 15.5, -15.5);
+      ctx.fill();
+
+      // 精雕细琢的柔和胸肌线 & 锁骨轻描
+      ctx.strokeStyle = 'rgba(138, 76, 40, 0.45)';
+      ctx.lineWidth = 1.15;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      // 左胸肌
-      ctx.moveTo(-16.5, -15.5);
-      ctx.quadraticCurveTo(-9, -10.5, -1.2, -13.2);
-      // 右胸肌
-      ctx.moveTo(16.5, -15.5);
-      ctx.quadraticCurveTo(9, -10.5, 1.2, -13.2);
+      ctx.moveTo(-11.5, -24.5); ctx.quadraticCurveTo(-6, -23.4, -1.8, -24.8);
+      ctx.moveTo(11.5, -24.5); ctx.quadraticCurveTo(6, -23.4, 1.8, -24.8);
+      ctx.moveTo(-15, -15); ctx.quadraticCurveTo(-8, -11.2, -1.2, -13.2);
+      ctx.moveTo(15, -15); ctx.quadraticCurveTo(8, -11.2, 1.2, -13.2);
       ctx.stroke();
 
-      // 立体六块腹肌 + 腹中线 + 人鱼线（V-line）
-      ctx.strokeStyle = 'rgba(150, 88, 48, 0.65)';
-      ctx.lineWidth = 1.25;
+      // 自然立体的腹肌光影块 + 腹外斜肌 + 人鱼线（柔和体块而非方格线条！）
+      ctx.fillStyle = 'rgba(156, 88, 48, 0.16)';
+      // 右侧腹侧阴影增强立体感
       ctx.beginPath();
-      // 腹中线
-      ctx.moveTo(0, -11); ctx.lineTo(0, 10.5);
-      // 6 块腹肌分隔轮廓
-      [-5.5, 0.2, 5.8].forEach((ay, idx) => {
-        const w = idx === 2 ? 6.4 : 7.5;
-        ctx.moveTo(-w, ay); ctx.quadraticCurveTo(-w * 0.5, ay + 1.3, -0.8, ay + 0.4);
-        ctx.moveTo(w, ay); ctx.quadraticCurveTo(w * 0.5, ay + 1.3, 0.8, ay + 0.4);
+      ctx.moveTo(8.5, -10);
+      ctx.quadraticCurveTo(13.5, 1, 11.8, 13.5);
+      ctx.lineTo(7.2, 13.5);
+      ctx.quadraticCurveTo(8.2, 2, 7.2, -10);
+      ctx.closePath();
+      ctx.fill();
+      // 柔和六块腹肌高光点 + 淡腹中线
+      ctx.fillStyle = 'rgba(255, 242, 226, 0.25)';
+      [-6.8, -1.2, 4.4].forEach((ay, idx) => {
+        const w = idx === 2 ? 3.2 : 3.6;
+        ctx.beginPath();
+        ctx.ellipse(-4.0, ay, w, 2.0, 0, 0, Math.PI * 2);
+        ctx.ellipse(4.0, ay, w, 2.0, 0, 0, Math.PI * 2);
+        ctx.fill();
       });
-      // 腹外斜肌 + 人鱼线
-      ctx.moveTo(-11.5, 5); ctx.lineTo(-7.2, 13.5);
-      ctx.moveTo(11.5, 5); ctx.lineTo(7.2, 13.5);
+      ctx.strokeStyle = 'rgba(148, 84, 46, 0.34)';
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(0, -11.5); ctx.lineTo(0, 8.5);
+      // 人鱼线 V-line
+      ctx.moveTo(-10.5, 6.2); ctx.quadraticCurveTo(-8.5, 10.5, -6.2, 13.2);
+      ctx.moveTo(10.5, 6.2); ctx.quadraticCurveTo(8.5, 10.5, 6.2, 13.2);
       ctx.stroke();
 
-      // 3) 结实肌肉双臂（随姿势变化：秀双肱二头肌 / 阳光比耶 / 单手扶冲浪板）
-      const drawMuscularArm = (side, modeType) => {
-        ctx.save();
-        ctx.strokeStyle = lineCol;
-        ctx.fillStyle = skinBase;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        if (modeType === 'flex') {
-          // 经典双肱二头肌展示动作 💪
-          // 大臂（隆起的二头肌弧度）
-          ctx.beginPath();
-          ctx.moveTo(side * 20, -23);
-          ctx.quadraticCurveTo(side * 30, -27, side * 34, -19);
-          ctx.lineTo(side * 31, -11);
-          ctx.quadraticCurveTo(side * 24, -12, side * 18, -15);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // 隆起的肱二头肌高光
-          ctx.fillStyle = skinHi;
-          ctx.beginPath();
-          ctx.ellipse(side * 27, -21.5, 4.2, 2.4, side * 0.2, 0, Math.PI * 2);
-          ctx.fill();
-          // 向上弯曲的小臂 + 握拳
-          ctx.fillStyle = skinBase;
-          ctx.beginPath();
-          ctx.moveTo(side * 34, -18);
-          ctx.lineTo(side * 36, -34);
-          ctx.lineTo(side * 29, -35);
-          ctx.lineTo(side * 28, -16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // 拳头
-          ctx.beginPath();
-          ctx.arc(side * 32.5, -36.5, 4.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        } else if (modeType === 'peace' && side === 1) {
-          // 右手举起阳光比耶 ✌️
-          ctx.lineWidth = 8.4;
-          ctx.strokeStyle = skinBase;
-          ctx.beginPath();
-          ctx.moveTo(20, -20);
-          ctx.quadraticCurveTo(30, -24, 32, -37);
-          ctx.stroke();
-          ctx.lineWidth = 1.3;
-          ctx.strokeStyle = lineCol;
-          ctx.beginPath();
-          ctx.moveTo(24, -22); ctx.quadraticCurveTo(28, -24, 30, -27);
-          ctx.stroke();
-          // V 字手势
-          ctx.strokeStyle = skinBase;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(31, -38); ctx.lineTo(28, -45);
-          ctx.moveTo(33, -38); ctx.lineTo(36, -45);
-          ctx.stroke();
-        } else {
-          // 自然健壮垂臂 / 叉腰 / 扶冲浪板
-          ctx.beginPath();
-          ctx.moveTo(side * 20, -22);
-          ctx.quadraticCurveTo(side * 27, -14, side * 26, -3);
-          ctx.quadraticCurveTo(side * 25, 6, side * 20, 12);
-          ctx.lineTo(side * 15, 9);
-          ctx.quadraticCurveTo(side * 19, 1, side * 18, -11);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // 三角肌分界线
-          ctx.strokeStyle = 'rgba(150, 88, 48, 0.5)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(side * 19, -15);
-          ctx.quadraticCurveTo(side * 23, -13, side * 24, -17);
-          ctx.stroke();
-        }
-        ctx.restore();
-      };
-      if (pose === 'flex') {
-        drawMuscularArm(-1, 'flex');
-        drawMuscularArm(1, 'flex');
-      } else if (pose === 'peace') {
-        drawMuscularArm(-1, 'rest');
-        drawMuscularArm(1, 'peace');
-      } else {
-        drawMuscularArm(-1, 'rest');
-        drawMuscularArm(1, 'rest');
-      }
-
-      // 4) 单穿泳裤 / 裤衩（4 款可选，高清细节）
+      // 5) 单穿高质感泳裤 / 裤衩（4 款可选，带立体褶皱光影）
       ctx.save();
+      // 泳裤腰头投向皮肤的微弱阴影
+      ctx.fillStyle = 'rgba(25, 35, 45, 0.16)';
+      ctx.fillRect(-13.5, 11.5, 27, 2.2);
+
       if (outfitId === 'briefs') {
-        // 🩲 竞速型男三角泳裤（经典紧身裤衩）
-        const bGrad = ctx.createLinearGradient(-14, 12, 14, 28);
-        bGrad.addColorStop(0, '#1B4965');
-        bGrad.addColorStop(0.5, '#266791');
-        bGrad.addColorStop(1, '#123247');
+        // 🩲 竞速型男三角泳裤
+        const bGrad = ctx.createLinearGradient(-14, 12, 14, 29);
+        bGrad.addColorStop(0, '#123147');
+        bGrad.addColorStop(0.45, '#225A7E');
+        bGrad.addColorStop(1, '#0E2638');
         ctx.fillStyle = bGrad;
-        ctx.strokeStyle = '#0D2536';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = '#091A28';
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.moveTo(-14.2, 13);
-        ctx.lineTo(14.2, 13);
-        ctx.lineTo(13.5, 20.5);
-        ctx.quadraticCurveTo(6, 26, 2, 29);
-        ctx.lineTo(-2, 29);
-        ctx.quadraticCurveTo(-6, 26, -13.5, 20.5);
+        ctx.moveTo(-13.8, 12.5);
+        ctx.lineTo(13.8, 12.5);
+        ctx.lineTo(13.2, 19.8);
+        ctx.quadraticCurveTo(6.2, 25.5, 2.2, 28.5);
+        ctx.lineTo(-2.2, 28.5);
+        ctx.quadraticCurveTo(-6.2, 25.5, -13.2, 19.8);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // 两侧白色竞速条纹 + 腰头抽绳
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(-14, 14, 2.8, 5.5);
-        ctx.fillRect(11.2, 14, 2.8, 5.5);
-        ctx.strokeStyle = '#62B6CB';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-13.5, 14.2); ctx.lineTo(13.5, 14.2);
-        ctx.stroke();
+        // 白色侧边竞速流线 + 抽绳
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillRect(-13.5, 13.4, 2.3, 5.6);
+        ctx.fillRect(11.2, 13.4, 2.3, 5.6);
+        ctx.strokeStyle = 'rgba(130, 212, 232, 0.8)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(-13.2, 13.8); ctx.lineTo(13.2, 13.8); ctx.stroke();
       } else {
-        // 沙滩短裤 / 复古条纹裤 / 酷黑型男短泳裤
-        const palette = outfitId === 'stripe'
-          ? { main: '#E86A33', sub: '#FFF5E1', trim: '#C74918', cord: '#FFFDF8' }
+        const pal = outfitId === 'stripe'
+          ? { top: '#E86A42', bot: '#C54E2A', sub: '#FFF6E8', trim: '#9B3A1E', cord: '#FFFDF8' }
           : outfitId === 'obsidian'
-            ? { main: '#20262E', sub: '#D4AF37', trim: '#101419', cord: '#E9C46A' }
-            : { main: '#1696A8', sub: '#FF6F61', trim: '#0E6B78', cord: '#FFFDF8' }; // tropical
+            ? { top: '#2A313B', bot: '#161A20', sub: '#E4C06E', trim: '#0D1014', cord: '#E9C46A' }
+            : { top: '#188FA3', bot: '#0F6273', sub: '#FF7868', trim: '#0A4754', cord: '#FFFDF8' };
 
-        ctx.fillStyle = palette.main;
-        ctx.strokeStyle = palette.trim;
-        ctx.lineWidth = 1.5;
+        const trGrad = ctx.createLinearGradient(-15, 12, 15, 31);
+        trGrad.addColorStop(0, pal.top);
+        trGrad.addColorStop(1, pal.bot);
+        ctx.fillStyle = trGrad;
+        ctx.strokeStyle = pal.trim;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(-14.5, 12);
-        ctx.lineTo(14.5, 12);
-        ctx.lineTo(16.2, 31);
-        ctx.lineTo(3.2, 31.5);
-        ctx.lineTo(0, 26);
-        ctx.lineTo(-3.2, 31.5);
-        ctx.lineTo(-16.2, 31);
+        ctx.moveTo(-14.0, 12);
+        ctx.lineTo(14.0, 12);
+        ctx.quadraticCurveTo(15.6, 21, 15.8, 30.2);
+        ctx.quadraticCurveTo(9.5, 31.4, 2.8, 30.5);
+        ctx.lineTo(0, 25.2);
+        ctx.lineTo(-2.8, 30.5);
+        ctx.quadraticCurveTo(-9.5, 31.4, -15.8, 30.2);
+        ctx.quadraticCurveTo(-15.6, 21, -14.0, 12);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // 花纹装饰
         if (outfitId === 'tropical') {
-          // 热带扶桑花与棕榈叶印花
-          ctx.fillStyle = '#FF6F61';
-          ctx.beginPath(); ctx.arc(-9, 21, 3.2, 0, Math.PI * 2); ctx.arc(9.5, 24, 3, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#FFE066';
-          ctx.beginPath(); ctx.arc(-9, 21, 1.2, 0, Math.PI * 2); ctx.arc(9.5, 24, 1.1, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#6EE7B7';
-          ctx.beginPath(); ctx.ellipse(7, 17, 4, 1.6, -0.4, 0, Math.PI * 2); ctx.ellipse(-7, 27, 4, 1.6, 0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FF7868';
+          ctx.beginPath(); ctx.arc(-8.5, 20.5, 3.0, 0, Math.PI * 2); ctx.arc(9.2, 23.5, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFE58A';
+          ctx.beginPath(); ctx.arc(-8.5, 20.5, 1.1, 0, Math.PI * 2); ctx.arc(9.2, 23.5, 1.0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(130, 236, 198, 0.85)';
+          ctx.beginPath(); ctx.ellipse(7.2, 17, 3.8, 1.4, -0.35, 0, Math.PI * 2); ctx.ellipse(-6.8, 26.5, 3.8, 1.4, 0.35, 0, Math.PI * 2); ctx.fill();
         } else if (outfitId === 'stripe') {
-          // 复古横条纹
-          ctx.fillStyle = palette.sub;
-          ctx.fillRect(-14.8, 17.5, 29.6, 3);
-          ctx.fillRect(-15.4, 24, 13.5, 2.8);
-          ctx.fillRect(1.9, 24, 13.5, 2.8);
+          ctx.fillStyle = pal.sub;
+          ctx.fillRect(-14.4, 17.5, 28.8, 2.6);
+          ctx.fillRect(-15.2, 23.8, 13.4, 2.4);
+          ctx.fillRect(1.8, 23.8, 13.4, 2.4);
         } else if (outfitId === 'obsidian') {
-          // 极简金边腰头与侧边条
-          ctx.fillStyle = palette.sub;
-          ctx.fillRect(-14.5, 12.4, 29, 2.4);
-          ctx.fillRect(-15.2, 15, 2, 15.5);
-          ctx.fillRect(13.2, 15, 2, 15.5);
+          ctx.fillStyle = pal.sub;
+          ctx.fillRect(-14.0, 12.2, 28.0, 2.1);
+          ctx.fillRect(-14.8, 14.8, 1.7, 15.0);
+          ctx.fillRect(13.1, 14.8, 1.7, 15.0);
         }
 
-        // 裤头白色抽绳蝴蝶结
-        ctx.strokeStyle = palette.cord;
-        ctx.lineWidth = 1.5;
+        // 裤头自然抽绳
+        ctx.strokeStyle = pal.cord;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(0, 14.5); ctx.lineTo(-3.2, 20);
-        ctx.moveTo(0, 14.5); ctx.lineTo(3.2, 20);
+        ctx.moveTo(0, 14.2); ctx.quadraticCurveTo(-2.4, 17.2, -3.0, 19.6);
+        ctx.moveTo(0, 14.2); ctx.quadraticCurveTo(2.4, 17.2, 3.0, 19.6);
         ctx.stroke();
       }
       ctx.restore();
 
-      // 5) 在顶部画帅气头部（带阳光墨镜/清爽发型）
+      // 6) 精绘日系插画风帅气头部（清晰下颌线、双耳、层次感发型与阳光神采）
       ctx.save();
-      ctx.translate(0, -45);
-      ctx.scale(1.06, 1.06);
-      drawCharacterCanvas(ctx, id, 0, 0, 1, { mode: 'vector_head' });
+      ctx.translate(0, -45.5);
+      // 双耳
+      ctx.fillStyle = skinMid;
+      ctx.beginPath();
+      ctx.ellipse(-10.8, 1.2, 2.2, 3.4, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(10.8, 1.2, 2.2, 3.4, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      // 精致鹅蛋/硬朗下颌脸型
+      const faceGrad = ctx.createLinearGradient(-10, -10, 10, 11);
+      faceGrad.addColorStop(0, skinLight);
+      faceGrad.addColorStop(1, skinMid);
+      ctx.fillStyle = faceGrad;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(-10.2, -4);
+      ctx.bezierCurveTo(-10.6, 4.5, -7.2, 10.6, 0, 11.8);
+      ctx.bezierCurveTo(7.2, 10.6, 10.6, 4.5, 10.2, -4);
+      ctx.bezierCurveTo(10.0, -11.5, -10.0, -11.5, -10.2, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 发型：运动男为利落渐变寸头短发，程序员为蓬松微卷刘海 + 复古细框眼镜
+      if (id === 'athlete') {
+        ctx.fillStyle = '#1D242C';
+        ctx.beginPath();
+        ctx.moveTo(-10.6, -2.5);
+        ctx.bezierCurveTo(-11.4, -10.2, -6.5, -14.2, 0, -14.0);
+        ctx.bezierCurveTo(6.5, -14.2, 11.4, -10.2, 10.6, -2.5);
+        ctx.lineTo(9.4, -5.8);
+        ctx.quadraticCurveTo(4.2, -7.8, 0, -7.4);
+        ctx.quadraticCurveTo(-4.2, -7.8, -9.4, -5.8);
+        ctx.closePath();
+        ctx.fill();
+        // 顶部柔和发丝高光
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, -8.5, 6.2, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#2B221E';
+        ctx.beginPath();
+        ctx.moveTo(-11.4, -1.5);
+        ctx.bezierCurveTo(-12.5, -11.5, -6.2, -15.2, 0.5, -14.8);
+        ctx.bezierCurveTo(7.5, -15.0, 12.6, -10.5, 11.4, -1.2);
+        ctx.lineTo(8.8, -5.5);
+        ctx.lineTo(5.6, -2.2);
+        ctx.lineTo(2.0, -6.4);
+        ctx.lineTo(-2.2, -2.4);
+        ctx.lineTo(-6.2, -6.0);
+        ctx.lineTo(-9.2, -3.0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 剑眉与明亮有神的眼睛 + 高光点
+      ctx.strokeStyle = '#1E232A';
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-7.2, -2.8); ctx.quadraticCurveTo(-4.6, -3.8, -2.2, -3.0);
+      ctx.moveTo(2.2, -3.0); ctx.quadraticCurveTo(4.6, -3.8, 7.2, -2.8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1B2128';
+      ctx.beginPath();
+      ctx.ellipse(-4.6, 0.1, 1.5, 1.7, 0, 0, Math.PI * 2);
+      ctx.ellipse(4.6, 0.1, 1.5, 1.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(-4.1, -0.5, 0.55, 0, Math.PI * 2);
+      ctx.arc(5.1, -0.5, 0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 程序员圆框眼镜
+      if (id === 'coder') {
+        ctx.strokeStyle = '#3B4856';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(-4.6, 0.2, 3.4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(4.6, 0.2, 3.4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-1.2, 0.2); ctx.lineTo(1.2, 0.2);
+        ctx.stroke();
+      }
+
+      // 微红健康腮红 + 鼻梁轻影 + 自信阳光微笑
+      ctx.fillStyle = 'rgba(235, 128, 108, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-6.8, 2.8, 2.2, 1.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(6.8, 2.8, 2.2, 1.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 86, 52, 0.45)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(0.2, 0.6); ctx.lineTo(-0.3, 3.2); ctx.stroke();
+      ctx.strokeStyle = '#8F4F32';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(0, 4.4, 3.1, 0.14 * Math.PI, 0.86 * Math.PI);
+      ctx.stroke();
       ctx.restore();
     } else if (isHumanFemale) {
       // ===== 人类女性（胶片旅拍女）：阳光健美海滩泳装 =====

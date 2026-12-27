@@ -3389,61 +3389,92 @@ html, body {
   }
 }
 
-/* ==================== 菲律宾海滩泳装旅拍工作台 ==================== */
+/* ==================== 菲律宾海滩泳装旅拍工作台（统一磨砂相机底座） ==================== */
 .mg-photo-studio-bottom {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  padding: 0 12px max(14px, env(safe-area-inset-bottom));
 }
 
-.mg-outfit-bar,
-.mg-pose-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: 520px;
+.mg-photo-dock {
   width: 100%;
-  padding: 0 10px;
+  max-width: 440px;
+  background: rgba(11, 24, 34, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  padding: 11px 12px 12px;
+  box-shadow: 0 14px 36px rgba(5, 16, 26, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.mg-outfit-chip,
-.mg-pose-chip {
-  border: 1.5px solid rgba(255, 253, 248, 0.45);
-  background: rgba(16, 36, 46, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #FFFDF8;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 11px;
-  border-radius: 999px;
+.mg-outfit-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+}
+
+.mg-outfit-chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 253, 248, 0.88);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 4px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.mg-pose-chip {
-  font-size: 11.5px;
-  padding: 5px 11px;
-  background: rgba(24, 48, 56, 0.62);
+.mg-outfit-chip.active {
+  background: #FFFDF8;
+  border-color: #FFFDF8;
+  color: #0E2333;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
 }
 
-.mg-outfit-chip.active {
-  background: linear-gradient(135deg, #FF7A59, #FFB347);
-  border-color: #FFF7D6;
-  color: #1F1B16;
-  transform: scale(1.04);
-  box-shadow: 0 4px 14px rgba(255, 138, 80, 0.45);
+.mg-dock-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.10);
+  margin: 0 4px;
+}
+
+.mg-pose-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.mg-pose-chip {
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 253, 248, 0.72);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .mg-pose-chip.active {
-  background: linear-gradient(135deg, #1CB8C9, #4DD8C8);
-  border-color: #E8FFFC;
-  color: #0F2B30;
-  transform: scale(1.04);
+  background: rgba(242, 204, 147, 0.20);
+  border-color: rgba(242, 204, 147, 0.48);
+  color: #FFE7BA;
+  font-weight: 700;
 }
 
 .mg-photo-actions {
@@ -3452,23 +3483,46 @@ html, body {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  max-width: 440px;
-  padding: 0 12px;
+  margin-top: 2px;
 }
 
-.mg-photo-actions .mg-action-btn {
+.mg-photo-shutter-btn {
   flex: 1;
+  border: 1.5px solid rgba(255, 246, 224, 0.42);
+  background: linear-gradient(135deg, #16697A 0%, #0E4556 100%);
+  color: #FFFDF8;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  cursor: pointer;
   white-space: nowrap;
-  padding: 12px 14px;
-  font-size: 14px;
+  box-shadow: 0 6px 18px rgba(8, 36, 48, 0.42);
+  transition: transform 0.14s ease, box-shadow 0.16s ease;
 }
 
-.mg-photo-actions .secondary-done-btn {
+.mg-photo-shutter-btn.ready-glow {
+  background: linear-gradient(135deg, #E5984E 0%, #C86D3B 100%);
+  border-color: #FFF3D1;
+  box-shadow: 0 0 0 3px rgba(255, 224, 130, 0.30), 0 8px 20px rgba(200, 109, 59, 0.45);
+}
+
+.mg-photo-shutter-btn:active {
+  transform: scale(0.97);
+}
+
+.mg-photo-done-btn {
   flex: 0 0 auto;
-  background: linear-gradient(135deg, #2D8A56, #3FA86E);
+  border: 1.5px solid rgba(152, 232, 188, 0.45);
+  background: linear-gradient(135deg, #24784B 0%, #195937 100%);
   color: #FFFDF8;
-  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 700;
   padding: 12px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 
