@@ -458,6 +458,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let firing = false;
     let y = cs.h * 0.48;
@@ -854,6 +855,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     // 360° 真实费特希耶死海 4 大视角绝景（按真实罗盘方位角分布）
     const vistas = [
@@ -1448,6 +1450,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let fx = cs.w * 0.5, fy = cs.h * 0.5;
     let elapsed = 0;
@@ -1725,6 +1728,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let lane = 1; // 0, 1, 2 三车道
     let carX = cs.w / 2;
@@ -1984,6 +1988,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     const rounds = [
       { label: '晴空湘南', dir: 1, spd: 0.44, sky: ['#49A0E0', '#BBE5FA', '#FFF5D6'] },
@@ -2264,6 +2269,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     // 22 团浮雾覆盖在富士山与湖面倒影上，手指划过即缓缓消散
     const mists = Array.from({ length: 22 }, (_, i) => ({
@@ -2515,6 +2521,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     const slots = [
       { xf: 0.22, state: 'idle', timer: 0.6 },
@@ -2756,6 +2763,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     const gulls = Array.from({ length: 6 }, (_, i) => ({
       x: (i / 6) * cs.w,
@@ -3018,6 +3026,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let elapsed = 0;
     const duration = 14.0;
@@ -3346,6 +3355,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     const clouds = Array.from({ length: 20 }, (_, i) => ({
       xf: 0.12 + (i % 5) * 0.19 + (Math.random() - 0.5) * 0.05,
@@ -3713,6 +3723,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let elapsed = 0;
     const duration = 16.0;
@@ -3995,6 +4006,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     const laneX = [0.24, 0.5, 0.76];
     let lane = 1;
@@ -4267,6 +4279,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let elapsed = 0;
     const duration = 15.0;
@@ -4495,6 +4508,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     const laneX = [0.24, 0.5, 0.76];
     let lane = 1;
@@ -4789,6 +4803,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let elapsed = 0;
     const duration = 16.0;
@@ -5056,6 +5071,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let elapsed = 0;
     const duration = 14.0;
@@ -5294,6 +5310,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let elapsed = 0;
     const duration = 18.0;
@@ -5668,6 +5685,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let round = 1;
     let totalJumpScore = 0;
@@ -5911,6 +5929,7 @@ window.AttractionMiniGames = (() => {
 
     const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
+    window.addEventListener('resize', resize);
 
     let elapsed = 0;
     const duration = 15.0;
@@ -6168,37 +6187,38 @@ window.AttractionMiniGames = (() => {
         ];
 
     overlay.innerHTML = `
-      <canvas class="mg-stage-canvas" id="mg-canvas"></canvas>
-      <div class="mg-hud-top">
-        <div class="mg-title-pill">📸 ${locTitle} · 泳装海滩大片</div>
-        <div class="mg-stat-pill" id="mg-ph-photo-pill">第 1 / 2 张 · 选好泳装按快门</div>
-      </div>
-      <div class="mg-hud-bottom mg-photo-studio-bottom">
-        <div class="mg-outfit-bar" id="mg-outfit-bar">
-          ${outfits.map((o, idx) => `<button type="button" class="mg-outfit-chip${idx === 0 ? ' active' : ''}" data-outfit="${o.id}">${o.label}</button>`).join('')}
+      <div class="mg-stage-full">
+        <canvas id="mg-full-canvas" class="mg-full-canvas"></canvas>
+        <div class="mg-full-topbar">
+          <div class="mg-pill-glass">📸 ${locTitle} · 泳装海滩大片</div>
+          <div class="mg-pill-glass" id="mg-ph-photo-pill">第 1 / 2 张 · 选好泳装按快门</div>
         </div>
-        <div class="mg-pose-bar" id="mg-pose-bar">
-          ${poseDefs.map((p) => `<button type="button" class="mg-pose-chip${p.id === selectedPose ? ' active' : ''}" data-pose="${p.id}">${p.label}</button>`).join('')}
-        </div>
-        <div class="mg-photo-actions">
-          <button type="button" id="btn-ph-photo-snap" class="mg-action-btn snap-btn">📸 按下快门定格泳装大片</button>
-          <button type="button" id="btn-ph-photo-done" class="mg-action-btn secondary-done-btn" style="display:none;">✅ 收入手帐</button>
+        <div class="mg-full-controls mg-photo-studio-bottom">
+          <div class="mg-outfit-bar" id="mg-outfit-bar">
+            ${outfits.map((o, idx) => `<button type="button" class="mg-outfit-chip${idx === 0 ? ' active' : ''}" data-outfit="${o.id}">${o.label}</button>`).join('')}
+          </div>
+          <div class="mg-pose-bar" id="mg-pose-bar">
+            ${poseDefs.map((p) => `<button type="button" class="mg-pose-chip${p.id === selectedPose ? ' active' : ''}" data-pose="${p.id}">${p.label}</button>`).join('')}
+          </div>
+          <div class="mg-photo-actions">
+            <button type="button" id="btn-ph-photo-snap" class="mg-action-btn snap-btn">📸 按下快门</button>
+            <button type="button" id="btn-ph-photo-done" class="mg-action-btn secondary-done-btn" style="display:none;">✅ 收入手帐</button>
+          </div>
         </div>
       </div>
     `;
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
 
-    const canvas = overlay.querySelector('#mg-canvas');
+    const canvas = overlay.querySelector('#mg-full-canvas');
     const pillEl = overlay.querySelector('#mg-ph-photo-pill');
     const outfitBar = overlay.querySelector('#mg-outfit-bar');
     const poseBar = overlay.querySelector('#mg-pose-bar');
     const snapBtn = overlay.querySelector('#btn-ph-photo-snap');
     const doneBtn = overlay.querySelector('#btn-ph-photo-done');
 
-    let cs = setupFullCanvas(canvas);
+    const { state: cs, resize } = setupFullCanvas(canvas);
     const ctx = cs.ctx;
-    const resize = () => { cs = setupFullCanvas(canvas); };
     window.addEventListener('resize', resize);
 
     let stopped = false;
@@ -6400,9 +6420,9 @@ window.AttractionMiniGames = (() => {
       drawPalm(W + 6, -1);
 
       // 5) 前景大尺寸主角泳装立绘（健壮肌肉/泳装细节清晰可见！）
-      const charScale = Math.min(2.25, Math.max(1.65, H / 390));
+      const charScale = Math.min(2.15, Math.max(1.55, H / 410));
       const charX = W * 0.5;
-      const charY = hideHUD ? H * 0.56 : H * 0.49;
+      const charY = hideHUD ? H * 0.54 : H * 0.43;
       if (window.GAME_DATA && window.GAME_DATA.drawCharacterSwimwearCanvas) {
         window.GAME_DATA.drawCharacterSwimwearCanvas(ctx, charId, charX, charY, charScale, {
           outfitId: selectedOutfit,
@@ -6504,6 +6524,7 @@ window.AttractionMiniGames = (() => {
       });
 
       doneBtn.style.display = 'inline-flex';
+      snapBtn.textContent = '📸 再拍一张';
       if (shotsTaken >= 2) {
         pillEl.textContent = `已完成 2 / 2 张 · 正在冲印大片…`;
         setTimeout(finishPhotoSession, 750);
@@ -6555,11 +6576,11 @@ window.AttractionMiniGames = (() => {
       wasSweet = inSweet;
       snapBtn.classList.toggle('ready-glow', inSweet);
 
-      const fw = Math.min(286, W * 0.78);
-      const fh = Math.min(250, H * 0.44);
+      const fw = Math.min(280, W * 0.76);
+      const fh = Math.min(230, H * 0.40);
       drawProViewfinder(ctx, {
         x: W / 2,
-        y: H * 0.46,
+        y: H * 0.41,
         w: fw,
         h: fh,
         locked: inSweet,

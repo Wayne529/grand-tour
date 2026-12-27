@@ -3458,12 +3458,16 @@ html, body {
 
 .mg-photo-actions .mg-action-btn {
   flex: 1;
+  white-space: nowrap;
+  padding: 12px 14px;
+  font-size: 14px;
 }
 
 .mg-photo-actions .secondary-done-btn {
   flex: 0 0 auto;
   background: linear-gradient(135deg, #2D8A56, #3FA86E);
   color: #FFFDF8;
+  white-space: nowrap;
   padding: 12px 16px;
 }
 
