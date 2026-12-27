@@ -94,7 +94,7 @@ window.GAME_DATA = (() => {
       accent: '#1F2E3D',
       handColor: '#E5AE82',
       sleeveColor: '#1F2E3D',
-      avatarImage: 'assets/char_athlete.jpg',
+      avatarImage: 'assets/char_athlete.jpg?v=20261227i',
       perkText: '体能拉满 · 户外项目 +8😊',
     },
     {
@@ -109,7 +109,7 @@ window.GAME_DATA = (() => {
       accent: '#B04D45',
       handColor: '#FAD9C1',
       sleeveColor: '#E69A8D',
-      avatarImage: 'assets/char_film_girl.jpg',
+      avatarImage: 'assets/char_film_girl.jpg?v=20261227i',
       perkText: '黄金构图 · 拍照评分 +10%',
     },
   ];

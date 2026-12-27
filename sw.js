@@ -4,7 +4,7 @@
 //      图片 / 图标采用 Stale-While-Revalidate（秒开 + 后台静默更新）。
 // ============================================================
 
-const CACHE_NAME = 'grand-tour-pwa-v20261227h';
+const CACHE_NAME = 'grand-tour-pwa-v20261227i';
 
 const CORE_ASSETS = [
   './',
